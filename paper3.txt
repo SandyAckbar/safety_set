@@ -1,0 +1,857 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+DOI：10.3901/JME.2024.10.182
+
+\section{智能网联汽车预期功能安全风险评估 3σ
+接受准则}\label{ux667aux80fdux7f51ux8054ux6c7dux8f66ux9884ux671fux529fux80fdux5b89ux5168ux98ceux9669ux8bc4ux4f30-3ux3c3-ux63a5ux53d7ux51c6ux5219}
+
+白先旭 1, 2, 3 潘宇翔 1, 2, 3 陈 浩 1, 2, 3 李维汉 1, 2, 3 石 琴 1, 2
+
+(1. 合肥工业大学自动驾驶汽车安全技术安徽省重点实验室 合肥 230009；
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\item
+  合肥工业大学安徽省智慧交通车路协同工程研究中心 合肥 230009；
+\item
+  合肥工业大学车辆工程系 合肥 230009)
+\end{enumerate}
+
+摘要：预期功能安全(Safety of the Intended functionality,
+SOTIF)问题是智能网联汽车商业化推广的最大难题之一。在对智能网联汽车进行
+SOTIF
+分析的过程中，建立合适的风险接受准则能为危害识别和风险评估提供更准确的判别标准，有助于降低开发成本、提高整车的
+SOTIF
+信心度和开发效率。为建立合适的风险接受准则，对自然驾驶数据中部分驾驶人交通特性关键参数进行提取以验证驾驶人行为的``极值特性''和参数的正态分布，并分析建立安全接受准则需要遵循的三类基本原则。在结合
+6 标准差(6sigma, 6σ)理论在工科领域中的实际应用的基础上，提出将
+\(6 \sigma\) 理论用于建立 SOTIF 风险评估的 \(3 \sigma\)
+接受准则，并基于该接受准则重新定义行车安全场(Driving safety field,
+DSF)中驾驶安全系数(Driving safety index, DSI)标准值的计算方法。利用
+TrafficNet 数据库计算不同基础场景下的 DSI 的标准值(DSI*
+)，量化基础场景下的 SOTIF
+风险接受准则。研究结果完善智能网联汽车的SOTIF评价体系，有利于从源头提升智能网联汽车安全水平，对避免无止境地推高累积测试里程具有指导意义。
+
+关键词：智能网联汽车；预期功能安全；风险评估；驾驶安全系数；接受准则
+
+中图分类号：U463
+
+\section{Three-σ Acceptance Criteria of Risk Assessment of Safety of the
+Intended Functionality of Intelligent Connected
+Vehicles}\label{three-ux3c3-acceptance-criteria-of-risk-assessment-of-safety-of-the-intended-functionality-of-intelligent-connected-vehicles}
+
+BAI Xianxu1, 2, 3 PAN Yuxiang1, 2, 3 CHEN Hao1, 2, 3 LI Weihan1, 2, 3
+SHI Qin1, 2
+
+(1. Key Laboratory for Automated Vehicle Safety Technology of Anhui
+Province, Hefei University of Technology, Hefei 230009;
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\item
+  Engineering Research Center for Intelligent Transportation and
+  Cooperative Vehicle-infrastructure of Anhui Province, Hefei University
+  of Technology, Hefei 230009;
+\item
+  Department of Vehicle Engineering, Hefei University of Technology,
+  Hefei 230009)
+\end{enumerate}
+
+Abstract: Safety of the intended functionality(SOTIF) is one of the
+biggest challenges in the commercialization of intelligent connected
+vehicles. In the process of conducting SOTIF analysis on intelligent
+connected vehicles, establishing appropriate risk acceptance criteria
+can provide more accurate evaluation criteria for hazard identification
+and risk assessment, and help reduce development costs, improve the
+SOTIF confidence and development efficiency of the entire vehicle. In
+order to establish appropriate risk acceptance criteria, some key
+parameters of driver traffic characteristics in natural driving data are
+extracted to validate the ``extreme value characteristics'' of driver
+behavior and the normal distribution of parameters. Three basic
+principles that need to be followed in establishing safety acceptance
+criteria are analyzed. Based on the practical application of the six
+standard deviation (6sigma, 6σ) theory in the field of engineering, it
+is proposed to use the \(6 \sigma\) theory to establish the \(3 \sigma\)
+acceptance criteria for SOTIF risk assessment. Based on this acceptance
+criteria, the calculation method of the standard value of the driving
+safety index(DSI) in the driving safety field(DSF) is redefined.
+Finally, the TrafficNet database is used to calculate the standard value
+of \(D S I ( D S I ^ { * } )\) under
+
+different basic scenarios, quantifying the SOTIF risk acceptance
+criteria under the basic scenarios. The research results have improved
+the SOTIF evaluation system for intelligent connected vehicles. They are
+of significance for improving the safety level of intelligent connected
+vehicles fundamentally and avoiding endless accumulation of testing
+mileage.
+
+Key words: intelligent connected vehicles；safety of the intended
+functionality；risk assessment；driving safety index；acceptance
+criteria
+
+\section{0 0 前言}\label{ux524dux8a00}
+
+汽车自动驾驶系统功能架构日益完善，预期功 能 安 全 (Safety of the
+intended
+functionality,SOTIF)问题成为智能网联汽车商业化发展最大的难题之一。ISO
+21448{[}1{]}指出自动驾驶车辆除了面临自身系统故障导致的功能安全问题，还面临由于系统特定行为的性能局限或可合理预见的人为误用导致的
+SOTIF
+问题，传统的自动驾驶安全测评体系已无法满足自动驾驶车辆的安全保障需求。UL(Underwriter
+Laboratories Inc.)标准开发机构与自动驾驶研究机构 Edge Case Research
+Center共同制定的 \(\mathrm { U L } 4 6 0 0 ^ { [ 2 ] }\)
+基于安全目标为高度的自动驾驶设计提供了完整的安全评价原则和体系，旨在定量化保障自动驾驶车辆运行安全所需要的工作。整个安全评价原则和评判体系中，建立合适的风险接受准则，设计合理的风险评估方法有助于避免竞相推高无止境的累积测试里程，对于降低开发成本、提高整车的
+SOTIF 信心度和开发效率具有重要的指导意义。
+
+行车环境具有要素多类、场景随机的特点，使得推演交通环境的变化规律难度高，风险评估容易不准确。王慧然等{[}3{]}结合车-车相对纵向运动状态，设计了自车相邻车道的安全态势划分方法，确定自车相邻车道的安全等级。李文博等{[}4{]}针对驾驶人情绪、驾驶行为和驾驶风险之间的关系进行定性分析，阐述了情绪对驾驶风险的影响过程机理，构建了驾驶风险计算模型。LEFÈVRE
+等{[}5{]}将风险值表示为驾驶人的意图和预期不匹配的概率，提出交叉路口的风险评估方法。李林恒等{[}6{]}总结了车辆在不同运动状态下换道所需要的临界时间，建立了基于安全势场理论的最小安全距离换道模型。高翔等{[}7{]}基于环境注意力网络轨迹预测模型，给出了考虑环境事件成本的感知风险量化计算方法。TAN
+等{[}8{]}基于风险稳态理论和预瞄跟随理论，给出了一种主观感知风险量化方法和一种轨迹预测和运动规划方法。
+
+WANG 等{[}9{]}提出的行车安全场(Driving safetyfield,
+DSF)模型通过解析人-车-路系统对行车风险
+
+的影响机理，从势能的角度定量地描述了各交通因素对行车安全的影响，为复杂环境下行车风险评价和车辆主动安全技术提供了新的思路和方法，并提出了一种基于相对驾驶安全系数(Relative
+drivingsafety index,
+RDSI)的碰撞预警算法，该算法可以准确地计算行车风险且在多车场景中比预计碰撞时间(Time
+to collision, TTC)更有效。文献{[}9{]}中定义了车辆 i
+在复杂场景下驾驶安全系数(Driving safetyindex,
+DSI)，并给出了对应的计算公式。LI
+等{[}10{]}通过引入椭圆型安全势场表征不同方向对行车风险的影响，从而实现传统行车安全场的改进和升级。陈浩等{[}11{]}对
+DSF
+模型中的部分参数进行了风险标定，从而将不同层级的场景元素造成的行车风险进行集成，提出了基于
+DSF 模型的 SOTIF 场景划分方法。
+
+WANG 等{[}9{]}在建立 RDSI 指标时引入 DSI 的标准值(DSI*
+)以消除量纲的影响和防止指标波动过大，但是 DSI*
+的计算仍然是基于时间或距离，与多层场景架构之间的适配性不强，复杂环境适应性差，一定程度上削弱了行车安全场模型的优势。基于统计学的指标能够处理风险评估的不确定因素，因此可以利用数理统计知识去计算复杂环境下风险评估指标的期望值和
+\(D S I ^ { * }\) 。
+
+1986 年，摩托罗拉公司提出的 6
+标准差(6sigma,6σ)理论旨在通过统计和管理科学的方法论来有效地检测移除潜在的错误和缺陷，管理产品质量、防范责任风险和降低生产成本。目前
+\(6 \sigma\)
+理论也用于各领域的风险评估中，但未充分发挥其潜力。JOLIN{[}12{]}在案例中讨论了一家财务审计公司基于
+\(6 \sigma\) 理论创建最佳风险评估流程，YAZDANI
+等{[}13{]}经研究后建议将现代工具和程序例如 \(6 \sigma\)
+理论融入肌肉骨骼疾病的危害识别和风险评估中。SANNI-ANIBIRE
+等{[}14{]}开发出一种创新性的基于危害识别的风险评估方法用于建筑安全领域，并引入
+\(6 \sigma\) 理论对结果进行了分析。
+
+本文结合 \(6 \sigma\) 理论在工科领域中的实际应用，提出将 \(6 \sigma\)
+理论用于建立SOTIF风险评估的 \(3 \sigma\)
+接受准则，并基于该接受准则重新定义 DSF 模型中
+DSI*的计算方法。通过建立合适的风险接受准则，完善SOTIF
+评价体系，从而有效验证系统安全性，为后
+
+续智能网联汽车的 SOTIF
+开发、测试、评价工作提供指导，从源头提升智能网联汽车安全水平。
+
+为了实现上述目标，本文的具体工作和贡献如下： \(\textcircled{1}\)
+研究自然驾驶数据中驾驶人交通特性关键参数的分布情况，验证参数存在极值现象且服从或近似服从正态分布；
+\(\textcircled{2}\) 对建立 SOTIF
+接受准则应遵循的基本原理进行分析，从而证明 \(6 \sigma\)
+理论用于自动驾驶系统 SOTIF 风险评估的可行性； \(\textcircled{3}\)
+结合该理论在工程实践中的具体应用提出SOTIF风险评估的\(3 \sigma\)
+接受准则； \(\textcircled{4}\) 基于该接受准则重新定义行车安全场中
+\(D S I ^ { * }\) 的计算方法。
+
+\section{1
+驾驶人交通特性关键参数的分布}\label{ux9a7eux9a76ux4ebaux4ea4ux901aux7279ux6027ux5173ux952eux53c2ux6570ux7684ux5206ux5e03}
+
+在对自然驾驶数据分析的过程中，王建强等{[}15{]}发现表征驾驶行为的关键运动参数存在极值现象，并由此提出了最小作用量决策模型(Leastaction
+decision-making model,
+LADM)。为了统计自然驾驶行为的特征参数，本文基于主车的动态信号，Mobileye
+信号、毫米波雷达信号与视频信号对一段城市道路自然驾驶数据进行关键运动参数提取，部分关键运动参数的频次直方图如图
+\(1 { \sim } 4\) 所示。
+
+图 1
+是车辆与左车道线相对横向距离的分布情况。相对横向距离近似服从正态分布，其波峰位于相对距离为
+\(1 . 5 0 { \sim } 1 . 7 5 \ \mathrm { m }\)
+处，这表示驾驶人倾向于行驶在车道中间处。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/04aea193bc6c69968a53d8d7a8704cb192848067084d7b7cdcf64b715c3c0d44.jpg}}
+
+图1 主车距离车道线距离的频次分布
+
+图
+2是车辆横向和纵向加速度的分布情况。横、纵向加速度近似服从正态分布，在加速度为
+0
+处频次最高，这表示大部分时间内驾驶人保持车速匀速。而驾驶人在制动和加速过程也会尽量控制车辆的加速度稳定在一定的区间。图
+1 和图 2 侧面反映出驾驶人驾驶过程中对安全和舒适的追求。
+
+图 3 是车辆横向和纵向速度的分布情况，其中图 3a
+横向速度近似服从正态分布，而图 3b 纵向速
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e457623d8047c68ea496a620a4015d090089d84e6e924e49769f22cd3dc76298.jpg}}
+
+(a)横向加速度的频次分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/28f0a749fc3737c11ec6cd9eda0ad8d032455310db3b2c003979f40db489b054.jpg}}
+
+(b)纵向加速度的频次分布
+
+图2 主车加速度的频次分布
+
+度在区间左边界处即速度为 0
+处频次最高，这表示城市道路中车辆大部分时间处于怠速工况，例如十字路口等待通行，本文称这类低值高频的点为极值点。这类工况下由于发动机持续运转及传感器误差等因素，CAN总线所返回的车辆速度可能会包含微小但不为
+0 的数据，因此在做速度频次统计时，可以忽略图 3a 和图 3b 中主车速度小
+\(1 \mathrm { m / s }\)
+的数据以进行主车速度分布研究。在去除怠速工况后，如图3c
+所示，主车的纵向速度近似服从正态分布，其波峰位于
+\(1 3 { \sim } 1 4 ~ \mathrm { m / s }\)
+处，说明城市道路上车辆主要行驶在低速场景中。
+
+但是纵向速度呈现出多峰值的特点，在\(8 \mathrm { m / s }\) 、
+\(1 7 \mathrm { m / s }\) 和 \(2 1 ~ \mathrm { m / s }\)
+左右均存在较为明显的局部极值，这种现象的出现可能与行驶道路特征(车速限制)、交通环境特征(交通拥堵)及驾驶人交通特性相关。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4ead7cdb1fa9f1bd215a1d575c13715c4deed28893241322c82cdda59f869f9d.jpg}}
+
+(a)横向速度的频次分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c2441309b8b7951585efa267e6ceb25d6af7ad1db8854f5b7851d660190ca908.jpg}}
+
+(b)纵向速度(包括怠速)的频次分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/110396051a1a5b673f2353fc7c112b8fa480f92f068ba0fb3d39959162a02257.jpg}}
+
+(c)纵向速度(不包括怠速)的频次分布
+
+图 3 主车速度的频次分布
+
+图 4 是车辆风险评估指标 TTCi(TTC
+的倒数)的频次统计。在TTCi为0处频次最高，这是驾驶人``趋利避害''的表现，即在前方存在目标物时，驾驶人倾向于保持和其相同的速度行驶。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e734246dde663fa68989dc7dc7fb6530cc1bb7d3f8e6d522535dd9e5e8450285.jpg}}
+
+图 4 主车 TTCi 的频次分布
+
+根据图 \(1 { \sim } 4\)
+所示的驾驶人行为特征的频率直方图，关键运动参数的分布近似服从正态分布，所以根据这些参数计算出的风险评估指标值的分布也可认为是近似服从正态分布。
+
+\section{\texorpdfstring{2 基于 \(3 \sigma\)
+的接受准则}{2 基于 3 \textbackslash sigma 的接受准则}}\label{ux57faux4e8e-3-sigma-ux7684ux63a5ux53d7ux51c6ux5219}
+
+\section{\texorpdfstring{2.1 \(3 \sigma\)
+接受准则可行性分析}{2.1 3 \textbackslash sigma 接受准则可行性分析}}\label{sigma-ux63a5ux53d7ux51c6ux5219ux53efux884cux6027ux5206ux6790}
+
+在 ISO 21448
+的危害识别和风险评估阶段，需要建立接受准则以验收不合理风险的危害，而接受准则的定义需要借助一些基本原理，常见的基本原
+
+理 有 风 险 水 平 大 体 相 当 (Globalement Au MoinsAussi Bon,
+GAMAB)、最低合理可行性(As low asreasonably practicable,
+ALARP)和最小内源性死亡率(Minimal endogenous mortality,
+MEM)。接受准则应该保证智能汽车导致的潜在事故数少于人类驾驶人或者少于等于上一代车型。
+
+目前定义接受准则的方法严重依赖现有的事故数据库和自然驾驶数据集，标准的选择也是基于车辆运行每英里或者每小时的平均致死事故数。MADALA
+等{[}16-18{]}根据数理统计的知识提出在建立接受准则时不能以特定城市例如一线城市的事故率衡量全国的事故率，因为对于一个给定数据集，只有对这个数据集进行随机采样，才能认为样本的均值等于总体的均值。此外，接受准则还应该考虑设计运行域(Operational
+design domain, ODD)约束、驾驶人特征及选择背后的理由。因为相比于 L5
+级别的自动驾驶，L4 级别仍然存在 ODD 的限制。
+
+基于上述分析，接受准则的建立需要考虑的因素如下。
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\item
+  ODD 因素及其属性：接受准则应该随
+  ODD因素和属性的不同而变化，例如考虑机动车引起的行人事故时可以考虑行人的年龄、性别属性。在考虑道路类型时，若是
+  \(2 5 \%\) 的事故发生在十字路口，那十字路口的接受准则应该是基于
+  \(2 5 \%\) 行人事故数计算得到，而不是 \(1 0 0 \%\) 。
+\item
+  驾驶人交通特性：事故数据集中记录着由于驾驶人分心、疲劳和醉驾引起的事故，但是自动驾驶系统不存在这些问题，所以应该忽略这些数据。而
+  研 究 显 示 驾 驶 人 状 态 监 控 系 统 (Driver statusmonitoring
+  system,
+  DMS)可以改善驾驶人的驾驶状态，提升驾驶安全性，有助于减少潜在的碰撞事故。因此接受准则的建立可以引入一个标准偏差。
+\item
+  统计因素：在使用现有的事故数据集计算接受准则时要考虑样本数，这意味着不能只根据致死事故数和累计行驶里程得到接受准则，还要考虑注册的车辆总数。
+\item
+  基础理论应用：GAMAB 原则在没有相关数据的条件下是不成立的，因为 GAMAB
+  需要从现有的系统或数据库中计算出一个基准值。ALARP原则因为不需要的基准值，所以可以在无数据的条件下使用。ALARP原则是根据功能改进的投入和风险降低的产出判断安全目标是否达到，当投入成本较高但风险降低甚微时，即可认为
+  ALARP 已经实现。ISO 21448 中所建议的 MEM
+  可能不适用于自动驾驶车辆，因为对比车辆的致死率和人类的死亡率
+\end{enumerate}
+
+会显著扭曲结果。
+
+李波等{[}19{]}根据智能网联汽车的风险来源和运行场景提出基于量化思想的双层安全接受准则，分别是第一层是基于ALARP原则单次危害事件接受准则，第二层是基于
+GAMAB
+原则的总体安全风险接受准则。单次危害事件的评价包括定性和定量两条准则，其中定量的实现是通过可控性和
+SOTIF 信心度。总体安全的验证目标是无事故里程或时长S，表达式为
+
+\[
+S = - \frac {\ln (1 - \alpha)}{\lambda} \tag {1}
+\]
+
+式中， \(\alpha\)
+为置信度水平；λ为接受准则，意为单位里程(单位时间)内出现危害事件的次数。根据目前人类驾驶人的驾驶数据可以得出一个可接受的
+λ 水平，于是根据不同的 \(\alpha\)
+值就可以计算出验证目标，即无事故里程和时长的要求。
+
+根据 WANG等{[}9{]}的行车安全场的建模分析，行车安全场风险评估的范围囊括了
+ODD
+结构中大部分要素，可用于建立安全接受准则。当前的自动驾驶系统的开发模式都是场景驱动的，高级驾驶辅助系统(Advanced
+driver assistance system,
+ADAS)是根据典型场景库数据开发和训练驾驶算法，使其尽可能涵盖道路危害场景。因此自动驾驶系统的
+SOTIF接受准则的建立也可以基于场景。值得注意的是，在中国 ADAS
+的装配率高而用户使用率低，这导致没有大量的ADAS
+相关的驾驶数据可供参考，所以ADAS 的安全接受准则应该遵从 ALARP
+原则。高级别自动驾驶系统的安全接受准则可以遵从GAMAB 原则。以 GAMAB
+原则为基础的接受准则在建立时离不开自然驾驶数据的支持，而单一维度的数据处理中异常点的检测与剔除常常是基于统计分布模型，这是因为在大样本的条件下数据集的分布一般是服从或者近似服从正态分布。对于服从或者近似服从正态分布的数据集，常用的数据接受准则包括
+\(\sigma\) 准则、 \(2 \sigma\) 准则和 \(3 \sigma\) 准则(拉依达准则)等。
+
+结合 \(6 \sigma\) 理论在工科领域中的实际应用，提出基于图 5 所示的 SOTIF
+风险评估方法流程图。如图 5所示，首先建立不同场景下 SOTIF
+风险评估的风险接受域，在识别可能的危害事件后估计相应的风险值。依据估计出的风险值，先后评估危害的临界性和决定风险优先级编号，从而对相关项进行风险评级以确定其安全性能。如果不满足风险接受域的接受准则应采取如改进感知/控制算法等措施降低相关项的风险等级，直到满足风险接受准则，同时风险接受域也可以根据需要进行调整。本文主要工作为建立不同场景下
+SOTIF 风险评估的风险接受域，
+
+提出 SOTIF \(3 \sigma\) 接受准则。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/482f9fd741507301f749ef167bc1efdf177ec5c1c3ffd390d7fd86555ce37b2e.jpg}}
+
+图5 SOTIF 风险评估方法流程图
+
+\(3 \sigma\) 接受准则的表达式为
+
+\[
+\left| x _ {i} - \bar {X} \right| \geqslant 3 \sigma \tag {2}
+\]
+
+式中， \(x _ { i }\) 为样本数据
+\(X = \{ x _ { 1 } , x _ { 2 } , \cdots , x _ { 3 } \}\) 中个体 \(i\)
+对应的样本值； \(\overbar { X }\) 为均值； \(\sigma\) 为标准差。只要
+\(x _ { i }\) 满足式(2)，那么 \(x _ { i }\) 为异常值。
+
+\section{\texorpdfstring{2.2 \(3 \sigma\)
+接受准则区间修正}{2.2 3 \textbackslash sigma 接受准则区间修正}}\label{sigma-ux63a5ux53d7ux51c6ux5219ux533aux95f4ux4feeux6b63}
+
+朴素的 \(3 \sigma\) 接受准则在实际应用时受样本极值的影响，设样本数据
+\(X\) 中存在一个极大的异常值，根据方差(二阶原点距)公式
+
+\[
+\sigma^ {2} = \frac {\sum_ {i = 1} ^ {n} \left(x _ {i} - \bar {X}\right) ^ {2}}{n} \tag {3}
+\]
+
+式中， \(n\) 为样本数，于是
+
+\[
+\begin{array}{l} \frac {\sigma}{\bar {X}} = \frac {\sqrt {\left(x _ {1} - \bar {X}\right) ^ {2} + \left(x _ {2} - \bar {X}\right) ^ {2} + \cdots + \left(x _ {n} - \bar {X}\right) ^ {2}}}{\sqrt {n} \bar {X}} (4) \\ \bar {X} = \frac {\sum_ {i = 1} ^ {n} x _ {i}}{n} (5) \\ \end{array}
+\]
+
+将式(5)代入式(4)得
+
+\[
+\frac {\sigma}{\bar {X}} = \frac {\sqrt {\left[ (n - 1) x _ {1} - \sum_ {i = 2} ^ {n} x _ {i} \right] ^ {2} + \cdots + \left[ (n - 1) x _ {n} - \sum_ {i = 1} ^ {n - 1} x _ {i} \right] ^ {2}}}{\sqrt {n} \sum_ {i = 1} ^ {n} x _ {i}} \tag {6}
+\]
+
+设第 \(k\) 个样本点 \(x _ { k }\) 是异常点，同理对该样本也有表达式
+
+\[
+\left(n - 1\right) x _ {k} - \left(x _ {1} + x _ {2} + \dots + x _ {k - 1} + x _ {k + 1} + \dots + x _ {n}\right) \tag {7}
+\]
+
+当 \(x _ { k }\) 和 \(n\) 的值足够大时，可令
+\(x _ { k } \longrightarrow \infty\) ，则式(6)改写为
+
+\[
+\begin{array}{l} \lim  _ {x _ {k} \rightarrow \infty} \frac {\sqrt {(n - 1) x _ {k} ^ {2} + [ (n - 1) x _ {k} ] ^ {2}}}{\sqrt {n} x _ {k}} = \\ \sqrt {n - 1} + o (n) \quad n > 1 \tag {8} \\ \end{array}
+\]
+
+根据式(8)，当存在数值极大的异常点时， \(\sigma / { \bar { X } }\)
+的计算结果与 \(n\) 的样本有关，而且 \(n\) 越大，
+\(\sigma / { \bar { X } }\) 越大。同理，若是存在 \(m\)
+个极大异常点，则式(8)改写为
+
+\[
+\sqrt {\frac {n + m - 2}{m}} + o (n) \quad n \gg m \tag {9}
+\]
+
+结合式(2)和式(9)，可以得到判定异常点的区间为
+
+\[
+\begin{array}{l} \left\{x _ {i} \mid x _ {i} <   \left(1 - 3 \tau \sqrt {\frac {n + m - 2}{m}}\right) \bar {X} \cup x _ {i} > \right. \\ \left. \left(1 + 3 \tau \sqrt {\frac {n + m - 2}{m}}\right) \bar {X} \right\} \tag {10} \\ \end{array}
+\]
+
+式中， \(\tau\) 为变常数。
+
+式 \(( 2 ) \sim ( 1 0 )\)
+的分析表明当存在极大的异常点时，判断异常点的区间将变小，这可能会导致数据中亚异常值无法被检测并剔除，从而影响数据处理的质量，所以朴素的
+\(3 \sigma\)
+接受准则存在局限。为了克服这样的局限，需要对计算出区间进行修正。根据式(10)，压缩或者扩张区间可以通过改变
+\(\bar { X }\) 的系数来实现，因此区间修正的方法为在计算
+\(\overbar { X }\) 前将数据集中的极端值剔除。
+
+但是此方法仅适用于存在一个极端值的情况，而多个极端值的处理需要在此基础上调整
+\(\sigma\) 前面的系数。 \(3 \sigma\)
+接受准则表示通过样本数据的特征值量化对异常值的可接受水平，而不是严格要求
+\(\sigma\) 的系数为 \(3 \textdegree \sigma\)
+的系数可以根据式(6)的值进行调整，例如定义当
+\(\sigma / \overline { { X } } < 0 . 5\) 时为 3，当
+\(0 . 5 { \leqslant }\) \(\sigma / \bar { X } < 1\) 时候为
+\(3 - \sigma / \bar { X }\) \(\sigma / \bar { X } > 1\)
+时为\(\operatorname* { m i n } \{ \left( \sigma / { \overline { { X } } } \right) ^ { - 1 }\)
+，
+\(\big ( \sigma _ { 1 } / \overline { { X } } _ { 1 } \big ) ^ { - 1 } \big \}\)
+， \(\sigma _ { 1 }\) 和 \({ \overline { { X } } } _ { 1 }\)
+为去极值后的标准差和平均值。
+
+对于筛选出的异常点通常有以下两种处理方法： \(\textcircled{1}\)
+将其作为正常点继续数学建模； \(\textcircled{2}\)
+将其视为缺失值，选择合适的处理缺失值的方法，包括删除和填充。其中填充的方法包括特殊值填充、平均值填充、热卡填充和插值填充等，这里平均值可以是原始样本的平均值，也可以是剔除异常点之后的平均值。异常点中大部分都是包括极值点的，但有可能异常点的判定区间过小，导致不包含极值点。
+
+无论是 SOTIF 还是功能安全，设计与开发的首
+
+要任务就是评估不合理风险。由于设计不足、性能局限以及人为误操作而引起的不合理风险会导致车辆的不安全行为，这种不安全行为在海量的自然驾驶数据集中表现为异常点。因此不合理风险的量化可以基于自然驾驶数据中风险指标值的分布，本文将单次危害事件的可接受安全水平定义为危害事件中风险指标值不超过
+\(3 \sigma\) 区间，称为 SOTIF 风险评估的 \(3 \sigma\)
+接受准则。但是由于数据体量、研发成本和设计理念的差异，严格的
+\(3 \sigma\) 接受准则可能会不利于自动驾驶产品的设计与开发，所以
+\(\sigma\) 前面的系数可以自定义，但是可接受安全水平的下限需要强制规范。
+
+\section{\texorpdfstring{3 基于 \(3 \sigma\) 接受准则的 DSI*
+计算}{3 基于 3 \textbackslash sigma 接受准则的 DSI* 计算}}\label{ux57faux4e8e-3-sigma-ux63a5ux53d7ux51c6ux5219ux7684-dsi-ux8ba1ux7b97}
+
+\section{3.1
+基础场景的分类}\label{ux57faux7840ux573aux666fux7684ux5206ux7c7b}
+
+基础场景的提取通常是基于自然驾驶数据的，而自然驾驶数据不仅包括车辆本身的动力学信息，还包括车载设备例如摄像头、雷达采集到的详细环境信息。常见的自然驾驶数据库如表
+1所列。
+
+表1 自然驾驶数据库
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+数据库名称 & 所属单位 & 里程l/万英里 & 采集车辆类型 \\
+\hline
+100辆汽车的自然驾驶研究(100Car Naturalistic Driving Study) &
+弗吉尼亚理工大学 & 200 & 100辆轿车 \\
+\hline
+基于道路-离场碰撞-警告(RDCW) & 密歇根大学 & 8.3 & 11辆轿车 \\
+\hline
+瑞典-密歇根州自然野外作业试验(SeMiFOT) & 密歇根大学 & 10.6528 &
+10辆轿车、4辆货车 \\
+\hline
+基于车辆的综合安全系统(IVBSS) & 密歇根大学 & 8.15253 &
+16辆轿车、10辆重卡 \\
+\hline
+安全试验模型部署(SPMD) & 密歇根大学 & 340 & 轿车、货车等共计2800辆 \\
+\hline
+谷歌无人驾驶(Google driverless car) & 谷歌 & 200 & 至少50辆轿车和SUV \\
+\hline
+公路战略研究计划II(SHRPII) & 美国运输部 & 350 & 3500多辆汽车 \\
+\hline
+\end{longtable}
+}
+
+表 1
+所列的驾驶数据都是按照时间戳顺序采集和记录的，后续需要花费大量时间进行有效信息提取。繁琐的数据处理和数据挖掘过程会加重数据集用户的负担，影响自然驾驶数据集的质量。此外关键数据中包含从雷达和摄像头采集的原始数据，这会导致数据文件过大，不适合没有大数据分析背景的汽车工程师使用。于是
+ZHAO 等{[}20{]}利用
+SPMD项目采集到的自然驾驶数据建立了驾驶场景数据库TrafficNet，其中包括自由行驶、跟车行驶、切入、换道、行人、骑手六类基础场景，具体如图
+6 所示。提取场景所需要的代码、原始数据和事件均已公开。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8aaebb33972ca447b1d3206ffaee3abb91ab953acdf9077defc7b5312903c9a2.jpg}}
+
+图 6 TrafficNet 中的基础场景
+
+TrafficNet 的建立不仅解决了 \(3 \sigma\)
+接受准则去``极值化''的问题，保障了数据的高质量，而且具体化了行车安全场模型中特定场景的类型，从而有助于风险评估和分级。因此
+\(D S I ^ { * }\) 应该按照 TrafficNet
+中六类基础场景分开计算，可以满足风险评估的特定场景需求。
+
+进行场景分类时，用到的数据包括 DataWsu、DataFrontTargets 和
+DataLane，其中 DataWsu
+是测试车的运行状态信息，由无线安全装置记录；DataFrontTargets是目标物的类型、位置和速度信息，由
+Mobileye 记录；DataLane 是测试车距离车道线的距离，也是由 Mobileye 记录。
+
+自由行驶状态是指本车道前方没有目标物或者与目标物的车头时距(Time
+headway，THW)持续大于 5 s
+并且相对左、右车道线的距离没有明显变化。跟车状态的判定依据为当存在目标物持续位于本车道前方或与主车的相对横向距离的绝对值持续小于某阈值，并且两种情况下都要求
+THW 持续小于 5
+s。邻车切入场景包含两类，主车自由行驶，邻车切入本车道；主车跟随其他车辆行驶，邻车切入本车道后成为新的引导车。换道过程的判定以
+Mobileye
+获取的行驶过程中的车道线数据为基础，根据主车相对于左、右车道线距离的变化确定，并通过动态时间弯曲与标准换道过程匹配，自动区分换道方向。行人和骑手场景的判定主要基于目标物的类型。
+
+\section{3.2 DSI* 的计算}\label{dsi-ux7684ux8ba1ux7b97}
+
+WANG等{[}9{]}在计算不同场景下 \(D S I ^ { * }\)
+时，参考了目前的安全标准。其中跟车和切入场景的名义值以1 s 的 THW 和 4 s
+的 TTC
+为准，换道场景的名义值以动态安全距离为准。这种确定安全阈值方式只考虑了距离和速度等物理量，简化了计算过程但同时
+
+也限制了行车安全场模型的优势。
+
+行车安全场模型充分利用感知模块的输出，实现了感知区域内的所有目标物的风险量化，所以在计算标准值时不应当只考虑主车与前方目标物之间的风险关系。虽然自然驾驶数据中基础场景只涉及一个目标物，例如跟车是本车道的前方车辆、切入是邻车道前方车辆、换道是车道线等，但是这些基础场景持续的时间段内道路上可能包含其他车辆并且会被主车检测到。说明基础场景风险的计算应该在完整的自然驾驶背景中进行，将次要背景车形成的风险也包括在内。
+
+如图7所示，基于六类基础场景的分类和 \(3 \sigma\) 接受准则的分析，DSI*
+的计算可以按照以下步骤进行。
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\item
+  根据驾驶行为及其交互的目标，从自然数据中提取不同类型的基础场景。
+\item
+  统计每一类基础场景的 DSI，删除极值点后进行正态分布拟合。
+\item
+  计算正态分布的关键参数均值
+  \(\overline { { \boldsymbol { X } } } _ { D S I }\) 和标准差
+  \(\sigma _ { D S I }\) ，选择合适的 \(\sigma _ { D S I }\) 的系数
+  \(\eta\) ，DSI* 的表达式可以为
+\end{enumerate}
+
+\[
+D S I ^ {*} = \bar {X} _ {D S I} + \eta \sigma_ {D S I} \tag {11}
+\]
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/30a89da3ce221d05c52e6a70399b8b3ae74712e7e74818e5c3aa210797b009e7.jpg}}
+
+图 7 基于 \(3 \sigma\) 接受准则的 \(D S I ^ { * }\) 计算
+
+在对城市工况下自然驾驶数据的分析中，由于城市交通的拥堵导致测试车大部分时间处于怠速状态，所以数据集中速度的分布集中在
+0
+左右。而怠速工况下车辆的行车风险一般是较低的，这会造成风险评估指标值的分布也集中在低风险区域，影响风险标准值的计算。与
+\(3 \sigma\) 接受准则的修正过程类似，SOTIF风险评估的 \(3 \sigma\)
+接受准则的修正也应该先去``极值''化。这里的``极值''是指既与基础场景无关又没有较高风险的驾驶数据，例如城市工况下
+
+的怠速行驶数据。
+
+去除``极值''后，计算出六类基础场景的
+DSI频率分布和累积概率。通过正态函数拟合得到自由行驶场景中DSI的频率分布和累积概率如图8所示，跟车场景中DSI的频率分布和累积概率如图9所示，切入场景中
+DSI 的频率分布和累积概率如图 10 所示，换道场景中
+DSI的频率分布和累积概率如图11所示，行人场景中 DSI
+的频率分布和累积概率如图 12 所示，骑手场景中 DSI
+的频率分布和累积概率如图 13 所示。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/b1c479966a4321a785176b93d32c07acc8437f6bde76f5843a572492e326e532.jpg}}
+
+(a)自由行驶场景中DSI的频率分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7b360d1aff2c3ae52ad8031bb22b320922baa8f14230542237b6304396e4928a.jpg}}
+
+(b)自由行驶场景中DSI的累积概率分布
+
+图 8 自由行驶场景中 DSI 的分布
+
+六类基础场景的 DSI
+分布拟合函数中，切入场景服从正态分布，其余均是服从对数正态分布，表明采用
+SOTIF 风险评估的 \(3 \sigma\)
+接受准则作为智能网联汽车在六类基础场景下的SOTIF可接受准则的可行性。通过风险评估指标变量分布的期望可量化
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2547d238627b2bccec40a81b2ae3546f19980e44183b126723d09bdfe0f115eb.jpg}}
+
+(a)切入场景中DSI的频率分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8a8aac2a3c918f2204c73c40d86739ac188b80fe512080308b2359555da87430.jpg}}
+
+(b)跟车场景中DSI的累积概率分布
+
+图9 跟车场景中DSI 的分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8662dd114cea70fab5a7f14291935892af39f64cf4787f6c6fdc0a22beaa4e5a.jpg}}
+
+(a)切入场景中DSI的频率分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/77f3a6e3db9c166417ab916c13fb7140b5990f6015db94cf645cf5dcc95d1b39.jpg}}
+
+(b)切入场景中DSI的累积概率分布
+
+图 10 切入场景中 DSI 的分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/25129bf7bd6668f71c84210dd93d1d21219a64fb0a2880e55eb34408e0a854c4.jpg}}
+
+(a)换道场景中DSI的频率分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7f27dc8100e651c3cec090fed67856e90cc0c9c7cc28be1621d5760334d17349.jpg}}
+
+(b)换道场景中DSI的累积概率分布
+
+图11 换道场景中DSI 的分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2f0cc70d46978fed31e45b06cd97fae267c3322a224b5e0dea98636252f918ef.jpg}}
+
+(a)行人场景中DSI的频率分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4aafef8cd7e8650ce8ca9cfa350aa206e3074e890a59bf496866ea2b9627bd8c.jpg}}
+
+(b)行人场景中DSI的累积概率分布
+
+图 12 行人场景中 DSI 的分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d0f29b5fa099d73659e86dbeb27af5be5ced1489a44ed47d2e3313b5d969d374.jpg}}
+
+(a)骑手场景中DS/的频率分布
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3eedbe3394b74fa3a9a098f74f8f7206d798af4414758338888bec83ad967acd.jpg}}
+
+(b)骑手场景中DS/的累积概率分布
+
+图13 骑手场景中DSI 的分布
+
+SOTIF
+可接受准则，将单次危害事件的可接受安全水平定义为危害事件中风险指标值不超过
+\(3 \sigma\)
+区间，由于设计不足、性能局限以及人为误操作而引起的不合理风险导致车辆的不安全行为在海量的自然驾驶数据将集中表现为
+\(3 \sigma\) 区间之外地异常点，并根据
+
+式(10)进行异常点的判断，可为接下来的危害识别和风险评估提供更准确的判别标准，从而有效验证系统安全性，为后续智能网联汽车的
+SOTIF开发、测试、评价工作提供指导。
+
+各类场景中DSI 的期望和标准差如表
+2所列，根据安全接受准则，结合式(11)就可以计算出 DSF模型的 DSI* (式(11)中
+\(\eta\) 的取值为 3)。
+
+表 2 六类基础场景的 DSI*
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+基础场景 & DSI 分布函数 & 期望 & 标准差 & DSI* \\
+\hline
+自由行驶 & 对数正态 & 8389.6 & 2371.3 & 155035 \\
+\hline
+跟车 & 对数正态 & 22314.1 & 3938.3 & 34129 \\
+\hline
+切入 & 正态 & 20438.9 & 579.6 & 22177.7 \\
+\hline
+换道 & 对数正态 & 1509.5 & 855.4 & 4075.7 \\
+\hline
+行人 & 对数正态 & 3202.7 & 1671.9 & 8218.5 \\
+\hline
+骑手 & 对数正态 & 8057.8 & 6757.5 & 28330.3 \\
+\hline
+\end{longtable}
+}
+
+\section{4 结论}\label{ux7ed3ux8bba}
+
+以自然驾驶数据为例，分析了驾驶人交通特性关键参数，验证了驾驶人行为的极值特性、大部分参数服从或近似服从正态分布。通过结合
+\(6 \sigma\) 理论和数据处理中数据筛选 \(3 \sigma\)
+原则，提出了SOTIF风险评估的 \(3 \sigma\) 接受准则，并以此作为
+\(D S I ^ { * }\) 的计算依据，利用TrafficNet数据库计算不同基础场景下的
+\(D S I ^ { * }\) ，量化了不同场景下的SOTIF接受准则。SOTIF \(3 \sigma\)
+接受准则的建立为危害识别和风险评估提供了更准确的判别标准，能有效验证系统安全性，为智能网联汽车的SOTIF
+开发与测评工作提供指导，有助于从源头提升智能网联汽车安全水平，避免竞相推高无止境的累积测试里程，对于降低开发成本、提高整车的SOTIF信心度和开发效率具有重要的指导意义。
+
+\section{参 考 文 献}\label{ux53c2-ux8003-ux6587-ux732e}
+
+{[}1{]} Technical Committee ISO/TC 22, Road Vehicles, Subcommittee SC
+32, Electrical and Electronic Components and General System Aspects. ISO
+21448 ---2022, Road vehicle- safety of the intended
+functionality{[}S{]}. Geneva： International Organization for
+Standardization, 2022.
+
+{[}2{]} Underwriters Laboratories Inc.~ANSI/UL 4600-2022, Standard for
+safety for the evaluation of autonomous products{[}S{]}.
+Chicago：American National Standard , 2022.
+
+{[}3{]} 王慧然, 陈无畏, 王其东, 等.
+基于相邻车道安全态势划分的换道决策{[}J{]}. 机械工程学报, 2023,
+59(2)：233-244.
+
+WANG Huiran, CHEN Wuwei, WANG Qidong, et al.~Lane change decision based
+on the safety state division of
+
+the adjacent lanes{[}J{]}. Journal of Mechanical Engineering, 2023,
+59(2)：233-244.
+
+{[}4{]} 李文博, 刘羽婧, 张峻铖, 等. 驾驶员情绪-驾驶风险机理分析{[}J{]}.
+机械工程学报, 2022, 58(22)：379-394.
+
+LI Wenbo, LIU Yujing, ZHANG Juncheng, et al.~Analysis of the influence
+mechanism of driver's emotion on driving risk{[}J{]}. Journal of
+Mechanical Engineering, 2022, 58(22)：379-394.
+
+{[}5{]} LEFÈVRE S, LAUGIER C, IBAÑEZ-GUZMÁN J. Evaluating risk at road
+intersections by detecting conflicting intentions{[}C{]}//2012 IEEE/RSJ
+International Conference on Intelligent Robots and Systems, 2012：
+4841-4846.
+
+{[}6{]} 李林恒, 甘婧, 曲栩, 等.
+智能网联环境下基于安全势场理论的车辆换道模型{[}J{]}. 中国公路学报, 2021,
+34(6)：184-195.
+
+LI Linheng, GAN Jing, QU Xu, et al.~Lane-changing model based on safety
+potential field theory under the connected and automated vehicles
+environment{[}J{]}. China Journal of Highway and Transport, 2021,
+34(6)：184-195.
+
+{[}7{]} 高翔, 陈龙, 王歆叶, 等.
+基于轨迹预测的智能汽车行驶风险评估方法{[}J{]}. 汽车工程, 2023,
+45(4)：588-597.
+
+GAO Xiang, CHEN Long, WANG Xinye, et al.~Intelligent vehicle driving
+risk assessment method based on trajectory prediction{[}J{]}. Automotive
+Engineering, 2023, 45(4)：588-597.
+
+{[}8{]} TAN H, LU G, LIU M. Risk field model of driving and its
+application in modeling car-following behavior{[}J{]}. IEEE Transactions
+on Intelligent Transportation Systems, 2022, 23(8)：11605-11620.
+
+{[}9{]} WANG J, WU J, ZHENG X, et al.~Driving safety field theory
+modeling and its application in pre-collision warning system{[}J{]}.
+Transportation Research Part C ： Emerging Technologies, 2016,
+72：306-324.
+
+{[}10{]} LI L, GAN J, QU X, et al.~A novel graph and safety potential
+field theory-based vehicle platoon formation and optimization
+method{[}J{]}. Applied Sciences, 2021, 11(3)：958.
+
+{[}11{]} 陈浩, 王红, 李维汉, 等.
+基于行车安全场理论的预期功能安全场景风险评估{[}J{]}. 汽车工程, 2022,
+44(11)：1636-1646.
+
+CHEN Hao, WANG Hong, LI Weihan, et al.~Risk assess-ment of safety of the
+intended functionality scenes based on driving safety field
+theory{[}J{]}. Automotive Engineering, 2022, 44 (11)：1636-1646.
+
+{[}12{]} JOLIN J J. Risk assessments six sigma style：Internal auditors
+at textron used modern process development methods to enhance the way
+they assess the organization's risks{[}J{]}. Internal Auditor, 2009,
+66(6)：37-41.
+
+{[}13{]} YAZDANI A, HILBRECHT M, IMBEAU D, et al.~Inte-gration of
+musculoskeletal disorders prevention into management systems：A
+qualitative study of key informants' perspectives{[}J{]}. Safety
+Science, 2018, 104：110-118.
+
+{[}14{]} SANNI-ANIBIRE M O, MAHMOUD A S, HASSANAIN M A, et al.~A risk
+assessment approach for enhancing construction safety
+performance{[}J{]}. Safety Science, 2020, 121：15-29.
+
+{[}15{]} 王建强, 郑讯佳, 黄荷叶.
+驾驶人驾驶决策机制遵循最小作用量原理{[}J{]}. 中国公路学报, 2020,
+33(4)：155-168.WANG Jianqiang, ZHENG Xunjia, HUANG Heye.Decision-making
+mechanism of the drivers following theprinciple of least action{[}J{]}.
+China Journal of Highway andTransport, 2020, 33 (4)：155-168.
+
+{[}16{]} MADALA K, KRISHNAMOORTHY J, GONZALEZ C A, et al.~Contributing
+factors to consider while defining acceptance criteria and validation
+targets for assuring sotif in autonomous vehicles{[}R{]}. SAE,
+2022：2022-01-0065.
+
+{[}17{]} MADALA K, ERDOS D, KRISHNAMOORTHY J, et al.~Strategies to
+define reasonable acceptance criteria and validation targets for sotif
+assurance{[}J{]}. SAE International Journal of Advances and Current
+Practices in Mobility， 2023，6：408-417.
+
+{[}18{]} MADALA K, SOLMAZ M. Scenario-based risk quantification approach
+for assuring safety in autonomous vehicles{[}R{]}. SAE,
+2023：2023-01-0584.
+
+{[}19{]} 李波, 尚世亮, 郭梦鸽, 等.
+自动驾驶预期功能安全(SOTIF)接受准则的建立{[}J{]}.
+汽车技术，2020(12)：1-5.LI Bo, SHANG Shiliang, GUO Mengge, et
+al.Establishment of sotif acceptance criteria for
+autonomousdriving{[}J{]}. Automobile Technology, 2020(12)：1-5.
+
+{[}20{]} ZHAO D, GUO Y, JIA Y J. Trafficnet ： An open naturalistic
+driving scenario library{[}C{]}//2017 IEEE 20th International Conference
+on Intelligent Transportation Systems, 2017：1-8.
+
+\end{document}

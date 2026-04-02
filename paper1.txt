@@ -1,0 +1,843 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{基于多维安全融合的智能网联汽车风险评估方法研究与实践}\label{ux57faux4e8eux591aux7ef4ux5b89ux5168ux878dux5408ux7684ux667aux80fdux7f51ux8054ux6c7dux8f66ux98ceux9669ux8bc4ux4f30ux65b9ux6cd5ux7814ux7a76ux4e0eux5b9eux8df5}
+
+\section{袁梦，司华超，郭阳东，曹举阳，吴奇岚图汽车科技有限公司}\label{ux8881ux68a6ux53f8ux534eux8d85ux90edux9633ux4e1cux66f9ux4e3eux9633ux5434ux5947ux5c9aux56feux6c7dux8f66ux79d1ux6280ux6709ux9650ux516cux53f8}
+
+{[}摘要{]}随着智能网联汽车技术的飞速发展，其面临着功能安全（ISO26262）、预期功能安全（ISO21448）与信息安全（ISO/SAE21434）的多重挑战，而传统的单维度的危害分析方法存在割裂性，难以全面应对跨领域的安全威胁。针对这一问题，本文提出了一种融合三者的风险评估模型，旨在解决跨领域安全威胁的局限性和复杂性。该模型通过将危害分析与风险评估（HARA）和威胁分析与风险评估（TARA）的分析过程和评分标准进行融合，得出危害事件，并评估融合安全等级。进一步针对各危害事件提出融合安全机制，从硬件故障、未知场景、网络攻击三个方面确保系统的安全性。通过案例验证，证明了该方法的有效性，能够为智能网联汽车所面临的潜在风险的综合评估提供理论支持，为智能网联汽车的安全设计与运营提供有力保障。
+
+{[}关键词{]}智能网联汽车，安全风险评估，ISO标准融合，功能安全，预期功能安全，信息安全
+
+\section{Research and Practice of Risk Assessment Method for Intelligent
+Connected Vehicles Based on Multi-Dimensional Security
+Fusion}\label{research-and-practice-of-risk-assessment-method-for-intelligent-connected-vehicles-based-on-multi-dimensional-security-fusion}
+
+Yuan Meng, Si Huachao, Guo Yangdong, Cao Juyang, Wu Qi VOYAH Automobile
+Technology Co.~Ltd.~
+
+Abstract: With the rapid development of intelligent connected vehicle
+technology, it is confronted with multiple challenges such as functional
+safety (ISO 26262), expected functional safety (ISO 21448), and
+cybersecurity (ISO/SAE 21434). However, the traditional
+single-dimensional analysis method has the risk of fragmentation and is
+difficult to comprehensively deal with cross-domain security threats. In
+response to this issue, this paper proposes a collaborative risk
+assessment model integrating the three, aiming to address the
+limitations and complexity of cross-domain security threats. This model
+obtains hazard events and assesses the integrated security level by
+integrating the analysis processes and scoring criteria of Hazard
+Analysis and Risk Assessment (HARA) and Threat Analysis and Risk
+Assessment (TARA). Further, a fusion security mechanism is proposed for
+each hazard event to ensure the security of the system from three
+aspects: hardware failure, unknown scenarios, and network attacks.
+Through case verification, the effectiveness of this method has been
+proved, which can provide theoretical support for the safety analysis of
+the entire life cycle of intelligent connected vehicles and offer a
+strong guarantee for the safety design and operation of intelligent
+connected vehicles.
+
+Key words: ICV, functional safety, SOTIF, cybersecurity, ISO standard
+integration
+
+\section{引言}\label{ux5f15ux8a00}
+
+随着智能网联汽车技术的快速发展，车辆安全风险愈发复杂，涵盖功能失效、未知场景和网络攻击等多方面。为保障驾驶员、乘客及交通参与者的安全，必须将功能安全（ISO26262）、预期功能安全（ISO21448）和信息安全（ISO/SAE21434）整合入整车的开发流程，以强化整体安全性并有效控制风险。功能安全关注随机硬件故障与系统性故障，通过危害分析与风险评估（HARA）识别潜在危险并设定安全目标，并设计安全机制确保安全目标的达成。预期功能安全聚焦自动驾驶功能不足，如传感器性能上限或算法缺陷，以及误用引发的风险，识别更多的未知危险场景以确保自动驾驶系统的风险处置能力。信息安全则应对网络安全风险，通过威胁分析与风险评估（TARA）识别资产、威胁场景及漏洞，设定网络安全目标，并强调持续监控与更新。
+
+这三大安全标准相互关联，构成智能网联汽车安全体系的核心框架，为车辆安全设计与运营提供指导。然而，三者
+
+也存在各自的局限：ISO26262仅考虑系统的内部失效，对因网络环境导致的功能失效识别不足；ISO/SAE21434缺乏具体的实施细节和量化标准，主要依赖组织自主裁量，可能导致执行效果不一致；而ISO21448难以完全覆盖未知场景下的安全风险，且缺乏明确的量化标准，依赖专家判断可能导致主观性。这些局限性限制了安全体系的完善与发展，亟需通过融合与协同解决。本文旨在探讨功能安全、预期功能安全与信息安全的融合策略，分析其边界与局限性，提出解决方案，为智能网联汽车的安全开发与运营提供全面、高效的理论支持与实践指导，推动技术的健康、可持续发展。
+
+\section{1
+融合策略的必要性}\label{ux878dux5408ux7b56ux7565ux7684ux5fc5ux8981ux6027}
+
+随着智能网联汽车技术的飞速发展，其功能复杂化与网联化程度日益加深，车辆所面临的安全风险也愈发复杂。然而，现有的安全标准（ISO26262、ISO21448和ISO/SAE21434）在独立应用时，存在明显的局限性，导致风险覆盖不全，三个安全标准之间存在空白地带，难以全面保障车辆的安全性。
+
+\section{1.1
+现有ISO标准的局限性}\label{ux73b0ux6709isoux6807ux51c6ux7684ux5c40ux9650ux6027}
+
+从风险源来看，ISO26262主要关注系统性故障和随机硬件故障，侧重于硬件指标，确保车辆硬件系统的可靠性。ISO21448聚焦于性能局限和误用，关注感知算法的鲁棒性，确保自动驾驶和高级驾驶辅助系统（ADAS）在复杂场景下的安全性。ISO/SAE21434则侧重于恶意攻击，通过威胁分析与风险评估（TARA）和攻击树分析，确保通信协议的安全性，防止外部攻击对车辆系统的破坏。
+
+从分析方法来看，ISO26262采用故障树分析（FTA）和故障模式与影响分析（FMEA），在硬件故障分析方面有效，但对软件和网络层面风险覆盖不足。ISO21448采用系统理论过程分析（STPA）和场景分析，能较好处理复杂场景下的功能安全问题，但对恶意攻击的分析能力较弱。ISO/SAE21434采用TARA和攻击树分析，专注于网络安全威胁的识别和评估，但对功能失效和性能局限的分析不够全面。
+
+从侧重点来看，ISO26262关注硬件指标，确保车辆硬件系统的可靠性；ISO21448关注感知算法的鲁棒性，确保自动驾驶功能在各种场景下的安全性；ISO/SAE21434关注通信协议的安全性，防止外部攻击对车辆系统的破坏。然而，这种独立应用的方式导致了三个安全标准之间的空白地带，难以全面覆盖智能网联汽车所面临的风险。
+
+\section{1.2
+空白地带的具体表现}\label{ux7a7aux767dux5730ux5e26ux7684ux5177ux4f53ux8868ux73b0}
+
+\section{1.2.1
+信息安全攻击面与功能失效的耦合效应}\label{ux4fe1ux606fux5b89ux5168ux653bux51fbux9762ux4e0eux529fux80fdux5931ux6548ux7684ux8026ux5408ux6548ux5e94}
+
+在智能网联汽车中，信息安全攻击面与功能失效之间存在耦合效应。例如，恶意攻击可能导致车辆的硬件或软件系统出现故障，进而影响车辆的功能安全。然而，现有的安全标准在独立应用时，难以有效识别和评估这种耦合效应，导致风险覆盖不全。
+
+\section{1.2.2
+功能安全的安全机制与信息安全防护的时序矛盾}\label{ux529fux80fdux5b89ux5168ux7684ux5b89ux5168ux673aux5236ux4e0eux4fe1ux606fux5b89ux5168ux9632ux62a4ux7684ux65f6ux5e8fux77dbux76fe}
+
+OTA更新是智能网联汽车的重要功能之一，用于及时修复软件漏洞和提升系统性能。然而，OTA更新可能会引发功能降级，导致车辆的功能安全受到影响。现有的安全标准在独立应用时，难以有效解决这种时序矛盾，导致安全机制之间的冲突。
+
+\section{1.2.3
+功能安全与预期功能安全的协同不足}\label{ux529fux80fdux5b89ux5168ux4e0eux9884ux671fux529fux80fdux5b89ux5168ux7684ux534fux540cux4e0dux8db3}
+
+ISO26262和ISO21448在侧重点上存在差异，ISO26262关注硬件指标，而ISO21448关注感知算法的鲁棒性。在实际应用中，这两个标准之间的协同不足，可能导致安全措施之间的冲突或重复工作，影响车辆的整体安全性。
+
+\section{1.2.4 案例分析}\label{ux6848ux4f8bux5206ux6790}
+
+特斯拉Autopilot系统作为智能驾驶技术的核心，虽然提升了驾驶便利性，但也暴露出技术局限性，凸显了功能安全（ISO26262）、预期功能安全（ISO21448）和信息安全（ISO/SAE21434）融合的必要性。
+
+在感知系统方面，特斯拉的纯视觉方案在复杂环境下表现不佳，如泡沫空气墙测试中未能识别假墙，以及在台湾嘉义高速事故中因白色车身反光导致摄像头``致盲''。这些案例表明，单一视觉方案难以全面覆盖环境识别需求，需要融
+
+合多种传感器以提升系统的鲁棒性。
+
+在静止物体识别方面，系统逻辑存在漏洞，如2023年2月特斯拉撞上路边静止消防车事故，表明Autopilot在识别静止物体时存在不足，需要通过预期功能安全（SOTIF）的分析方法来识别和解决这些潜在问题。
+
+硬件与软件缺陷严重影响系统的稳定性，如2024年12月多辆特斯拉新车出现系统短路，导致主动安全功能失效。这需要通过功能安全（ISO26262）的分析方法，对硬件和软件进行全面的安全评估，确保系统的可靠性和稳定性。
+
+环境干扰和算法局限也是智能驾驶系统面临的重大挑战，如强光、反光或雨雾天气下摄像头和雷达的协同作用可能失效。这需要通过多传感器融合和算法优化来提升系统的鲁棒性，同时结合预期功能安全（SOTIF）的分析方法，识别和解决潜在的性能局限。
+
+人机交互和责任归属争议反映了用户教育和法律框架的滞后，如特斯拉在多起事故中强调Autopilot仅为辅助功能，但宣传中``自动驾驶''的模糊表述被批评误导消费者。法律框架未能明确厂商与驾驶员的责任划分，需要通过预期功能安全（SOTIF）的分析方法，明确系统的功能边界，并通过法律和监管手段，明确责任归属，保护用户权益。
+
+\section{1.3
+提出三维安全风险评估模型的必要性}\label{ux63d0ux51faux4e09ux7ef4ux5b89ux5168ux98ceux9669ux8bc4ux4f30ux6a21ux578bux7684ux5fc5ux8981ux6027}
+
+特斯拉Autopilot的失效案例揭示了技术、设计、监管与用户教育的多维矛盾。为解决这些问题，必须通过功能安全（ISO26262）、预期功能安全（ISO21448）和信息安全（ISO/SAE21434）的融合，全面覆盖智能网联汽车所面临的风险。未来需通过多传感器融合算法优化、明确功能边界宣传以及强化监管标准，推动智能驾驶技术的安全演进。
+
+鉴于现有安全标准的局限性和空白地带，本文提出一种融合功能安全、预期功能安全和信息安全的三维安全风险评估模型，该模型能够全面覆盖智能网联汽车所面临的风险，有效识别和评估信息安全攻击面与功能失效的耦合效应，以及功能安全与预期功能安全的协同不足等问题。通过融合三种安全标准的分析方法和侧重点，该模型能够提供更为全面、准确的风险评估结果，为智能网联汽车的安全开发与运营提供有力支持，确保车辆在复杂环境下的安全性。
+
+\section{2
+融合分析方法设计}\label{ux878dux5408ux5206ux6790ux65b9ux6cd5ux8bbeux8ba1}
+
+\section{2.1
+方法论理论基础}\label{ux65b9ux6cd5ux8bbaux7406ux8bbaux57faux7840}
+
+TARA（威胁分析与风险评估）与HARA（危害分析与风险评估）是车辆电子电气系统安全分析领域的重要方法。图1展示了三个安全标准的风险评估的流程，其中，HARA遵循ISO26262标准，聚焦功能失效危害，通过场景分析、危害识别及ASIL等级评估，明确安全目标与要求。ISO21448的风险评估与ISO26262相似，过程可等同于HARA，但侧重点略有不同。TARA依据ISO/SAE21434标准，专注于识别车辆网络安全威胁，通过资产识别、威胁场景分类、影响评级、攻击路径分析及风险矩阵等步骤，精准评估威胁风险等级，生成网络安全需求。二者在分析对象、核心参数、输出结果及方法上各有侧重。而TARA关注恶意攻击，以影响评级与攻击可行性为核心，输出安全风险等级与网络
+
+安全需求；HARA针对功能失效，基于严重性、暴露率与可控性确定ASIL等级。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/fdc00b85bf6ec82afe7e2f083c55b1ca4f4473071deffdbd7a7a7571ecce5278.jpg}}
+
+图1 ISO26262、ISO21448、ISO21434的风险评估流程
+
+\section{2.2 融合分析模型}\label{ux878dux5408ux5206ux6790ux6a21ux578b}
+
+图2提供了一个融合三个安全标准的风险分析流程。以``融合场景环境要素''为核心，围绕智能系统（如自动驾驶）在复杂环境中的安全风险评估展开：融合场景环境要素作为流程起点，整合多源数据（如传感器输入、地图信息、动态交通参与者等），构建综合环境模型，为风险评估提供基础。其次，需要根据架构要素识别触发因子（如极端天气、传感器故障），这些因子可能触发危害行为，需通过冗余设计或算法优化来降低风险。基于前两个环节的产物识别多维度危害事件：从功能安全（ISO26262）、预期功能安全（SOTIF/ISO21448）等维度分析危害，覆盖功能安全、预期功能安全和信息安全所覆盖的场景并集。最后，对多维度危害事件开展融合风险评估，输出风险等级及应对策略（如降级运行、人工接管等），形成闭环管理
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/abccc0a88188b27d35ddc8d9a32dd7bb1ad62f9d809e609e2c1d1c6b83207afc.jpg}}
+
+图2 融合风险评估框架的风险评估流程
+
+\section{2.2.1 场景建模}\label{ux573aux666fux5efaux6a21}
+
+在功能安全领域，HARA（危害分析与风险评估）分析
+
+通常采用二分法对场景进行划分，重点关注物理环境因素，例如车辆运行的道路类型以及车辆所处环境的光照条件等。相比之下，预期功能安全在分析场景时，更侧重于评估车辆所处环境对感知系统能力的影响，例如综合考虑能见度（晴、沙尘、雨雪雾）、亮度、地面湿度（地面附着系数）、坡度以及障碍物等多种因素，以还原真实道路环境。此外，预期功能安全还会考虑其他道路参与者对感知系统及判断系统能力的依赖，将驾驶员在环状态、驾驶员误操作、其他道路参与者误闯入等因素纳入分析范围。与功能安全和预期功能安全关注的物理环境不同，信息安全则关注于网络环境的分析，例如射频干扰、攻击者对车辆通信网络的泛洪攻击、固件优先级被篡改等。
+
+为了实现更全面的风险评估，本框架将物理环境的各个场景因素进行融合，构建了物理环境矩阵。该矩阵包含以下车辆状态信息，如图3所示。
+
+1）车辆动态参数：涵盖车速、运行方向等，精准反映车辆的实时运行状态。
+
+2）运行环境因素：综合考虑能见度（晴、沙尘、雨雪雾）、亮度、地面湿度（地面附着系数）、坡度以及障碍物等多种因素，还原真实道路环境。
+
+3）行人信息：记录行人身高、行动速度等特征，为行人与车辆交互场景提供数据支持。
+
+网络环境则单独作为一个向量，与其他环境要素进行相乘。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/56d4572ba9545df577ab726d9c82c86a6a99af0056b51282ac7c827cbe0d2b11.jpg}}
+
+图3 融合场景要素的提取方法
+
+在此基础上，将物理环境矩阵与网络环境中的各项威胁形成的行向量进行相乘，生成一个融合后的场景因素矩阵。这一融合后的场景因素矩阵不仅整合了物理环境和网络环境的关键因素，还通过矩阵运算实现了不同因素之间的相互关联和影响评估，为后续的风险分析提供了更为全面和精准的数据基础。通过这种融合架构，能够更有效地识别和评估车辆在复杂环境中的潜在风险，从而为安全设计和风险管理提供有力支持。
+
+\section{2.2.2 触发因子识别}\label{ux89e6ux53d1ux56e0ux5b50ux8bc6ux522b}
+
+功能安全的危害分析始于功能失效的识别，其主要根源
+
+在于车辆内部故障。硬件随机失效和系统性失效是功能安全危害的两大核心来源。硬件随机失效表现为不可预测的硬件故障，如电子控制单元（ECU）的突发故障或传感器的随机失灵；而系统性失效则与设计缺陷、制造缺陷或软件错误相关，这些故障往往是可预测且可重复的。这些内部故障直接导致车辆功能的异常，进而可能引发危害事件。
+
+预期功能安全的危害则源于功能的非预期行为，这种异常行为可能源自车辆内部故障，也可能由外部干扰引起。例如，驾驶员的误操作、其他道路参与者的不当行为等人为误用，都可能导致车辆功能的非预期表现。这些外部干扰因素通过影响车辆的感知系统、决策系统或执行系统，间接导致危害事件的发生。因此，在预期功能安全分析中，不仅要考虑车辆内部的故障模式，还要综合评估外部干扰对车辆功能的影响。
+
+信息安全的威胁则完全源自外部因素，即网络环境。网络攻击、数据篡改、通信干扰等外部攻击行为，通过破坏车辆的网络安全防护，直接影响车辆的信息系统正常运行。这些外部攻击可能导致车辆功能的异常或失效，进而引发信息安全危害事件。因此，信息安全分析的重点在于识别和评估网络环境中的潜在威胁，并制定相应的防护措施
+
+基于上述分类，本框架将所有危害事件的来源整合为一个全面的触发因子矩阵，如图4所示。该矩阵涵盖了内部故障和外部干扰两大类因素，具体包括：
+
+1）内部故障。
+
+① 硬件随机失效（如ECU故障、传感器失灵）。
+
+② 系统性失效（如设计缺陷、软件错误）。
+
+2）外部干扰。
+
+① 驾驶员误操作。
+
+② 其他道路参与者的不当行为。
+
+③ 网络攻击（如数据篡改、通信干扰）。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/9f408be20f7e515559c5178688fcdc6e71abfc20865d3af693df2aa9dfaf634b.jpg}}
+
+图4触发因子的提取方法
+
+通过构建触发因子矩阵，本框架不仅清晰地展示了危害事件的来源，还为后续的风险评估和管理提供了系统的数据支持。这种融合架构能够全面覆盖功能安全、预期功能安全和信息安全领域的关键因素，确保风险评估的全面性和准确性。
+
+\section{2.2.3 风险评估对象}\label{ux98ceux9669ux8bc4ux4f30ux5bf9ux8c61}
+
+功能安全对危害事件造成的风险评估主要从严重
+
+度（S）、暴露率（E）和可控度（C）三个方面展开。这三个维度共同决定了危害事件的风险等级。具体而言：严重度（S）评估危害事件对车内人员造成的身体健康影响。暴露率（E）评估危害事件发生的频率或概率。可控度（C）评估驾驶员避免伤害的能力。在功能安全评估中，如果这三个参数中的任何一个值为零，即可认为该危害事件的风险是可接受的，属于非安全相关事件。
+
+预期功能安全对危害事件的风险评估仅从严重度（S）和可控度（C）这两个方面展开，二者中任意一值为零，即认为该风险为预期功能安全相关。
+
+而信息安全中，危害事件则从经济影响、隐私影响、安全影响、操作影响四个维度展开。
+
+如图5所示，风险评估矩阵可从三个方面进行融合。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/22c10d98ee21b44015a740e3e71c21aacfc8a183de71271a2c8f00951d14cb09.jpg}}
+
+图5 融合风险评估矩阵的搭建方法
+
+1）场景暴露度的融合。预期功能安全的分析对象是场景，其核心在于评估场景的预期功能安全相关性。一旦某个场景被考虑（即E值不为零），则认为该场景与预期功能安全相关。因此，可以将预期功能安全的E值融入功能安全的暴露率评估中，从而实现两者的统一。这种融合不仅简化了评估流程，还确保了评估结果的一致性和全面性。
+
+2）危害事件严重度的融合。三个安全标准均对交通参与者的人身安全有评估，功能安全和预期功能安全用严重度（S）来表示，而信息安全则用安全影响表示，三者均针对危害事件对车内人员造成的身体健康影响。然而，一个危害事件造成的损失不仅限于人员伤亡，还可能包括财产损失。财产损失又可以进一步细分为实际的经济损失以及用户数据和隐私的损失，而后者正是信息安全的考虑范围。因此，本研究提出了将对人员健康的影响以及对交通参与者的财产损失进行融合的方法，共同描述该危害事件造成的受损程度。具体而言：对人员健康的影响继续沿用功能安全中的严重度评估方法。而财产损失则引入信息安全中的评估方法，综合考虑实际经济损失和数据隐私损失。
+
+3）危害事件可控度的融合。在功能安全中，可控度（C）主要评估驾驶员或其他系统避免伤害的能力；而在预期功能安全中，可控度的评估则需要考虑更多因素，例如驾驶员在环状态、其他道路参与者的反应等。此外，在信息安全中，网络入侵对驾驶员操作的影响仍然可以纳入驾驶员可控度的考量，通过将这三者进行融合，形成一个综合的可控度评估体系，能够更全面地评估危害事件的可控性，为风险评估提供更准确的依据
+
+\section{2.2.4
+量化的风险评估矩阵}\label{ux91cfux5316ux7684ux98ceux9669ux8bc4ux4f30ux77e9ux9635}
+
+表1展示的是一个风险评估矩阵，它将风险评估的四个主要因素（严重度、可控度、经济影响和隐私影响）以及发生概率进行了量化和分级。每个因素根据其对风险的贡献程度被赋予一个分值，然后通过一个公式计算出风险值。这个风险值进一步被用来确定风险等级，从``无风险''到``非常高''。
+
+表 1 融合风险评估框架的风险评估矩阵
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+评估因素 & 评估分组 & 评估假设 \\
+\multirow{4}{*}{严重度} & 0 & 仅评估子功能损害，不涉及对人员的伤害 \\
+& 1 & 轻度和中度伤害 \\
+& 2 & 严重和危及生命的安全（有活动手册） \\
+& 3 & 在发生中的损失（存在不确定性），或潜在伤害 \\
+\multirow{4}{*}{可控度} & 0 &
+影响：娱乐设施损坏、血输血反应功能障碍，可以避免伤害 \\
+& 1 & 主要功能损坏：90\%的残肢及交通意外者和患者被施救后重置 \\
+& 2 & 主要功能失效，但90\%的残肢及交通意外者被施救后重置 \\
+& 3 & 工频功能失效，少于50\%的正常及无通勤者与省际通勤者免收 \\
+\multirow{4}{*}{经济影响} & 0 &
+车、交工伤者参与可以接受的闭环风险（非职业化机制-车平半日制收入） \\
+& 1 &
+车主、交工参与可能接受的闭环风险（参考量化模型-车主总月平均收入） \\
+& 2 &
+车主、交工参与可能接受的闭环风险（非职业化机制-车主平均年收入，或一台车的售价） \\
+& 3 &
+车主、交工参与可能接受的闭环风险（参考量化模型-远东车车年平均年收入，或远东一台车的售价） \\
+\multirow{4}{*}{隐私风险} & 0 &
+隐私泄露不会造成任何纠纷，也不会对道德治理产生负面影响 \\
+& 1 &
+侵犯他人隐私权而使市场出现较大的破坏（如：单个人的隐私权被滥用） \\
+& 2 &
+隐私泄露可能会引起隐私数据泄漏（如：个别隐私数据被泄露且其背景、对象是个别群体） \\
+& 3 &
+隐私资料被滥用或传播可能不可逆或忽略（如：大量隐私数据窃取，违反媒体广泛报道，或引起隐私保护监管机构的调查和报告） \\
+\multirow{5}{*}{发生频率} & 0 & 不会发生 \\
+& 1 & 经常发生的频率小于1/3次/年 \\
+& 2 & 较常发生的频率小于1/3次/年 \\
+& 3 & 经常发生的频率介于1/3次/年-50\%/年 \\
+& 4 & 经常发生在若干次/年 \\
+\end{longtable}
+}
+
+1）严重度（Severity）：评估危害事件对人员造成的伤害程度，从0（仅限于物质损害，不涉及对人员的伤害）到3（危及生命的伤害或致命伤害）。
+
+2）可控度（Controllability）：评估驾驶员及交通参与者避免危险的可能性，从0（辅助、娱乐功能退化，车辆行车功能完全可控，驾驶员可以避免危险）到3（主要功能丢失，但
+\(90\%\) 的驾驶员及交通参与者能够避免危险）。
+
+3）经济影响（Economic
+Impact）：评估车主、交通工具参与者可以接受的财产损失，从0（车主、交通工具参与者可以接受的财产损失）到3（车主、交通工具参与者完全接受的财产损失）。
+
+4）隐私影响（Privacy
+Impact）：评估隐私损害给道路使用者造成的影响，从0（隐私损害不会造成任何影响）到3（隐私损害给道路使用者带来不可逆的影响）。
+
+5）发生概率（Exposure）：评估场景发生的概率，从0（不会发生）到4（场景发生于每次驾驶中）。
+
+下文阐述了通过上述五个考虑因素计算危害事件风险值的公式推导过程。
+
+单一危害事件的风险可表示为
+
+\[
+R = f S \tag {1}
+\]
+
+式中， \(S\)
+表示该危害事件造成的所有损害的集合，包括对人员健康的伤害，以及对驾驶员及所有交通参与者造成的财产损失，即
+
+\[
+S = S _ {\text {伤 亡 程 序}} + S _ {\text {经 济 损 失}} + S _ {\text {隐 私 泄 露}} \tag {2}
+\]
+
+\(f\)
+表示该危害事件的发生概率，指该整车在该危害行为下驾驶员没有能力采取紧急措施避免危害事件的发生，即
+
+\[
+f = E _ {\text {危 害 场 景}} C _ {\text {驾 驶 员}} \tag {3}
+\]
+
+将式（1）\textasciitilde 式（3）合并，得
+
+\(Rik =\) （严重度 \(^+\) 经济影响 \(^+\) 隐私影响） \(\times\) 产生概率
+\(\times\) 可控度（4）
+
+风险评估矩阵通过将这些因素的分值相乘并加上发生概率，得到一个风险值。这个风险值被用来确定风险等级，从0（无风险）到
+\(>80\) （非常高）。这个矩阵为风险评估提供
+
+了一个结构化的方法，帮助决策者识别和管理潜在的风险，见表2。
+
+表 2 融合风险评估框架的风险评估矩阵
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{2}{@{}l@{}}{%
+风险评估矩阵} \\
+\hline
+风险值=(严重度+经济影响+隐私影响)×发生概率×可控度 & 风险等级 \\
+\hline
+0 & 无风险 \\
+\hline
+1\textasciitilde10 & 非常低 \\
+\hline
+11\textasciitilde40 & 低 \\
+\hline
+41\textasciitilde60 & 中 \\
+\hline
+61\textasciitilde80 & 高 \\
+\hline
+\textgreater80 & 非常高 \\
+\hline
+\end{longtable}
+}
+
+需要指出的是，在确定风险等级时，不同团队的风险评估结果因对损失场景的理解存在差异导致可能会有所不同。因此，本文中的统一风险矩阵仅作为参考，不同团队可以根据实际情况对统一风险矩阵进行修改。对于不需要量化风险的团队，本方法中的危害/威胁分析部分仍然可以提供一种更系统、更深入的方式来理解系统的安全性和风险。
+
+\section{3
+代客泊车系统的融合风险评估}\label{ux4ee3ux5ba2ux6ccaux8f66ux7cfbux7edfux7684ux878dux5408ux98ceux9669ux8bc4ux4f30}
+
+根据前文所阐述的融合评估模型，对代客泊车系统开展了实践分析。因篇幅原因，本文不逐一展示全部分析内容，仅选取其中具有代表性的部分内容进行详细论述
+
+\section{3.1 场景搭建}\label{ux573aux666fux642dux5efa}
+
+根据车辆状态、网络环境、物理环境、行人状态四类环境要素，识别系统可能所在的环境要素，见表3。
+
+表 3 融合风险评估框架的场景搭建
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{3}{@{}l}{%
+} & \multicolumn{11}{l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{7}{@{}l}{%
+} & \multicolumn{7}{l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{14}{@{}l}{%
+} & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+\multicolumn{11}{@{}l}{%
+} & & & & \\
+\hline
+& \multicolumn{10}{l}{%
+} & & & & \\
+\hline
+& \multicolumn{10}{l}{%
+} & & & & \\
+\hline
+& \multicolumn{10}{l}{%
+} & & & & \\
+\hline
+& \multicolumn{10}{l}{%
+} & & & & \\
+\hline
+& \multicolumn{10}{l}{%
+} & & & & \\
+\hline
+& \multicolumn{10}{l}{%
+} & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+& \multicolumn{4}{l}{%
+} & & & & & & & & & & \\
+\hline
+\end{longtable}
+}
+
+\section{3.2 危害事件分析}\label{ux5371ux5bb3ux4e8bux4ef6ux5206ux6790}
+
+\section{3.2.1
+代客泊车系统架构}\label{ux4ee3ux5ba2ux6ccaux8f66ux7cfbux7edfux67b6ux6784}
+
+图6展示了代客泊车系统的架构图，分为感知系统、决策控制系统和执行系统三个主要部分。感知系统包括激光雷达、毫米波雷达、超声波雷达和摄像头，这些传感器负责收集车辆周围环境的信息，如障碍物、行人、交通标志等，为决策控制系统提供数据支持。决策控制系统是智能驾驶系统
+
+的核心，它接收来自感知系统的数据，进行分析和处理，制定相应的驾驶策略和指令。执行系统包括制动、驱动、转向和灯光等，它根据决策控制系统的指令，执行具体的驾驶操作，如加速、减速、转向和变道等。同时，决策系统会根据UI界面收集驾驶员状态信息，判断是否可以启动泊车功能，为驾驶员及其他参与者提供更可靠的安全保障。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/256df0421c720fe9e8f9c220d681f635641cdece1b9c5894f84c89f9aef998c3.jpg}}
+
+图6 代客泊车系统架构
+
+\section{3.2.2
+触发因子识别}\label{ux89e6ux53d1ux56e0ux5b50ux8bc6ux522b-1}
+
+将触发因子分为内部故障、外部干扰加内部故障、外部干扰三个主要来源，并进一步细分为具体的触发因子，见表4。
+
+表 4 触发因子实例
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+序号 & 来源 & 触发因子 & 分类 \\
+1 & \multirow{15}{*}{内部故障} & 制动系统故障 & 功能安全类 \\
+2 & & 高压电池故障 & 功能安全类 \\
+3 & & 前方感知和传感器故障 & 功能安全类 \\
+4 & & 驱动电机故障 & 功能安全类 \\
+5 & & 仪表系统故障 & 功能安全类 \\
+6 & & 后方感知传感器故障 & 功能安全类 \\
+7 & & 转向系统故障 & 功能安全类 \\
+8 & & 悬架系统故障 & 功能安全类 \\
+9 & & 车控屏死机 & 功能安全类 \\
+10 & & 灯光故障 & 功能安全类 \\
+12 & & 驻车系统故障 & 功能安全类 \\
+13 & & 门锁故障 & 功能安全类 \\
+14 & & 左侧方感知传感器故障 & 功能安全类 \\
+15 & & 右侧方感知传感器故障 & 功能安全类 \\
+16 & & 挡位系统故障 & 功能安全类 \\
+17 & \multirow{4}{*}{外部干扰+内部故障} & 车联网遭遇网络中断 & 融合类 \\
+18 & & 场站通讯连接故障 & 融合类 \\
+19 & & 车内网络瘫痪 & 融合类 \\
+20 & & 地图数据更新失效(地图APP导航功能失效) & 融合类 \\
+21 & \multirow{17}{*}{外部干扰} &
+车辆前方突然出现活物(行人、小孩、老人、宠物) & 预期功能安全类 \\
+22 & & 车辆左侧方突然出现活物(行人、小孩、老人、宠物) &
+预期功能安全类 \\
+23 & & 车辆右侧方突然出现活物(行人、小孩、老人、宠物) &
+预期功能安全类 \\
+24 & & 车辆后方突然出现活物(行人、小孩、老人、宠物) & 预期功能安全类 \\
+25 & & 停车场灯光突然由亮变暗 & 预期功能安全类 \\
+26 & & 停车场灯光突然由暗变亮 & 预期功能安全类 \\
+27 & & 停车场地面上出现大面积水渍 & 预期功能安全类 \\
+28 & & 车辆前面突然出现漂浮的白色塑料袋 & 预期功能安全类 \\
+29 & & 车辆左侧方突然出现漂浮的白色塑料袋 & 预期功能安全类 \\
+30 & & 车辆右侧方突然出现漂浮的白色塑料袋 & 预期功能安全类 \\
+31 & & 车辆后方突然出现漂浮的白色塑料袋 & 预期功能安全类 \\
+32 & & 车辆预定维修上被阻挡 & 预期功能安全类 \\
+33 & & 车辆预定车位上有车辆 & 预期功能安全类 \\
+34 & & 车辆摄像头数据被改 & 信息安全类 \\
+35 & & 攻击者利用插件漏洞获取用户使用车辆权须
+车辆遭受ODOS攻击(车辆疲劳症) & 信息安全类 \\
+36 & & 攻击者干扰RF频段 & 信息安全类 \\
+37 & & 攻击者使用伪装的软件升级包款乘用车部件执行升级 & 信息安全类 \\
+\end{longtable}
+}
+
+表中详细列出了37项具体的触发因子，涵盖了从关键部件如制动系统、高压电池、感知传感器等内部故障，到外部环境因素如车辆网络通信中断、场端通信连接故障等外部干扰。此外，本研究还特别关注了预期功能安全类问题，例如车辆前方突然出现行人、动物或障碍物等场景，以及信息安全类问题，如车辆遭受DDOS攻击、RF频段干扰等。
+
+同时，依据故障与干扰因素的性质，将其归类为功能安
+
+全类、融合类、预期功能安全类和信息安全类四个主要类别。这种分类方法有助于识别和评估不同类型故障对车辆安全性的影响程度，为制定针对性的风险缓解措施提供理论依据。
+
+\section{3.2.3 融合危害分析}\label{ux878dux5408ux5371ux5bb3ux5206ux6790}
+
+依据表4中可能出现的触发因子矩阵，与运行场景矩阵相乘，得到危害事件矩阵，见表5。因篇幅原因，本文不一一呈现。
+
+表 5 危害分析实例
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+序号 & 车辆进口事项 & 税则因子(车船内税费法：外部环境干扰) & 具体事件 \\
+\hline
+1 & 用户设置好AVN功能后，会下拉出选项卡。 & 超范围功能 &
+动力开关、且几片电池设定等功能都会导致车辆熄火爆炸，造成人→0.01L和国产产品 \\
+\hline
+2 & 用户设置外NVN功能，需要下车时挂车。 & 设备功能数据 &
+▲锁紧锁紧锁可以极大速度移动，建立金属锁紧力臂时，用户无法使用 \\
+\hline
+\end{longtable}
+}
+
+\section{3.3 风险评估}\label{ux98ceux9669ux8bc4ux4f30}
+
+根据前文提供的风险评估准则和风险评估矩阵，我们可以对各危害事件进行打分，并计算出风险估值。对表6中的两个关键危害事件进行风险评估时，采用融合风险分析框架对严重度、可控度、经济影响、隐私影响和发生概率进行了综合考量。在分析中我们发现，网络入侵对代客泊车功能造成的风险是最大的，表6是对得分相对较高的两个危害事件的评估示例。
+
+表 6 融合风险评估示例
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Name & Institute of Science & Journals & Citation & Impact factor &
+Citations per year & Number of citations & Citations per year &
+Citations per year & Number of citations & Citations per year \\
+\hline
+Kunlun University & Kunlun University of Technology & Science \&
+Technology 10, 2008 (in Japanese) & 3 & 10 & 1 & 4996 & - & - & 15 &
+1 \\
+\hline
+Kunlun University & Kunlun University of Technology & Science \&
+Technology 10, 2008 (in Japanese) & - & - & - & - & - & - & - & - \\
+\hline
+\end{longtable}
+}
+
+经计算，其风险值为48和63，均属于高风险。因此，我们建议采取相应的优化措施，以降低这些高风险危害事件的风险，确保车辆的安全性和可靠性。
+
+\section{3.4 优化措施}\label{ux4f18ux5316ux63aaux65bd}
+
+为有效应对这两个高风险事件，建议采取以下策略：首先，应引入全面的网络安全开发流程，以增强车辆网络的防护能力；其次，定期对固件及软件进行更新，及时修复潜在的安全漏洞；最后，建立一套高效的应急响应机制，确保在安全事件发生时能够迅速采取行动并进行妥善处理。通过实施这些措施，可以显著降低风险发生的概率，从而提升整个系统的安全性与可靠性。
+
+\section{4
+融合前后的对比}\label{ux878dux5408ux524dux540eux7684ux5bf9ux6bd4}
+
+表7清晰地展示了三个安全标准的风险评估方法以及融合风险评估框架的分析过程，可以看出，在实施多维安全融合策略之前，针对智能网联汽车的安全风险评估过程往往需要分别针对功能安全（ISO26262）、预期功能安全（ISO21448）和信息安全（ISO/SAE21434）三个不同的安全标准逐一进行。这种方法不仅工作量庞大，而且在执行过程中存在大量重复性工作，导致整体评估效率低下，同时显著增加了人力资源的消耗。这种分散且孤立的评估方式，无疑增加了项目的时间和经济成本，且难以实现对跨领域安全威胁的全面覆盖。
+
+然而，通过采用融合的风险评估模型，这一分析过程得到了明显优化。该模型允许我们在单一的评估框架内，同时考虑功能安全、预期功能安全和信息安全三个维度，从而实现一次评估覆盖所有关键安全领域。这种方法不仅大幅减少了重复工作，提高了评估的效率，还降低了人力成本。更重要的是，它增强了对跨领域安全威胁的识别和评估能力，使得安全风险管理更加全面和精确。
+
+此外，融合评估模型还有助于实现风险评估结果的一致性和可比性，因为它基于统一的标准和方法来评估不同安全领域的风险。这种一致性对于跨部门和跨团队的沟通与协作至关重要，有助于确保所有相关方对风险有共同的理解，并能够协同工作以降低这些风险。总之，融合的风险评估模型不仅提高了工作效率和降低了成本，还提升了智能网联汽车安全风险管理的整体质量和效果。
+
+表 7 风险评估方法的对比
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& ISO 26262 & ISO 21448 & ISO 21434 & 融合评估框架 \\
+\hline
+场景搭建 &
+仅考虑车辆在正常行驶时将遇到的运行场景,例如天气、道路类型、交通状况等 &
+除正常行驶时所处的各类场景外,还需考虑极端场景的各类环境因素,如突然出现的行人、风中飘飞的塑料袋等
+& 仅考虑车辆正常运行时所处的网络环境,如RF射频干扰、网络入侵等 &
+综合考虑功能安全、预期功能安全和信息安全的所有相关场景因素,填补三个安全标准中风险评估的灰色地带 \\
+\hline
+危害识别 & 利用IIAZOP分析方法,识别各功能的失效模式 &
+利用IIAZOP分析方法,识别各功能的非预期行为 & 识别网络攻击链 &
+基于系统架构,逐一识别相关项的所有触发因子 \\
+\hline
+风险评估 &
+分别对危害事件的严重度、暴露率、可控度进行评估打分,得到该事件的安全等级
+&
+分别对危害事件的严重度、可控度进行评估打分,只要有一个值不为零,即认为该事件为预期功能安全相关
+&
+分别对危害事件的经济影响、隐私影响、安全影响、操作影响进行评估打分,得到该危害事件的安全等级
+&
+综合考虑该危害事件的严重度、暴露度、可控度,以及经济影响和隐私影响,从各个维度全面评估该危害事件的风险值,得到安全等级 \\
+\hline
+输出结果 & 该整车级功能的安全目标SG,含安全等级、安全状态和时间约束 &
+该功能是否有与其功能安全风险,若有,则需对系统开展安全分析,得到改进方案 &
+该功能的信息安全目标,及风险处置策略和措施 &
+该功能的融合风险等级,识别该风险归属于哪个安全维度,并针对性地提出安全目标及优化措施 \\
+\hline
+\end{longtable}
+}
+
+\section{5 结论}\label{ux7ed3ux8bba}
+
+本文提出了一种创新的三维风险量化模型，旨在突破传统单维度评估方法的局限，实现对长尾场景下跨领域风险的全面覆盖。该模型通过综合考虑功能安全、预期功能安全和信息安全三个维度，为智能网联汽车的风险评估提供了一种更为全面和精确的方法。
+
+然而，该模型也存在一定的局限性，主要体现在以下几个方面。
+
+1）多标准量化参数的一致性校准难度：由于涉及多个安全标准，不同标准下的量化参数可能存在不一致性，这给参数的校准和统一带来了挑战。
+
+2）三个安全标准的融合需要考虑的问题如下。
+
+①
+流程：在开发过程中，如何协调HARA（危害分析与风险评估）与TARA（威胁分析与风险评估）的顺序和方法，以实现更有效的风险评估。
+
+② 工程师的思维模式：不同领域的工程师可能具有不
+
+同的风险评估侧重点，例如，计算机科学领域的工程师可能更倾向于以解决方案为导向的风险评估方法，这需要在融合过程中加以考虑。
+
+③ 论证框架：如何利用 GSN（Goal Structuring
+Notation）论证框架来构建和验证融合后的风险评估结果的合理性和有效性。
+
+针对这些局限性，未来的研究可以在如下两个方面进行更深层次的挖掘：一是基于机器学习的自动化风险关联挖掘，利用机器学习技术自动识别和挖掘不同风险因素之间的关联性，以提高风险评估的自动化和智能化水平；二是车云协同风险评估架构设计，探索车云协同环境下的风险评估方法，设计一种能够充分利用车辆端和云端资源的风险评估架构，以实现更高效、更准确的风险评估。
+
+通过这些未来的研究方向，可以进一步优化和完善三维风险量化模型，提高其在智能网联汽车领域的应用效果和实用价值。
+
+\section{参考文献}\label{ux53c2ux8003ux6587ux732e}
+
+{[}1{]} Road Vehicles: Functional Safety: ISO 26262: 2022 {[}S{]}.
+
+{[}2{]} Road Vehicles-Cybersecurity: ISO/SAE 21434: 2021 {[}S{]}.
+
+{[}3{]} Road Vehicles-Safety of the Intended Functionality: ISO 21448:
+2022 {[}S{]}.
+
+{[}4{]} TATSUYA K, SHUHEI Y, AKIRA T, et al.~Triad concurrent approach
+among functional safety, cybersecurity and SOTIF {[}J{]}. The Journal of
+Space Safety Engineering, 2023, 10 (4): 505-508.
+
+{[}5{]} LI Y, LIU W, LIU. Q, Zheng, et al.~Complying with ISO 26262 and
+ISO/SAE 21434: A Safety and Security Co-Analysis Method for Intelligent
+Connected Vehicle. {[}Z{]}. 2024.
+
+\end{document}
