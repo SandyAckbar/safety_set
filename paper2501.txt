@@ -1,0 +1,1785 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Decomposition and Quantification of SOTIF Requirements for
+Perception Systems of Autonomous
+Vehicles}\label{decomposition-and-quantification-of-sotif-requirements-for-perception-systems-of-autonomous-vehicles}
+
+Ruilin Yu, Cheng Wang, Yuxin Zhang, and Fuming Zhao
+
+Abstract---Ensuring the safety of autonomous vehicles (AVs) is paramount
+before they can be introduced to the market. More specifically, securing
+the Safety of the Intended Functionality (SOTIF) poses a notable
+challenge; while ISO 21448 outlines numerous activities to refine the
+performance of AVs, it offers minimal quantitative guidance. This paper
+endeavors to decompose the acceptance criterion into quantitative
+perception requirements, aiming to furnish developers with requirements
+that are not only understandable but also actionable. This paper
+introduces a risk decomposition methodology to derive SOTIF requirements
+for perception. More explicitly, for subsystemlevel safety requirements,
+we define a collision severity model to establish requirements for state
+uncertainty and present a Bayesian model to discern requirements for
+existence uncertainty. For component-level safety requirements, we
+proposed a decomposition method based on the Shapley value. Our findings
+indicate that these methods can effectively decompose the system-level
+safety requirements into quantitative perception requirements,
+potentially facilitating the safety verification of various AV
+components.
+
+Index Terms---Autonomous Driving, SOTIF, Risk Decomposition,
+Quantitative Requirements, Safety design
+
+\section{I. INTRODUCTION}\label{i.-introduction}
+
+Autonomous vehicles (AVs) have drawn much attention from the public. In
+addition to traditional automotive manufacturers and suppliers, many IT
+giants participate in this trend. As the commercialization of AVs
+continues to advance, safetyrelated issues -- including methods for
+testing and validation of safety performance, quantitative evaluation,
+and improvement - have increasingly emerged as significant obstacles to
+their successful deployment. In principle, AVs should be at least as
+safe as human drivers {[}1{]}. To prove this, millions of test
+kilometers would be required {[}2{]}, which is infeasible for time and
+economic reasons. This motivates the scenario-based testing method
+{[}3{]}, which involves assessing system behavior using predefined and
+well-characterized test scenarios.
+
+Scenario testing has significantly reduced testing costs, but it remains
+prohibitively expensive to conduct tests freely. To minimize development
+costs, we need to establish and achieve more detailed safety goals
+during the development phase to ensure that AVs can pass scenario
+testing as much
+
+Ruilin Yu and Yuxin Zhang are with the National Key Laboratory of
+Automotive Chassis Integration and Bionics, Jilin University, Changchun,
+China. Email: \{yuxinzhang\}@jlu.edu.cn. Cheng Wang is with the School
+of Engineering and Physical Sciences, Heriot-Watt University, Edinburgh,
+United Kingdom. Fuming Zhao is with Zhuoyu Technology Co., Ltd,
+Shenzhen, China. First Author and Second Author contributed equally to
+this work.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a65ebd850c11ce0d63faab55c3e593035b97ac14064aeba5b896675839a5104c.jpg}}
+
+Fig. 1. Requirements decomposition: a validation target is derived from
+a predefined Operational Design Domain (ODD) and then decomposed to
+requirements for subsystems or functions, which are finally verified and
+validated in the ODD.
+
+as possible. However, considering only the hazards caused by the
+malfunction of electrical/electronic systems is insufficient to ensure
+AVs' safety since performance limitation (PL) is also a significant
+cause of hazards. For instance, an undetected pedestrian crossing a road
+could lead to an accident. Therefore, the standard ISO 21448 ``Safety of
+the Intended Functionality'' (SOTIF) {[}4{]} was proposed. In ISO 21448,
+safety activities are conducted to ensure there is no unreasonable risk
+from hazards arising from PLs, which refer to the inadequacies of the
+system's functional design or implementation in handling specific usage
+scenarios. Additionally, methodologies for analyzing PL and triggering
+conditions (TCs) of AV systems are presented.
+
+However, ISO 21448 lacks a systematic approach for deriving clear,
+comprehensible, and actionable SOTIF requirements that can be directly
+applied during system development. Consequently, it is unclear how good
+the system performance shall be, which poses challenges to the
+verification process {[}5{]}. Therefore, we discuss how to derive
+understandable and executable SOTIF requirements from a given acceptance
+criterion in the paper, as shown in Figure 1.
+
+A definition of the ODD {[}6{]} for AVs is performed during the concept
+phase, where an AV is supposed to be deployed. Subsequently, an
+acceptance criterion considering a systemlevel residual risk from the
+perspective of SOTIF is derived from the ODD. Finally, the derived
+acceptance criterion is decomposed into subsystems or components,
+formalizing their design requirements, i.e., it is necessary to define
+what SOTIF requirements an AV shall meet in an ODD to ensure that the
+residual risk is low enough.
+
+Due to the absence of a specific method for requirement decomposition in
+ISO 21448, Putze et al.~{[}7{]} proposed a more general causal chain to
+address this issue. They argued that ISO 21448 incorrectly utilized
+conditional probabilities and relied on system-independent probability
+assumptions,
+
+which their approach aims to overcome. But, similar to ISO 21448, how
+the different probabilities can be obtained is not presented. Although
+Oboril et al.~{[}8{]} analyzed the probabilities concretely using
+real-world data, the probabilities consider only certain perception
+errors.
+
+Therefore, we aim to define a decomposition model in the paper to derive
+quantitative SOTIF requirements for perception. Specifically, we divide
+the safety requirements of AVs into subsystem-level and component-level.
+For subsystemlevel safety requirements, we use Bayesian models and
+collision severity models to derive the requirements for the AV
+perception system, considering different PLs within the ODD. For
+component-level safety requirements, we propose the Shapley values-based
+method. Thus, our contributions to the paper are as follows:
+
+• A generic model to decompose the acceptance criterion into AV
+perception requirements is proposed, considering both object detection
+error rate and accuracy.
+
+• Different intended behavior models are analyzed and compared to select
+an appropriate model as a basis for deriving perception requirements;
+
+• A model-independent method based on Shapley value is proposed to
+quantify the safety requirements of AV components;
+
+The paper is organized as follows. We introduce related work in Section
+II. Section III presents the methodology we applied to decompose the
+acceptance criterion to subsystemlevel and component-level. Section IV
+describes the implementation of the proposed approach and demonstration
+of the derived requirements. Finally, the discussion and conclusion are
+shown in Section V and Section VI, respectively.
+
+\section{II. RELATED WORKS}\label{ii.-related-works}
+
+To derive the acceptance criterion in an ODD, the principles of ``As Low
+As Reasonably Practicable'' (ALARP), ``Global Au Moins Equivalent''
+(GAME) and ``Minimum Endogenous Mortality'' (MEM) are applicable
+{[}9{]}. ALARP refers to reducing the level of residual risk to a
+reasonable and feasible extent, while the GAME acceptability criterion
+refers to any new system or modification to an existing system that
+should be safer than the recognized reference systems. MEM, on the other
+hand, is a method of deriving absolute risk acceptance values based on
+natural mortality rates for specific age groups {[}10{]}.
+
+AVs, as a new technology, lack existing reference systems and an
+explicitly defined reasonably practicable residual risk. A common
+approach to address this challenge is to use skilled and experienced
+human driver performance as a benchmark {[}11{]}, {[}12{]}. As the
+Ethics Commission on Automated and Connected Driving of the German
+Federal Ministry of Transport stated: ``The licensing of automated
+systems is not justifiable unless it promises to produce at least a
+diminution in harm compared with human driving.'' {[}13{]}. This concept
+is also referred to as a Positive Risk Balance in some studies {[}14{]},
+{[}15{]}. Berk {[}16{]} calculated this value, as approximately
+\(6 . 8 \times 1 0 ^ { - 7 } / \mathrm { h }\) based on US accident rate
+and \(1 . 5 \times 1 0 ^ { - 7 } / \mathrm { h }\) based on German
+highway accident rate. This value will be
+
+used as an input for the subsequent decomposition of the safety
+requirements. Since the focus of this paper is on SOTIF, safety
+requirements for other aspects of the AV are not considered in this
+paper. In the following, it is referred to as the system-level safety
+requirement.
+
+Regarding system-level risk decomposition, Oboril et al.~{[}8{]}
+introduced a mean time between failure model to establish the
+relationship between perception errors and system-level risks. They
+concluded that if the system-level risk is \(1 0 ^ { - 5 }\) failures/h,
+the false negative (FN) rate should be less than
+\(5 . 0 \times 1 0 ^ { - 5 }\) failures/h. They did not consider errors
+from the planning module since responsibility-sensitive safety (RSS)
+{[}17{]} could ensure safe operation. The quantified requirements from
+this model are then used as verification guidelines for corresponding
+perception algorithms, e.g., multi-object tracking (MOT). However, in
+addition to the FN rate, other SOTIF requirements, such as the false
+positive (FP) rate and velocity accuracy, are also essential but were
+neglected in their model.
+
+Buerkle et al.~{[}18{]} used the RSS model to establish the relationship
+between position errors and collision severity, determining the maximum
+allowed position error for a tracked object based on acceptable
+collision severity. However, they did not present the relationship
+between position errors and system-level risk. Beyond position errors,
+the detection range is also a critical requirement for perception
+systems. Ye et al.~{[}19{]} examined the necessary detection range and
+angle for AV sensors under various ramp and road speed limits. Berk
+{[}16{]} proposed a method to break down perception requirements into
+sensor specifications by considering sensor fusion algorithms. A
+perception requirement with a \(1 0 ^ { - 9 }\) FP and FN rate per hour
+was used as a case study to derive acceptable sensor error rates. These
+derived sensor error rates can then be utilized to select appropriate
+sensors that meet the desired perception requirements. Clearly,
+perception requirements are foundational to determining sensor
+specifications. Chu et al.~{[}20{]} identified the minimum required
+perception area and error rates for a specific driving scenario using a
+safety distance model. Qiu et al.~{[}21{]} focused on reliability
+analysis for a multi-sensor system by calculating the system error rate,
+which depends on FP and FN errors across different fields of view. They
+applied a Markov-based approach to model sensor correlations and
+compared system error rates across four different sensor fusion
+strategies, both with and without considering sensor correlation. Their
+findings highlighted the importance of sensor correlation in reliability
+analysis and suggested that the derived system error rate is valuable
+for quantitative SOTIF analysis.
+
+Although numerous studies have proposed methods to address the challenge
+of specifying SOTIF requirements for AV perception systems, many fail to
+establish a clear connection between SOTIF requirements and the
+acceptance criterion, making it difficult to define precise
+specifications. Notably, Oboril {[}8{]} introduced a method aimed at
+addressing this limitation. However, this approach only links the FN
+error rate to the acceptance criterion, neglecting other types of
+perception errors. While Oboril's method shows promise in specifying the
+FN error rate, it requires further refinement for broader application.
+In addition, while some studies have considered
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ded124880dd5a8c295d17b7888292ee126f9b7b377f4498366ddb3524ecf5e63.jpg}}
+
+Fig. 2. The implementation process of the proposed methodology to derive
+SOTIF requirements.
+
+the decomposition of component-level safety requirements, their
+approaches have been conducted based on specific architectures. For
+example, Berk {[}16{]} used a voting machine model to decompose
+perception safety requirements, and Qiu et al.~{[}21{]} used a Markov
+model to simulate the perception process. To date, no generalized
+methodology comprehensively quantifies both subsystem-level and
+component-level safety requirements for SOTIF in AVs. To address this
+gap, we first differentiate between subsystem-level and component-level
+safety requirements. For subsystem-level safety, we propose a Bayesian
+model and a collision severity model, and for component-level safety, we
+introduce a Shapley value-based decomposition method.
+
+\section{III. METHODOLOGY}\label{iii.-methodology}
+
+The proposed method is illustrated in Figure 2. System-level safety
+requirements are first decomposed into subsystem-level safety
+requirements, which are subsequently broken down into component-level
+safety requirements.
+
+The subsystem-level decomposition process begins with system-level
+safety requirements, with the aim of ensuring that the entire system
+adheres to these standards. Subsequently, we select the appropriate
+intended behavior model as the basis for deriving perception safety
+indicators. Then, depending on the different performance limitations
+(PLs) in the ODD, we use a Bayesian model and a collision severity model
+to derive the safety requirements for the AV sensing system.
+
+At the component level, the focus shifts to individual system components
+and their specific safety requirements. This stage involves quantifying
+evaluation metrics, introducing random perturbations to assess
+robustness, and using perturbation datasets to challenge the system. The
+system response is then analyzed by fitting models and interpreting
+their behavior, particularly with regard to the importance of input
+features. Given the significant architectural and functional differences
+among AV components, we propose introducing the Kernel
+
+Shapley Additive Explanations method---a model-agnostic approach---to
+quantify safety requirements for these components.
+
+\section{A. Modeling of Risk
+Decomposition}\label{a.-modeling-of-risk-decomposition}
+
+Since the quantification method will be derived from the conceptual
+framework of the standard discussed in the following sections, several
+key concepts need to be clarified to avoid misunderstandings. The
+definitions of these concepts are as follows:
+
+• Harm: Physical injury or damage to persons, property, or livestock.
+
+• Risk: Combination of the probability of occurrence of harm and the
+severity of that harm
+
+• Hazard: A potential source of harm arising from hazardous behavior at
+the vehicle level.
+
+• Hazardous event: An event that has the potential to cause harm.
+
+• Hazardous behavior: Actions or behaviors caused by limitations or
+defects in a system, function, or algorithm, which result in the system
+failing to perform its tasks safely or as expected, potentially leading
+to harm or danger.
+
+According to ISO 21448, harm occurs when a hazardous event cannot be
+controlled, and a hazardous event arises from the combination of a
+hazard and a relevant scenario. For example, a rapid deceleration is a
+hazard that can lead to a hazardous event if a vehicle is closely
+following. Moreover, a hazard results from hazardous behavior, such as
+rapid deceleration caused by an FN object, with a triggering condition
+as the cause of such behavior, as illustrated in Figure 3. From the
+figure, it can be seen that ISO 21448 describes the process of harm
+occurrence from three perspectives: exposure, controllability, and
+severity.
+
+Focusing specifically on AV perception systems, TC can impact the
+performance of the system, potentially leading to three types of
+uncertainty {[}22{]}:
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2020c7e027d9cb67d9a34312439bb898c2291ae16f7a0e350f7df9a63e9d1830.jpg}}
+
+Fig. 3. The concept of decomposing system-level risk into SOTIF
+requirements for perception.
+
+• Existence uncertainty : uncertainty on whether existing objects are
+detected and whether non-existing ghost objects are wrongly indicated.
+
+• State uncertainty: uncertainty on the semantic types of detected
+objects.
+
+• Class uncertainty: uncertainty on the state of physical quantities of
+detected objects.
+
+These uncertainties are categorized as PLs resulting from TC. When
+present, they can lead to hazardous behaviors through the implemented
+behavior model {[}23{]}. For instance, consider a scenario where the TC
+is heavy rain. This condition might generate an FP object due to sensor
+noise. Consequently, the AV may brake unexpectedly because of commands
+from the behavior model, resulting in unintended hazardous braking.
+Using this model, we can establish requirements for managing
+uncertainties based on a predefined harm acceptance criterion.
+
+Based on the process illustrated in Figure 3, we derive more detailed
+safety requirements by tracing backward from the system-level safety
+requirements. The relationship between PLs and the system-level risk
+\(\lambda\) is expressed in Equation (1). In Equation (1), we assume
+that all PLs are mutually exclusive, making their joint probability
+necessarily greater than that under dependency conditions. If the joint
+probability under the mutual exclusivity assumption can be shown to
+satisfy the system-level safety acceptance criterion, it follows that
+the joint probability under any dependency conditions will also satisfy
+the criterion.
+
+\[
+\lambda = \sum_ {j} \sum_ {k = 1} ^ {\mathrm {N}} \left(p _ {\mathrm {P L}, j, k} \times p _ {\mathrm {E} | \mathrm {P L}, j, k} \times p _ {\mathrm {C} | \mathrm {E}} \times p _ {\mathrm {S} | \mathrm {C}}\right) \tag {1}
+\]
+
+with
+\(\mathbf { \Psi } _ { j } = ( \mathrm { p e r c e p t i p n } , \mathrm { p l a n } , \mathrm { a c t u a t o r } ) , k = ( 1 , \cdots , \mathbf { N } )\)
+
+where \(p _ { \mathrm { P L } , j , k }\) represents the probability of
+the kth PL in the \(j\) th module, while \(p _ { \mathrm { E | P L } }\)
+is the probability of a scenario that can lead to a hazardous event once
+the PL exists. \(p _ { \mathrm { C | E } }\) stands for the probability
+of the scenario that isn't controllable under the condition of a
+relevant scenario. The last term \(p _ { \mathrm { S | C } }\) ,
+represents the probability of a harm occurrence with a certain severity
+level when AV is uncontrollable. This term should be adjusted according
+to the given acceptance criterion, i.e., if \(\lambda\) is the
+statistical result from fatal accidents, \(p _ { \mathrm { S | C } }\)
+will be the probability of fatal accidents occurring in situations where
+AV is uncontrollable. \(N\) is the total number of PLs of an AV.
+However, the PL of the AV can vary with each iteration,
+
+meaning that \(N\) continuously changes throughout the iterative
+process.
+
+The proposed risk decomposition methodology aligns with several
+well-established safety frameworks, including Failure Modes and Effects
+Analysis (FMEA) and the System-Theoretic Accident Model and Processes
+(STAMP). These methods are typically employed during the qualitative
+safety analysis phase and can serve as valuable inputs to the
+quantitative methods proposed in this paper. Specifically, the three
+types of uncertainties identified in this study partially aligned with
+the failure modes identified through FMEA in the analysis of perception
+systems. Similarly, the controllability and severity assessments
+presented in Figure 3 integrate seamlessly with STAMP's control
+structure analysis, enabling the efficient identification of
+uncontrollable hazardous events, unsafe control actions and
+corresponding causal scenarios.
+
+The overall safety of an AV is influenced by the PLs of each module, as
+illustrated in Equation (1). Plan and actuator modules, being primarily
+deterministic with minimal internal uncertainty, are assumed to have a
+negligible impact on system-level risk. This assumption is supported by
+the fact that these modules can be thoroughly verified in simulations
+against specific requirements {[}24{]}. In contrast, the perception
+module, which is inherently more complex and prone to uncertainties
+{[}25{]}, plays a significant role in risk occurrence. Consequently, our
+focus is on the requirement decomposition for the perception system to
+address these challenges effectively.
+
+To quantify perception requirements, we first determine the maximum
+allowable uncertainties that meet the acceptable levels of collision
+severity. This requires first extracting relevant scenarios from the
+dataset, such as cut-in situations. These scenarios are used to compare
+different available intended behavior models, ultimately selecting the
+most appropriate model for the collision severity analysis. Within the
+collision severity model, various degrees of state uncertainty, such as
+position errors, are introduced into the chosen behavior model.
+Subsequently, these behavior models, now incorporating uncertainty, are
+simulated within the relevant scenarios. Through simulation, the
+resulting collision velocity, an indicator of the severity of the
+potential collision, is calculated {[}18{]}. Given the maximum
+acceptable collision severity, we can then mathematically determine the
+maximum allowable state uncertainty that would still meet this
+criterion.
+
+Class uncertainty is directly related to object state uncertainty
+because different prediction models are used for different object
+classes. For example, a constant velocity model may be more appropriate
+for predicting the behavior of a truck, while a constant turn rate and
+velocity model may be better suited for a car {[}26{]}. As a result, if
+an object is incorrectly classified, the associated prediction model may
+not accurately represent its behavior, leading to increased state
+uncertainty. Therefore, class uncertainty can be transformed into state
+uncertainty by injecting it into the prediction or plan model. After
+that, the quantification method is the same as state uncertainty, which
+will not be repeated in this paper.
+
+Once the requirements for state uncertainty are established, an AV must
+meet these criteria during the verification phase.
+
+This ensures a significant reduction in system-level risk attributed to
+state uncertainty. Therefore, for the requirement of state uncertainty,
+the probability of state uncertainty occurrence
+\(p _ { \mathrm { P L } , j , k }\) is no longer used as a constraint,
+but the maximum allowable state uncertainty error is used as a
+constraint. Consequently, Equation (1) can be revised as follows:
+
+\[
+\lambda = \sum_ {j} \sum_ {k = 1} ^ {\mathrm {N}} \left(p _ {\mathrm {P L}, j, k} \times p _ {\mathrm {E} | \mathrm {P L}, j, k} \times p _ {\mathrm {C} | \mathrm {E}} \times p _ {\mathrm {S} | \mathrm {C}}\right) \tag {2}
+\]
+
+\[
+\mathrm {w i t h} j = (\mathrm {s e n s e}), \mathrm {N} = 2
+\]
+
+where \(k { = } 1\) represents the FN and \(k { = } 2\) is the FP.
+
+Using the Bayesian model described in Equation (2), we begin by
+calculating the probability of relevant scenarios using the Aerial
+Dataset for China's Congested Highways and Expressways (AD4CHE) dataset
+{[}27{]}. This process introduces uncertainty into the intended behavior
+model. Any collision incident observed during simulation testing is
+categorically identified as a relevant scenario. Next, through a
+detailed analysis of scenario parameters within the ODD, we identify a
+collection of relevant scenarios. This identification process clarifies
+the combinations of scenario parameters where uncertainty could lead to
+accidents within the selected behavior model. Based on these identified
+parameters, we extract the relevant scenarios and calculate their
+probability by dividing the number of relevant scenarios by the total
+number of scenarios in the dataset. Using this probability, we then
+derive the requirements for existence uncertainty as outlined in
+Equation (2).
+
+Finally, we derive the requirements for both state uncertainty and
+existence uncertainty. In the following subsections, we will detail each
+critical step involved, as illustrated in Figure 2.
+
+\section{B. Intended behavior models}\label{b.-intended-behavior-models}
+
+The subsystem-level safety requirement decomposition method involves
+identifying the performance boundaries of the AV planning system within
+a simulation environment. Once these boundaries are established, the
+subsystem-level safety requirements that satisfy system-level safety
+standards are derived by inversely mapping from the performance
+thresholds.
+
+A more robust AV planning system allows for more lenient safety
+requirements for the perception system. But in this study, we used the
+intended behavior model as a proxy for the planning system in our
+simulation experiments. In order to bridge the performance gap between
+intended behavioral model and AV planning systems, we will compare
+mainstream intended behavioral models in what follows and select the one
+with the best safety performance as the basis for subsequent analysis.
+
+We review the intended behavior models to select the most suitable one
+for deriving perception requirements. One wellknown model is the RSS,
+which is commonly used in AV planning as a safety check module to ensure
+safe decisions {[}28{]}. Two additional models, the Competent and
+Careful Driver (CC Driver) and the Fuzzy Safety Model (FSM), were
+proposed in UN Regulation 157 {[}11{]}.
+
+The FSM tries to mimic the driving strategy of humans by using a fuzzy
+process, while the RSS model defines a conservative minimum safe
+distance that an AV should not fall below. The CC Driver, on the other
+hand, focuses more on a driver's extreme driving capability. Either no
+braking or full braking is applied in this model. Before we choose an
+appropriate intended behavior model for our requirement decomposition,
+we compare and analyze the three models mentioned above using the AD4CHE
+dataset to determine if the FSM is still the most suitable one in
+traffic situations in China.
+
+\section{C. Collision Severity Model}\label{c.-collision-severity-model}
+
+Based on the intended behavior model, we can derive the necessary
+requirements for the perception system to ensure the safe execution of
+the intended behavior. Specifically, if there is any state uncertainty
+within the perception system, the intended behavior may not be executed
+safely, leading to an increased risk of collision. To address this, we
+propose a model that quantifies the relationship between state
+uncertainty and collision severity. In this model, we use \(\Delta v\)
+to represent the collision risk. Here,
+\(\mathcal { F } \left( \zeta \right)\) denotes the expected output of
+the intended behavior model given a specific perception input \(\zeta\)
+, while \(\mathcal { F } \left( \zeta + u \right)\) represents the
+actual output when there is some uncertainty \(u\) in the input. Our
+objective is to identify the maximum allowable uncertainty that
+maintains \(\Delta v\) within a predefined upper limit. The relationship
+can be mathematically expressed as:
+
+\[
+\underset {u} {\arg \max } \Delta v \sim \mathcal {F} (\zeta + u) - \mathcal {F} (\zeta) \tag {3}
+\]
+
+\[
+s. t. \Delta v \leq \Delta v _ {\max}
+\]
+
+Finally, the derived maximum allowable uncertainty is treated as a SOTIF
+requirement and allocated to the appropriate module in the perception
+system. For example, when we consider the position uncertainty of an
+object, the solved results according to Equation (3) are regarded as the
+requirements for a MOT algorithm.
+
+\section{D. Bayesian Model}\label{d.-bayesian-model}
+
+After fulfilling the requirements derived from the collision severity
+model, the next challenge is addressing existence uncertainty. Equation
+(2) outlines the relationship between system-level risk and existence
+uncertainty. Currently, existence uncertainty within the sensor's field
+of view is treated as a uniform entity, without considering variations
+based on relative distance. This approach can lead to requirements that
+are either too stringent or too lenient. A more effective strategy is to
+assign varying requirements for existence uncertainty according to
+distance, with stricter requirements in nearby areas and more relaxed
+ones at greater distances. This approach aligns well with the actual
+performance of perception systems {[}29{]}. Thus, Equation (2) is
+extended to
+
+\[
+\lambda = \sum_ {k} \sum_ {j = 1} ^ {N} \left(\sum_ {i = 1} ^ {M} \left(p _ {\mathrm {P L}, i, j, k} \times p _ {\mathrm {E} | \mathrm {P L}, i, j, k}\right) \times p _ {\mathrm {C} | \mathrm {E}} \times p _ {\mathrm {S} | \mathrm {C}}\right) \tag {4}
+\]
+
+\[
+\mathrm {w i t h} k = \mathrm {(s e n s e)}, N = 2
+\]
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c1e037515e00548a43706752bd9d3e6b5db67c51313dcfcae4fdb0cf2f52212f.jpg}}
+
+Fig. 4. The concept of the distance-based model to derive the
+requirements for existence uncertainty in each distance partition.
+
+where \(M\) represents the number of distance partitions. In a specific
+distance partition \(A _ { i }\) ,
+\(p _ { \mathrm { P L } , i , j , k }\) means the probability of
+existence uncertainty in that partition.
+\(p _ { \mathrm { E } | \mathrm { P L } , i , j , k }\) can be further
+defined as
+
+\[
+p _ {\mathrm {E} | \mathrm {P L}, i, j, k} = p \left\{d (S) \leq d _ {\text {s a f e}}, \forall S \in A _ {i} \right\} \tag {5}
+\]
+
+For each scenario in \(A _ { i }\) ,
+\(p _ { \mathrm { E } | \mathrm { P L } , i , j , k }\) represents the
+probability of a relevant scenario, which is identified when the
+relative longitudinal distance \(d ( \mathrm { S } )\) is less than the
+safe distance \(d _ { \mathrm { s a f e } }\) derived from the intended
+behavior model. Figure 4 illustrates the Bayesian model, quantified by
+Equation (4) and Equation (5), which establishes the relationship
+between system-level risk \(\lambda\) and existence uncertainty across
+the entire detection range. By utilizing this model, we can derive more
+realistic and appropriate requirements for the existence uncertainty in
+different detection zones. This method not only ensures that
+requirements are tailored to specific distance partitions but also
+facilitates independent verification, avoiding overly stringent
+requirements in distant partitions.
+
+\section{E. Shapley value-based decomposition
+method}\label{e.-shapley-value-based-decomposition-method}
+
+Subsystem-level safety requirements, as outlined in Section III, are
+well-suited for the development of simple systems. For instance, in a
+single-sensor automatic emergency braking system, a requirement such as
+''no more than X failures detected within 25 to 50 meters'' allows
+developers to iterate effectively. Simple systems are typically managed
+by a single team, enabling independent optimization of performance, and
+allowing direct assignment of subsystem-level requirements. Therefore,
+for simpler systems, it is sufficient to quantify security requirements
+at the subsystem-level. For L2 and higherlevel perception systems, the
+aforementioned requirements will significantly increase testing and
+development costs. This is due to the lack of knowledge regarding how
+performance optimizations of individual components contribute to overall
+system performance. As a result, a more granular approach to the
+component level is necessary to improve efficiency.
+
+To address the challenges posed by complex systems, we propose a method
+for decomposing component-level safety requirements using Shapley
+values. This approach allows for a fair and systematic allocation of
+safety requirements across subsystems, ensuring that each component's
+contribution to overall safety is appropriately quantified and
+addressed.
+
+The Shapley value is a cooperative game-theoretic concept for measuring
+the contribution of each player {[}30{]}. It equitably
+
+distributes total rewards based on individual contributions and
+represents the average marginal contribution of a feature across all
+possible coalitions {[}31{]}. Although it uniquely quantifies
+contributions and can effectively measure feature importance, its
+computation is complex and scales exponentially with the number of
+features. To address this problem, Lundberg and Lee {[}32{]} simplify
+the process by using a weighted linear model to account for complex
+models. They generated a new dataset by replacing the original data with
+background values (e.g., 0 or the mean), trained the explanatory model
+on this modified dataset, and ensured its predictions aligned with those
+of the complex model, as described in Equations (6) to (8).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  a weighted linear model needs to be constructed:
+\end{enumerate}
+
+\[
+g (z) = \phi_ {0} + \sum_ {j = 1} ^ {M} \phi_ {j} z _ {j} \tag {6}
+\]
+
+where \(g\) denotes the interpretive model, \(z\) represents the sample
+data with randomly replaced, \(\phi _ { 0 }\) signifies the average
+value of \(f ( x )\) , zj denotes the simplified feature, and
+\(z _ { j }\) takes the value 1 if the corresponding original feature
+has been replaced, and 0 otherwise.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  the interpretive model \(g ( z )\) is trained. Based on the
+  aforementioned criteria, we define the loss function as follows:
+\end{enumerate}
+
+\[
+\arg \min  L (f, g, \pi_ {x}) = \sum_ {z \in N} [ f (x) - g (z) ] ^ {2} \pi_ {x} (z) \tag {7}
+\]
+
+\[
+\pi_ {x} (z) = \frac {M - 1}{\binom {M} {| z |} | z | (M - | z |)} \tag {8}
+\]
+
+where \(f\) is the original prediction model to be explained, \(M\) is
+the total number of features of \(z\) , and \(| z |\) is the number of
+replaced features in \(z\) . By training, the coefficients
+\(\phi _ { j }\) of the regression equation that minimize
+\(L ( f , g , \pi _ { x } )\) are obtained. By using the above weight
+\(\pi _ { x } ( z )\) , it can be proven that the trained weighted
+linear model coefficients are the Shapley values of each feature
+{[}32{]}.
+
+This approach is applied to decompose safety requirements for complex
+systems within AV. As a case study, we focus on the MOT system, which is
+essential for accurate perception in AVs. We decompose the safety
+requirements for the MOT algorithm into specific output metrics for the
+Lidar and camera algorithms, as detailed in Figure 5.
+
+To accurately decompose the subsystem-level safety requirements, it is
+first essential to select appropriate performance evaluation metrics for
+both input and output data. These metrics will be used to train the
+weighted linear model. The selection process should be informed by a
+qualitative analysis of the system under evaluation. For each
+subsystem-level safety requirement, a corresponding output performance
+metric must be chosen. Similarly, for each component-level safety
+requirement, an appropriate input performance metric needs to be
+identified.
+
+In the case of the MOT system, three key input metrics---FN, FP, and
+bounding box detection accuracy---were selected to assess the detection
+performance of the Lidar and camera fusion system. The accuracy of
+bounding box detection is determined by summing the errors in the
+horizontal and
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/542c7d6813bc103cb973b6d413115c21dcff3934ca6eca494abb2bc641f0822a.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7eae97433b4e6fd6d64a72c18aa597eb6a295ead70aebd583879a869d77919d0.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/91b723e387f3abdbc583b1b0d2c59386ee7fdffc3267b4e9e1689ef18c5d68e4.jpg}}
+
+Fig. 5. MOT algorithm is treated as a function characterized by
+predefined input and output data evaluation metrics, where numerical
+inputs and outputs are used to reflect changes in algorithm performance.
+Next, based on the variations in these input metrics, we generate a
+sample dataset that captures a range of possible performance scenarios.
+A weighted linear model is then optimized on this dataset to identify
+model parameters that minimize the loss function. These parameters,
+representing the Shapley values, quantify the influence of each input
+metric on the output metric. Finally, component-level safety
+requirements are allocated based on these calculated Shapley values.
+
+vertical coordinates of the corners of the detected bounding box
+relative to the ground truth. To evaluate the output of the MOT
+algorithm, FN, FP, Higher Order Tracking Accuracy (HOTA), and its three
+sub-metrics are selected as output metrics {[}33{]}. HOTA is a
+comprehensive metric that assesses MOT performance by decomposing it
+into detection, association, and localization tasks, with the final HOTA
+score reflecting a combination of these aspects.
+
+Once these evaluation metrics are selected, we introduce controlled
+perturbations into the input data to simulate variations, adjusting the
+dataset to reflect these changes.
+
+This perturbed data is then input into the MOT algorithm to observe the
+effects on the output metrics. An explanatory model is trained using the
+perturbed input and corresponding output performance metrics. The
+coefficients of this model represent the Shapley values, quantifying the
+impact of each input metric on each output metric, thereby guiding the
+allocation of component-level safety requirements.
+
+Then,component-level safety requirements are assigned according to the
+following formula:
+
+\[
+P (s) = f (x) = g (x) = \phi_ {0} + \sum_ {j = 1} ^ {M} \phi_ {j} P _ {j} (e) <   P (r) \tag {9}
+\]
+
+where \(P ( s )\) represents the subsystem-level failure probability,
+and \(P ( r )\) denotes the subsystem-level safety requirement. The
+condition \(P ( s ) < P ( r )\) indicates that the system meets the
+predefined subsystem-level safety requirements. In this study,
+\(P ( s )\) is equal to the performance evaluation metric of the
+function \(f\) under the original data \(x\) . Through training, it can
+be considered that \(f ( x ) = g ( x )\) . Subsequently, the simplified
+feature \(z _ { j }\) in Equation (7) is replaced with the
+componentlevel safety requirement to be allocated
+\(P _ { j } \left( e \right)\) . This yields
+
+the constraints between the subsystem-level safety requirement and the
+component-level safety requirement.
+
+Lastly, under these established conditions, efforts are made to minimize
+the optimization cost associated with each component-level requirement
+while effectively allocating component-level safety requirements needs
+to meet overarching subsystem-level safety requirements.
+
+\section{IV. EXPERIMENT}\label{iv.-experiment}
+
+\section{A. Intended behavior Model
+Comparison}\label{a.-intended-behavior-model-comparison}
+
+Mattas et al.~{[}34{]} have compared different intended behavior models
+using the HighD dataset. However, no study has yet compared these models
+using a Chinese traffic dataset. Yu et al.~{[}35{]} highlight
+significant differences between traffic flow characteristics on highways
+in China and Germany, which may influence the behavior of AV. To address
+this gap, we will conduct a comparison of intended behavior models using
+the AD4CHE dataset.
+
+Cut-in, deceleration, and cut-out are common scenarios on highways
+{[}36{]}. Particularly, cut-in scenarios challenge both the longitudinal
+and lateral capabilities of an AV. To evaluate the safety of different
+intended behavior models, we measure their performance in response to
+cut-in scenarios.
+
+The dataset includes 53,761 vehicles, from which we extracted all cut-in
+vehicle pairs based on the defined criteria for cut-in, as illustrated
+in Figure 6. Specifically, four key timestamps are defined. The cut-in
+vehicle exits the wandering zone at \(T _ { 0 }\) , where the wandering
+zone refers to the range of lateral offset a vehicle maintains within a
+lane, which can be defined, for example, as 0.375 meters, as referenced
+in UN Regulation 157 {[}11{]}. At \(T _ { 1 }\) , the front right tire
+of the cut-in vehicle crosses the lane marking; at \(T _ { 2 }\) , the
+vehicle's center crosses the lane marking; and at \(T _ { 3 }\) , the
+rear left tire crosses
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6fafca96eaf253390d0a462d8de50fb54a1f499faddea399f56a92cf47e2467a.jpg}}
+
+Fig. 6. The definition of a cut-in scenario using four key timestamps.
+Red points represent key parts of the cut-in vehicle. The range of
+lateral offset, when a vehicle keeps a lane, is defined as a wandering
+zone.
+
+the lane marking. Finally, \(T _ { 4 }\) marks the point when the cut-in
+vehicle re-enters the wandering zone. For scenarios where the vehicle
+cuts in from right to left, the definitions of \(T _ { 1 }\) and
+\(T _ { 3 }\) are adjusted accordingly.
+
+Initially, we identified 3,026 cut-in scenarios. These were further
+filtered based on two criteria:
+
+• Cut-in scenarios where the TTC consistently exceeds 5 seconds are
+disregarded, as the cut-in vehicles in such cases are likely irrelevant
+to the ego vehicle's decisionmaking process;
+
+• Cut-in scenarios involving non-car traffic participants are excluded,
+as certain intended behavior models, such as FSM, have not yet been
+validated for these non-car traffic scenarios.
+
+After applying these filters, we obtained 334 valid cutin scenarios. By
+applying the intended behavior models to these scenarios, we assessed
+their ability to prevent collisions. The parameters used for each model
+are detailed in Table I. Through simulation, we found that the CC Driver
+model resulted in collisions in three cut-in scenarios, while FSM and
+RSS models showed no collisions in any of the valid scenarios.
+Specifically, FSM and RSS models performed well because no actual
+collisions occurred in the dataset. The CC Driver model, however,
+requires further refinement to produce results consistent with
+real-world outcomes.
+
+Since both the RSS and FSM models successfully prevent collisions, we
+selected one of them to compare with the CC Driver model in a specific
+cut-in scenario to illustrate our findings, as shown in Figure 7a. In
+this scenario, the ego vehicle initially travels at a higher speed than
+the cut-in vehicle. When the cut-in vehicle merges into the ego
+vehicle's lane and the safety checker detects a risk, the ego vehicle
+controlled by the FSM model decelerates much more sharply compared to
+the vehicle controlled by the CC Driver model. This difference in
+deceleration is evident when comparing the speed reductions in Figure 7b
+and Figure 7c. As a result, the CC Driver model fails to prevent a
+collision in time, leading to overlapping positions of the two vehicles
+at several time stamps. In contrast, no such overlap occurs in the FSM
+model, indicating its effectiveness in collision avoidance.
+Additionally, the FSM model allows the ego vehicle to adjust its
+response based on the level of risk, as observed in Figure 7b, where the
+ego vehicle exhibits variable braking intensity.
+
+While both FSM and RSS models achieve the desired outcome of collision
+avoidance in the studied scenarios, the RSS model has broader
+applicability. The FSM model
+
+TABLE I PARAMETER VALUES USED IN MODELS FOR SIMULATIONS.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Models & Parameter & Value \\
+\multirow{6}{*}{RSS} & ρ & 0.75 s \\
+& a max,accel & 3 m/s2 \\
+& a min,brake & 6 m/s2 \\
+& a max,brake & 6 m/s2 \\
+& Jmax & 12.65 m/s3 \\
+& a max & 0.774 g \\
+\multirow{6}{*}{FSM} & τ & 0.75 s \\
+& b ego,comf & 3 m/s2 \\
+& b ego,max & 6 m/s2 \\
+& b cut-in,max & 7 m/s2 \\
+& Jmax & 12.65 m/s3 \\
+& a max & 0.774 g \\
+\end{longtable}
+}
+
+struggles to identify risks when two vehicles maintain the same
+longitudinal speed and reacts too late in overlap cutin scenarios, where
+the rear of the cut-in vehicle is behind the front of the ego vehicle at
+time step \(T _ { 1 }\) . Therefore, we chose the RSS model to
+demonstrate our method for deriving subsystem-level SOTIF perception
+requirements. However, the FSM model still shows great potential as a
+viable intended behavior model. The calibration method proposed by Xu et
+al.~{[}24{]} could be beneficial in fine-tuning the FSM model.
+Nevertheless, calibration is beyond the scope of this paper.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/87a0b1ffc483ac744692309181d54a20958e4bab18fff71ec11a5db30573a030.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3c595b6b820074e299943312f95218f6d79a71df86b4f6a1fbb3fc91ac209638.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3e2473b711d082903ad5204f6e0bc2145c76a36789bfcf934bcd20f7ffa88ec9.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3d6212dbca81e1f13f51a42772b5d9a26ea11f2b6cc6ac5f25ccfa72ebbd5e47.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/dab21a1c14c114f68c2f85229350e9c6894328af89529c5a4c8231a3ae111aad.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+\end{enumerate}
+
+Fig. 7. Results of FSM and CC Driver models in one cut-in scenario. (a)
+The origin cut-in scenario in the dataset; (b) Position and velocity of
+both vehicles using the FSM model; (c) Position and velocity of both
+vehicles using the CC Driver model.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4ccd3423bcd4624d5686afb17a310f523bf0a2391bd3844837f0c4040a5656d0.jpg}}
+
+Fig. 8. The process to solve \(\Delta v\) at the collision time stamp
+given a specific position error. Depending on the timing, two different
+kinematic models are employed to update the states of the ego and the
+object. The \(\Delta v\) is solved when a collision occurs via
+simulations.
+
+\section{B. Results of the Collision Severity
+Model}\label{b.-results-of-the-collision-severity-model}
+
+The model between state uncertainty and collision severity is
+established based on the theory in Section III. We selected the
+deceleration scenario defined within the RSS model: the leading vehicle
+brakes at its maximum deceleration rate, and after a designated reaction
+time, the following vehicle decelerates at its minimum rate. This
+scenario simulates subsystemlevel safety requirements. In the RSS model,
+the minimum safe distance \(d _ { \mathrm { m i n } }\) is determined by
+\(v _ { \mathrm { r } }\) and \(v _ { \mathrm { f } }\) . Injecting
+position errors \(P _ { \mathrm { x , e r r } }\) into
+\(d _ { \mathrm { m i n } }\) simulates the actual relative distance
+\(d _ { a }\) between vehicles, where \(d _ { \mathrm { m i n } }\) is
+the perceived safe distance, and \(d _ { a }\) is the actual distance.
+The AV does not adjust its driving policy, assuming a safe distance, but
+the actual distance is smaller, resulting in a velocity difference
+\(\Delta v\) before the collision. Figure 8 shows the process of solving
+\(\Delta v\) for a given position error. The rear and front vehicle
+states are iteratively updated until \(d _ { a }\) becomes negative,
+with \(\Delta v\) at this moment being the solution. During iterations,
+three key time stamps are used to apply two different kinematic models
+for state updates:
+
+• \(t _ { 1 }\) : the time stamp when the reaction time \(\rho\) is
+reached;
+
+• \(t _ { 2 }\) : the time stamp when the rear vehicle brakes to a
+standstill;
+
+• \(t _ { 3 }\) : the time stamp when the front vehicle brakes to a
+standstill.
+
+Equation (10) and Equation (11) are utilized to update the states of the
+rear vehicle in each time step of \(\Delta t\) . If \(t \leq t _ { 1 }\)
+, the rear vehicle is still in the acceleration phase due to the
+reaction time, whose states are determined by the kinematics model 1.
+After \(t _ { 1 }\) , the rear vehicle begins to decelerate, and its
+states are determined by the kinematic model 2. If \(t > t _ { 2 }\) ,
+the rear vehicle already stops, and its state remains the same as the
+previous states.
+
+\[
+\begin{array}{l} P _ {\mathrm {x}, \mathrm {t}, \mathrm {r}} = P _ {\mathrm {x}, \mathrm {t} - 1, \mathrm {r}} + \\ \left\{ \begin{array}{l l} v _ {r} \Delta t + \frac {1}{2} a _ {\max , \text {a c c e l}} \Delta t ^ {2}, & \text {i f} t \leq t _ {1} \\ v _ {r} \Delta t - \frac {1}{2} a _ {\min , \text {b r a k e}} \Delta t ^ {2}, & \text {i f} t _ {1} <   t \leq t _ {2} \end{array} \right. (10) \\ v _ {\mathrm {x}, \mathrm {t}, \mathrm {r}} = v _ {\mathrm {x}, \mathrm {t} - 1, \mathrm {r}} + \left\{ \begin{array}{l l} a _ {\max , \text {a c c e l}} \Delta t, & \text {i f} t \leq t _ {1} \\ - a _ {\min , \text {b r a k e}} \Delta t, & \text {i f} t _ {1} <   t \leq t _ {2} \end{array} \right. (11) \\ \end{array}
+\]
+
+The states of the front vehicle are updated by Equation (12) and
+Equation (13): If \(t \le t _ { 3 }\) , the front vehicle decelerates
+continuously. Thus, the kinematic model 2 is used to update
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/652bbd972d655986b7f40e6e905642e042afca62ec11f0a32141f41d07d23247.jpg}}
+
+Fig. 9. The relation between position errors and collision severity
+using the RSS model. The red point illustrates the maximum allowable
+longitudinal position error given an acceptable collision severity.
+\(\textcircled{1}\) represents that the front vehicle brakes until
+standstill; \(\textcircled{2}\) represents that the front vehicle is not
+still, Due to the same deceleration rate, \(\Delta v\) remains constant;
+\(\textcircled{3}\) represents that the rear vehicle still in the
+acceleration phase, and the front vehicle is not still;
+\(\textcircled{4}\) is invalid because the position error is larger than
+the actual distance.
+
+its states. After \(t _ { 3 }\) , the state of the front vehicle remains
+unchanged.
+
+\[
+P _ {\mathrm {x}, \mathrm {t}, \mathrm {f}} = P _ {\mathrm {x}, \mathrm {t} - 1, \mathrm {f}} + v _ {f} \Delta t - \frac {1}{2} a _ {\max , \text {b r a k e}} \Delta t ^ {2}, \text {i f} t \leq t _ {3} \tag {12}
+\]
+
+\[
+v _ {x, f} = v _ {0, f} - a _ {\max , \text {b r a k e}} t, \text {i f} t \leq t _ {3} \tag {13}
+\]
+
+After updating the states of the rear and front vehicles in each
+iteration, the actual relative distance is also recalculated until a
+negative value of \(d _ { a }\) is reached. Specifically, the simulation
+ends when a collision occurs. Finally, the differentiated velocity
+\(\Delta t\) is obtained at the time stamp of a crash.
+
+We employ the RSS model as the driving policy for an AV when its
+distance from another vehicle is less than the minimum safe distance.
+While other driving policies could be used, this paper specifically
+demonstrates how safety requirements can be derived based on the
+selected RSS model. Following the process outlined in Figure 8, we
+establish the relationship between position errors and collision
+severity, as depicted in Figure 9. Since our focus is on highway
+scenarios, we consider two cases with different minimum safe distances
+\(( d _ { \mathrm { m i n } } )\) .
+
+In the first case, the rear vehicle travels at
+\(1 3 0 ~ \mathrm { { k m / h } }\) while the front vehicle moves at
+\(8 0 ~ \mathrm { k m / h }\) . The significant speed difference
+necessitates a large \(d _ { \mathrm { m i n } }\) of 109.4 meters. As
+position errors increase, the rear vehicle has less distance to
+decelerate, resulting in a higher \(\Delta v\) upon collision. In
+contrast, the second case involves both vehicles traveling at
+\(8 0 ~ \mathrm { k m / h }\) , requiring a smaller
+\(d _ { \mathrm { m i n } }\) of 26.3 meters. This smaller
+\(d _ { \mathrm { m i n } }\) produces different results, as shown by
+the yellow line in Figure 9.
+
+The yellow line is divided into four segments. In segment
+\(\textcircled{1}\) , the rear vehicle behaves similarly to case one. In
+segment \(\textcircled{2}\) , the front vehicle is still decelerating
+before the collision, leading to a constant \(\Delta v\) due to the same
+deceleration rate. In segment \(\textcircled{3}\) , significant position
+errors cause the rear vehicle to accelerate, resulting in an earlier
+collision and a decreasing \(\Delta v\) . Finally, in segment
+\(\textcircled{4}\) , the position error becomes so large
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/fbc3946804f177bb5e3f87557d1480797884e8dcdb597ba5b8c81029946958ba.jpg}}
+
+Fig. 10. The relation between the velocity error and position error with
+a speed of \(1 3 0 ~ \mathrm { k m / h }\) for the rear vehicle. Given a
+derived maximum allowable longitudinal position error, the maximum
+acceptable velocity error is obtained, as indicated by the red point.
+
+that the rear vehicle no longer needs to react to the front vehicle.
+
+Given a maximum acceptable collision severity, defined as
+\(\Delta v _ { \mathrm { m a x } }\) of \(5 0 \ \mathrm { k m / h }\)
+{[}18{]}, the maximum allowable position error is determined to be 17
+meters, as indicated by the red point in Figure 9. Since case one
+involves a relatively large velocity difference, the maximum allowable
+position errors derived from other possible velocity combinations in
+highway scenarios are smaller than those in case one. Therefore, the
+results from case one are considered the requirements for position
+accuracy in object tracking.
+
+Except for the requirements for position accuracy, velocity accuracy is
+also important to evaluate object tracking performance. Instead of
+directly correlating velocity errors with collision severity, we examine
+how velocity errors impact position errors. Figure 10 illustrates the
+possible velocities of the front vehicle in highway scenarios, assuming
+a constant speed of \(1 3 0 ~ \mathrm { { k m / h } }\) for the rear
+vehicle. As depicted in the figure, position error increases as velocity
+error grows. Given that the requirement for position accuracy has
+already been established at 17 meters
+\(( P _ { \mathrm { x , e r r } } )\) , we determine that the maximum
+allowable velocity error is approximately 10 \(\mathrm { { k m / h } }\)
+. This threshold ensures that the position error does not exceed the
+maximum permissible limit, regardless of the front vehicle's velocity.
+Therefore, to prevent severe collisions, the velocity error must be kept
+below \(1 0 \ \mathrm { k m / h }\) .
+
+\section{C. Results of the Bayesian
+Model}\label{c.-results-of-the-bayesian-model}
+
+Unlike the model used for deriving requirements for state uncertainty, a
+Bayesian model to link system-level risk and existence uncertainty is
+applied, as expressed in Equation (4). We continue to employ the RSS
+model and its corresponding deceleration scenario for our simulation
+experiments in the HighD dataset. Low collision risk will emerge as FP
+objects will be responded to according to the RSS model. As a result, FP
+objects are not considered in this experiment. Therefore, we only
+calculate the FN rate to demonstrate the proposed model. Compared to
+Equation (4), \(N\) is reduced to 1, representing the
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2464cee099fe8cdef68b81efd68c96957d1f131ad3c74fe63abffc7816491bd5.jpg}}
+
+Fig. 11. The probability of relevant scenarios in different distance
+partitions considering the duration of an FN object.
+
+FN only. Given a specific value of \(p _ { \mathrm { C | E } }\) and
+\(\scriptstyle p _ { \mathrm { S } | \mathrm { C } }\) , Equation (4)
+can be rewritten as:
+
+\[
+\lambda^ {\prime} = \sum_ {i = 1} ^ {M} \left(p _ {\mathrm {P L}, i} \times p _ {\mathrm {E} | \mathrm {P L}, i}\right) \tag {14}
+\]
+
+where \(M\) is the number of distance partitions in front of the ego
+vehicle. \(\lambda ^ { \prime }\) is the equivalent acceptable
+system-level risk.
+
+The implementation of the model begins by identifying vehicle pairs in
+the dataset that do not involve lane changes. The data is first divided
+into two categories based on the type of rear vehicle. Their scenario
+parameters are then used as the initial parameters for the RSS model,
+with uncertainty injected into the rear vehicle from high to low. All
+scenarios resulting in collisions are recorded as relevant scenarios. By
+analyzing the distribution of \(d _ { a }\) within these scenarios, the
+relative occurrence probability of relevant scenarios
+\(p \left\{ d ( S ) \in A _ { i } \right\}\) is calculated for each
+predefined distance partition \(A _ { i }\) . The final occurrence
+probability of relevant scenarios for the \(i\) - th distance partition
+under the \(j\) -th PL and \(k\) -th module,
+\(p _ { \mathrm { E } | \mathrm { P L } , i , j , k }\) , is determined
+by the ratio of relevant scenarios to the total number of scenarios in
+the dataset. The result is shown in Figure 11.
+
+The darkest block in the graph represents the probability of the
+relevant scenario when ``FN Duration \(= 0 . 0 \ s ^ { , }\) , which is
+equivalent to not injecting uncertainty. The reason is that the rear
+vehicle is already engaged in a scenario that the RSS model cannot
+manage. Furthermore, Figure 11 highlights a significant trend: the
+probability of relevant scenarios is markedly higher within
+near-distance partitions, especially within the distance headway (DHW)
+range of {[}25, 50) meters. This finding emphasizes the importance of
+focusing on FN objects within near-distance partitions when evaluating
+system-level risk. Practically, if we assume a uniform cost for reducing
+FN risks across different distance partitions, prioritizing mitigation
+efforts within the {[}25, 50) meter range would be more effective and
+efficient.
+
+Based on the acceptable system-level risk and the derived probability of
+relevant scenarios for FN objects, the acceptable FN rate
+\(p _ { \mathrm { P L } }\) for different distance partitions can be
+determined as outlined in Equation (14). Given that the probability of
+
+TABLE II SUBSYSTEM-LEVEL SAFETY METRIC CALCULATION RESULTS
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Distance Range (m) & Safety Requirements (/h) \\
+\hline
+{[}0, 25) & 5.08 × 10-6 \\
+\hline
+{[}25, 50) & 5.87 × 10-6 \\
+\hline
+{[}50, 75) & 2.63 × 10-5 \\
+\hline
+{[}75, 100) & 8.23 × 10-5 \\
+\hline
+{[}100, 125) & 2.07 × 10-4 \\
+\hline
+{[}125, 150) & 4.65 × 10-4 \\
+\hline
+{[}150, 175) & 7.48 × 10-4 \\
+\hline
+{[}175, 200) & 1.56 × 10-3 \\
+\hline
+\end{longtable}
+}
+
+relevant scenarios is higher in near-distance partitions, it is logical
+to assign a lower acceptable FN rate to these partitions compared to
+those farther away, since \(\lambda ^ { \prime }\) remains constant.
+
+The assignment of specific safety requirements can be viewed as an
+optimization problem:
+
+\[
+\min  _ {P} f _ {\text {c o s t}} (P)
+\]
+
+\(\mathrm { s . t . } \quad P \in \{ 0 , 1 \} ,\) (15)
+
+\[
+P \cdot E \leq \lambda
+\]
+
+\(P\) is a one-dimensional increasing array composed of the safety
+requirements \(p _ { P L , i }\) to be allocated. \(E\) is the related
+scenario probability \(p _ { \mathrm { ( E | P L ) } , i } , i\) is the
+number of DHW partitions. \(\lambda\) is the system-level safety
+requirement to be decomposed, calculated using the MEM safety principle,
+which is \(6 . 8 \times 1 0 ^ { - 7 } / \mathrm { h }\) based on US
+accident rate {[}16{]}. fcost (P ) = P8i=1 ln(1−C)ln(1−pP L,i)
+\(\begin{array} { r } { f _ { \mathrm { c o s t } } \left( P \right) \ = \ \sum _ { i = 1 } ^ { 8 } { \frac { \mathrm { l i } ( 1 - C ) } { \mathrm { l n } \left( 1 - p P L , i \right) } } _ { . } } \end{array}\)
+is the cost function, which means minimizing the test mileage of the
+allocated safety requirements {[}2{]}. Taking the scenario probability
+of ``FN Duration
+\(\boldsymbol { \mathbf { \Phi } } = \mathrm { ~ 1 ~ \boldsymbol { \mathbf { \Lambda } } \boldsymbol { \mathbf { s } } ^ { \prime } \boldsymbol { \mathbf { \check { \Lambda } } } }\)
+as an example, the calculation results are shown in Table II.
+
+\section{D. Experimental design and analysis of results of
+componentlevel
+method}\label{d.-experimental-design-and-analysis-of-results-of-componentlevel-method}
+
+We evaluate the EagerMOT algorithm {[}37{]}, a MOT method based on a
+greedy strategy. EagerMOT tracks targets by selecting the best-matching
+detection for the current trajectory, combined with trajectory
+prediction to improve accuracy and efficiency. As a traditional data
+fusion method, it allows flexible replacement of input detection
+results, simplifying debugging. In experiments, TrackRCNN {[}38{]}
+served as the 2D detector and PointGNN {[}39{]} as the 3D detector.
+Their detection results on the KITTI MOT dataset were inputs for
+EagerMOT. The first 15 sequences formed the training set, and the
+subsequent 6 sequences were used for testing.
+
+The next step is to build the perturbation metric dataset. But we found
+that using 0 as background data for random replacement was unfeasible,
+as it totally disrupted system operation. Instead, detection ground
+truth was chosen as background data. For example, to replace the FN rate
+of the 2D bounding box: original camera data were evaluated to obtain
+metric data, and perturbations were added to generate perturbed metrics.
+FN data were extracted by comparing true values with original data, then
+added proportionally to generate perturbed data.
+
+Perturbed detection data was used as input for the MOT algorithm, whose
+output performance derived perturbed metric
+
+data. We have obtained a metric dataset of input data and corresponding
+output data for the MOT algorithm, which will be used for training the
+SHAP model. The model will output Shapley values which helps us
+understand the performance changes of MOT systems when facing input data
+of different qualities. To ensure numerical stability, all input and
+output metric data were normalized. For detection accuracy metrics, the
+average normalized value was used as a single 2D/3D detection metric.
+Perturbation metric data were generated in steps of 0.01 from 0 to 1,
+creating 101 groups of data. After training the model with these data,
+the Shapley value results are presented using the FN metric as an
+example, as shown in Figure 12.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/1a33690594f7514e0a9e4edc0beef0137c475ae8a850b6beac8abcd2153a4b6e.jpg}}
+
+Fig. 12. Shapley values of each input feature on the FN metric.
+
+The visualization comprises multiple points, with each point
+representing three features: vertical position indicates the depicted
+feature, color denotes whether the feature value is high or low, and
+horizontal position signifies whether the value's influence leads to
+higher or lower predictions. Input features within each graph are
+arranged from top to bottom based on the absolute mean value of their
+Shapley values. The average Shapley values of each input feature are
+used as a measure of feature importance. After aggregating the data
+across all evaluation metrics, including the FN metric, the results are
+presented in Table III.
+
+Subsequently, based on the type of subsystem-level safety requirements,
+MOT evaluation metrics are selected, and the metrics for each component
+are summed. Quantitative component-level safety requirements are then
+allocated based on the measured impact. For instance, a subsystem-level
+safety requirement like ``the FN rate of vehicles within 25 to 50 meters
+ahead should not exceed \(5 . 8 7 \times 1 0 ^ { - 6 } ^ { , }\)
+translates to a requirement on the MOT system's FN rate. This can be
+modeled as an optimization process using data in Table III :
+
+\[
+\min  _ {Z} f _ {\mathrm {c o s t}} (Z)
+\]
+
+\(\begin{array} { r l } { \mathrm { s . t . } } & { { } Z \in \{ 0 , 1 \} , } \end{array}\)
+(16)
+
+\[
+Z \cdot \phi + \phi_ {0} \leq 5. 8 7 \times 1 0 ^ {- 6}
+\]
+
+where
+\(Z = [ z _ { 1 } , z _ { 2 } , z _ { 3 } , z _ { 4 } , z _ { 5 } , z _ { 6 } ]\)
+is a one-dimensional vector representing the allocated component-level
+safety requirements, where each element corresponds to 2D detection
+accuracy, 2D FN rate, 2D FP rate, 3D detection accuracy, 3D FN rate, and
+3D FP rate.
+\(\phi = [ \phi _ { 1 } , \phi _ { 2 } , \phi _ { 3 } , \phi _ { 4 } , \phi _ { 5 } , \phi _ { 6 } ]\)
+is also a one-dimensional vector representing the feature importance of
+each element in \(Z\) on the MOT FN rate, matching the
+
+TABLE III SHAPLEY VALUE CALCULATION RESULT. THE DATA IN THE TABLE
+REPRESENTS THE SHAPLEY VALUE OF THE COMPONENT-LEVEL SAFETY REQUIREMENT
+IN THE COLUMN COMPARED TO THE SUBSYSTEM-LEVEL SAFETY REQUIREMENT IN THE
+ROW.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Metric & 2D Detection Accuracy & 2D FN Rate & 2D FP Rate & 3D Detection
+Accuracy & 3D FN Rate & 3D FP Rate \\
+\hline
+FN & -0.00189 & 0.00300 & 0.00043 & -0.04758 & 0.02310 & -0.00028 \\
+\hline
+FP & -0.00040 & -0.00102 & 0.00502 & -0.00524 & 0.00212 & 0.02316 \\
+\hline
+AssA & 0.00282 & -0.00593 & -0.00190 & 0.02597 & -0.02443 & -0.00986 \\
+\hline
+LocA & 0.00022 & -0.00034 & -0.00003 & 0.09112 & -0.00682 & -0.00050 \\
+\hline
+DetA & 0.00139 & -0.00197 & -0.00390 & 0.04513 & -0.02355 & -0.02077 \\
+\hline
+HOTA & 0.00210 & -0.00394 & -0.00291 & 0.03558 & -0.02400 & -0.01534 \\
+\hline
+\end{longtable}
+}
+
+TABLE IV DETECTION ACCURACY AND FALSE POSITIVE/NEGATIVE RATES
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+2D Detection Accuracy & 2D FN Rate & 2D FP Rate \\
+\hline
+87.8\% & 9.67\% & 74.45\% \\
+\hline
+3D Detection Accuracy & 3D FN Rate & 3D FP Rate \\
+\hline
+97.6\% & 3.49\% & 68.34\% \\
+\hline
+\end{longtable}
+}
+
+data in the first row of Table III. \(\phi _ { 0 }\) denotes the
+baseline value, signifying the FN rate of the MOT algorithm when applied
+to the unoptimized original dataset, which was 0.048 in this research.
+\(f _ { \mathrm { c o s t } }\) is the cost function representing the
+total cost of optimizing the input features, which is assumed to be
+infinitely large if the values of the features approach their ground
+truth, i.e., fcost = P6i=1 11−zi
+\(\begin{array} { r } { f _ { \mathrm { c o s t } } = \sum _ { i = 1 } ^ { 6 } \frac { 1 } { 1 - z _ { i } } } \end{array}\)
+considering practical development constraints. The optimization results
+are detailed in Table IV , using the fmincon solver from the MATLAB
+Optimization Toolbox {[}40{]}.
+
+For the safety requirements at the component level assigned,
+verification is performed from two aspects of performance. The first
+aspect is efficiency verification, which examines whether
+component-level safety requirements allocated for subsystem-level
+failures provide optimal performance optimization for those
+subsystem-level failures. The second aspect is effectiveness
+verification, which assesses whether the safety requirements allocated
+to the component level ensure that the safety requirements at the
+subsystem level are met.
+
+In the verification experiment, the test set data are perturbed
+according to the component-level safety requirements to obtain perturbed
+data. The perturbed data are then used as input to the MOT algorithm,
+and the results are quantitatively evaluated to obtain the perturbation
+metrics. The degree to which the perturbation metrics meet the
+subsystem-level safety requirements is observed, as shown in Figure 13.
+
+To unify the dimensions, the perturbation metrics are normalized. The
+MOT algorithm's output metrics with ground truth data as input are set
+to \(100 \%\) , while the output metrics with original data as input are
+set to \(50 \%\) . Figure 13 indicates that after meeting the allocated
+component-level safety requirements, the EagerMOT algorithm's FN rate
+performance has reached \(9 9 . 4 5 \%\) , which is the most significant
+improvement among all output evaluation metrics, thereby completing the
+efficiency verification.
+
+The experiment also shows that among the 1000 sets of safety metrics,
+only 65 sets had 1 FN frame, and 12 sets had 2 FN frames. Considering
+that the verification set has a cumulative total of 5793 frames, the
+ratio of the FN frames to the total frames across 1000 experiments is
+calculated,
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/485a8905e9d6e893b1b47ffa2870fadc35712307501864b67c279da5e1b6ffe0.jpg}}
+
+Fig. 13. Algorithm performance statistics after meeting component-level
+safety requirements
+
+resulting in an FN rate of \(1 . 3 8 \times 1 0 ^ { - 4 }\) . This meets
+the subsystem-level safety requirements, thereby completing the
+effectiveness verification.
+
+\section{V. DISCUSSION}\label{v.-discussion}
+
+In this paper, we focus on the decomposition and quantification of SOTIF
+requirements using a specified top-level acceptance criterion. Our
+models effectively address subsystemlevel safety requirements,
+particularly concerning state and existence uncertainties. Notably, both
+the collision severity and Bayesian models deliver promising results.
+The Bayesian model's use of distance partitions aligns well with sensor
+detection capabilities, enhancing its practical applicability. Unlike
+other studies, our deduced SOTIF requirements are both intuitive and
+explicit. For instance, a position error should not exceed 17 meters at
+a distance of approximately 110 meters when the ego vehicle travels at
+\(1 3 0 \mathrm { k m / h }\) with a relative speed of
+\(5 0 ~ \mathrm { k m / h }\) to the leading vehicle.
+
+To address component-level safety requirements, we propose a Shapley
+value-based method that decomposes the safety requirements of an AV
+perception system into those for individual components. Applying this
+method to a MOT system, we successfully derive SOTIF requirements for
+both camera-based and Lidar-based detection. This approach offers
+valuable guidance for system design and development. Finally, We
+randomly generated 1000 sets of safety requirements using the proposed
+method for simulation testing, and the experimental results proved the
+effectiveness and efficiency of the method.
+
+However, while our focus has been on collision-related scenarios, it is
+important to acknowledge that other types of accidents, such as
+non-collision failures, were not considered in this study. Future
+research may explore these additional accident types to provide a more
+comprehensive safety assessment of autonomous vehicle systems.
+
+In addition to this limitation, it is important to note that our
+verification experiment primarily establishes that the component-level
+safety requirements we derive serve as an upper bound for
+subsystem-level safety requirements. This suggests that these
+component-level requirements might be overly stringent. Future research
+could investigate the joint probability of failure across different
+components, such as camera-based and Lidar-based detection, which may be
+influenced by common factors, to refine these requirements.
+
+Finally, given the use of a probabilistic model in our approach,
+acquiring more valid data is crucial for enhancing the reliability of
+our results. This highlights the need for accessible scenario datasets.
+As discussed in Section III, intended behavior models represent
+simplified versions of AV planning systems. For specific applications,
+developers should choose suitable datasets and employ their own planning
+systems, rather than relying on the model presented in this paper, to
+achieve more realistic design requirements.
+
+\section{VI. CONCLUSION AND FUTURE
+WORK}\label{vi.-conclusion-and-future-work}
+
+This study proposes a SOTIF requirements decomposition method. To
+address subsystem-level safety requirements, the Bayesian model and
+collision severity model are introduced. For component-level safety
+requirements, a decomposition method based on the Shapley value is
+introduced, clarifying the safety requirements of ADS in different
+scenarios. Experimental results indicate that this method can
+effectively decompose system-level safety requirements into
+subsystemlevel and component-level requirements, and the effectiveness
+of the component-level method is verified through practical application
+in the MOT system.
+
+The methods proposed in this study achieved good results in experiments
+but still have some limitations. For example, the experimental data used
+in this study primarily comes from publicly available datasets, which
+may not fully represent the complex situations of real driving
+environments.
+
+Nevertheless, the findings of this study provide new ideas and methods
+for the safety design of AV systems. By quantifying and decomposing
+subsystem-level and componentlevel safety requirements, this approach
+can better guide the development and testing of AV, thereby enhancing
+their safety and reliability in practical applications.
+
+Future research can further refine the proposed methods, including
+extending this approach to planning and control systems and optimizing
+the computational efficiency of safety requirements decomposition.
+Additionally, incorporating more real-world scenario data for
+verification could improve the applicability and accuracy of the
+methods.
+
+\section{FUNDING INFORMATION}\label{funding-information}
+
+This work was supported by the National Natural Science Foundation of
+China (No.~52075213) and the Industrial Tech-
+
+nology Basic Public Service Platform Project 2020 from the Ministry of
+Industry and Information Technology of China (No.~2020-0100-2-1).
+
+\section{REFERENCES}\label{references}
+
+{[}1{]} C. Wang, F. Guo, S. Zhao, Z. Zhu, and Y. Zhang, ``Safety
+assessment for autonomous vehicles: a reference driver model for highway
+merging scenarios,'' Accident Analysis \& Prevention, vol.~206,
+p.~107710, 2024.
+
+{[}2{]} N. Kalra and S. M. Paddock, ``Driving to safety: How many miles
+of driving would it take to demonstrate autonomous vehicle
+reliability?'' Transportation Research Part A: Policy and Practice,
+vol.~94, pp.~182-- 193, Dec.~2016.
+
+{[}3{]} S. Riedmaier, T. Ponn, D. Ludwig, B. Schick, and F. Diermeyer,
+``Survey on scenario-based safety assessment of automated vehicles,''
+IEEE access, vol.~8, pp.~87 456--87 477, 2020.
+
+{[}4{]} ISO Central Secretary, ISO 21448: Road vehicles -- Safety of the
+intended functionality, International Organization for Standardization,
+Geneva, Switzerland, 2019.
+
+{[}5{]} K. Wong, Y. Gu, and S. Kamijo, ``Mapping for autonomous driving:
+Opportunities and challenges,'' IEEE Intelligent Transportation Systems
+Magazine, vol.~13, no. 1, pp.~91--106, 2020.
+
+{[}6{]} SAE, Taxonomy and definitions for terms related to driving
+automation systems for on-road motor vehicles. SAE International, 2021.
+
+{[}7{]} L. Putze, L. Westhofen, T. Koopmann, E. Bode, and C. Neurohr,
+``On ¨ quantification for SOTIF validation of automated driving
+systems,'' in 2023 IEEE Intelligent Vehicles Symposium (IV), 2023,
+pp.~1--8.
+
+{[}8{]} F. Oboril, C. Buerkle, A. Sussmann, S. Bitton, and S. Fabris,
+``MTBF model for AVs-From perception errors to vehicle-level failures,''
+in 2022 IEEE Intelligent Vehicles Symposium (IV). IEEE, 2022,
+pp.~1591--1598.
+
+{[}9{]} P. Junietz, U. Steininger, and H. Winner, ``Macroscopic safety
+requirements for highly automated driving,'' Transportation research
+record, vol.~2673, no. 3, pp.~1--10, 2019.
+
+{[}10{]} BSI, ``50126-2; Railway Applications-The Specification and
+Demonstration of Reliability, Availability, Maintainability and Safety
+(RAMS)-Part 2: Guide to the Application of EN 50126-1 for Safety,''
+British Standards Institution (BSI): London, UK, 2007.
+
+{[}11{]} UN ECE, ``UN Regulation No.~157 - Uniform provisions concerning
+the approval of vehicles with regards to Automated Lane Keeping
+Systems,'' Mar.~2021. {[}Online{]}. Available:
+http://op.europa.eu/en/publication-detail/
+-/publication/36fd3041-807a-11eb-9ac9-01aa75ed71a1
+
+{[}12{]} C. Wang, F. Guo, R. Yu, L. Wang, and Y. Zhang, ``The
+application of driver models in the safety assessment of autonomous
+vehicles: Perspectives, insights, prospects,'' IEEE Transactions on
+Intelligent Vehicles, 2023.
+
+{[}13{]} Federal Ministry of Transport and Digital Infrastructure,
+``Report of the ethics commission automated and connected driving,''
+Jun.~2017. {[}Online{]}. Available:
+https://bmdv.bund.de/SharedDocs/EN/publications/
+report-ethics-commission.pdf? blob=publicationFile
+
+{[}14{]} N. Kauffmann, F. Fahrenkrog, L. Drees, and F. Raisch,
+``Positive risk balance:A comprehensive framework to ensure vehicle
+safety,'' Ethics and Information Technology, vol.~24, no. 1, p.~15,
+2022.
+
+{[}15{]} F. Fahrenkrog, L. Drees, and F. Raisch, ``Implications of the
+positive risk balance on the development of automated driving,'' Traffic
+injury prevention, vol.~24, no. sup1, pp.~S124--S130, 2023.
+
+{[}16{]} M. Berk, ``Safety assessment of environment perception in
+automated driving vehicles,'' PhD Thesis, Technische Universitat M¨
+unchen, 2019. ¨
+
+{[}17{]} S. Shalev-Shwartz, S. Shammah, and A. Shashua, ``On a formal
+model of safe and scalable self-driving cars,'' arXiv preprint
+arXiv:1708.06374, 2017.
+
+{[}18{]} C. Buerkle, F. Oboril, J. Jarquin, F. Pasch, and K.-U. Scholl,
+``Safe perception: On relevance of objects for vehicle safety,'' in 2021
+IEEE International Intelligent Transportation Systems Conference (ITSC).
+IEEE, 2021, pp.~3957--3964.
+
+{[}19{]} X. Ye and X. Wang, ``Operational design domain of automated
+vehicles at freeway entrance terminals,'' Accident Analysis \&
+Prevention, vol.~174, p.~106776, 2022.
+
+{[}20{]} J. Chu, T. Zhao, J. Jiao, Y. Yuan, and Y. Jing,
+``SOTIF-oriented perception evaluation method for forward obstacle
+detection of autonomous vehicles,'' IEEE Systems Journal, 2023.
+
+{[}21{]} M. Qiu, P. Bazan, T. Antesberger, F. Bock, and R. German,
+``Reliability assessment of multi-sensor perception system in automated
+driving functions,'' in 2021 IEEE 26th Pacific Rim International
+Symposium on Dependable Computing (PRDC). IEEE, 2021, pp.~104--112.
+
+{[}22{]} K. Dietmayer, ``Pradiktion von maschineller
+Wahrnehmungsleistung ¨ beim automatisierten Fahren,'' Autonomes Fahren:
+Technische, rechtliche und gesellschaftliche Aspekte, pp.~419--438,
+2015.
+
+{[}23{]} G. Hu, J. Guo, Z. Guo, J. Cieslak, and D. Henry, ``Adp-based
+intelligent tracking algorithm for reentry vehicles subjected to model
+and state uncertainties,'' IEEE Transactions on Industrial Informatics,
+vol.~19, no. 4, pp.~6047--6055, 2023.
+
+{[}24{]} X. Xu, X. Wang, X. Wu, O. Hassanin, and C. Chai, ``Calibration
+and evaluation of the Responsibility-Sensitive Safety model of
+autonomous car-following maneuvers using naturalistic driving study
+data,'' Transportation research part C: emerging technologies, vol.~123,
+p.~102988, 2021.
+
+{[}25{]} X. Hu, X. Zhang, Z. Wang, Y. Chen, J. Xia, Y. Du, and Y. Li,
+``Railway switch machine fault diagnosis considering sensor abnormality
+scenarios,'' in 2023 IEEE 26th International Conference on Intelligent
+Transportation Systems (ITSC), 2023, pp.~4834--4839.
+
+{[}26{]} J. Weng, Q. Meng, and T. F. Fwa, ``Vehicle headway distribution
+in work zones,'' Transportmetrica A: Transport Science, vol.~10, no. 4,
+pp.~285--303, 2014.
+
+{[}27{]} Y. Zhang, C. Wang, R. Yu, L. Wang, W. Quan, Y. Gao, and P. Li,
+``The AD4CHE dataset and its application in typical congestion Scenarios
+of Traffic Jam Pilot Systems,'' IEEE Transactions on Intelligent
+Vehicles, 2023.
+
+{[}28{]} S. Nageshrao, H. E. Tseng, and D. Filev, ``Autonomous highway
+driving using deep reinforcement learning,'' in 2019 IEEE International
+Conference on Systems, Man and Cybernetics (SMC). IEEE, 2019,
+pp.~2326--2331.
+
+{[}29{]} S. Du, J. Zhang, Y. Wang, and Z. Li, ``Integration of computer
+vision and iot into an automatic driving assistance system for
+``electric vehicles'','' IEEE Transactions on Industrial Informatics,
+vol.~20, no. 3, pp.~4765-- 4772, 2024.
+
+{[}30{]} L. S. Shapley et al., ``A value for n-person games,''
+Contributions to the Theory of Games II, 1953.
+
+{[}31{]} M. Ancona, C. Oztireli, and M. Gross, ``Explaining deep neural
+networks with a polynomial time algorithm for shapley value
+approximation,'' in International Conference on Machine Learning. PMLR,
+2019, pp.~272-- 281.
+
+{[}32{]} S. M. Lundberg and S.-I. Lee, ``A unified approach to
+interpreting model predictions,'' Advances in neural information
+processing systems, vol.~30, 2017.
+
+{[}33{]} J. Luiten, A. Osep, P. Dendorfer, P. Torr, A. Geiger, L.
+Leal-Taixe,´ and B. Leibe, ``Hota: A higher order metric for evaluating
+multi-object tracking,'' International journal of computer vision,
+vol.~129, pp.~548-- 578, 2021.
+
+{[}34{]} K. Mattas, G. Albano, R. Dona, M. C. Galassi, R. Suarez-Bertoa,
+` S. Vass, and B. Ciuffo, ``Driver models for the definition of safety
+requirements of automated vehicles in international regulations.
+Application to motorway driving conditions,'' Accident Analysis \&
+Prevention, vol.~174, p.~106743, 2022.
+
+{[}35{]} R. Yu, Y. Zhang, L. Wang, and X. Du, ``Time headway
+distribution analysis of naturalistic road users based on aerial
+datasets,'' Journal of intelligent and connected vehicles, vol.~5, no.
+3, pp.~149--156, 2022.
+
+{[}36{]} A. Tenbrock, A. Konig, T. Keutgens, and H. Weber, ``The
+Conscend ¨ dataset: Concrete scenarios from the Highd dataset according
+to ALKS regulation UNCEC R157 in OpenX,'' in 2021 IEEE Intelligent
+Vehicles Symposium Workshops (IV Workshops). IEEE, 2021, pp.~174--181.
+
+{[}37{]} A. Kim, A. Osep, and L. Leal-Taix ˇ e, ``Eagermot: 3d
+multi-object ´ tracking via sensor fusion,'' in 2021 IEEE International
+Conference on Robotics and Automation (ICRA). IEEE, 2021, pp.~11 315--11
+321.
+
+{[}38{]} P. Voigtlaender, M. Krause, A. Osep, J. Luiten, B. B. G. Sekar,
+A. Geiger, and B. Leibe, ``Mots: Multi-object tracking and
+segmentation,'' in Proceedings of the ieee/cvf conference on computer
+vision and pattern recognition, 2019, pp.~7942--7951.
+
+{[}39{]} W. Shi and R. Rajkumar, ``Point-gnn: Graph neural network for
+3d object detection in a point cloud,'' in Proceedings of the IEEE/CVF
+conference on computer vision and pattern recognition, 2020,
+pp.~1711--1719.
+
+{[}40{]} MathWorks, ``Optimization toolbox,'' Software, 2021, version
+9.10. fmincon solver used for optimization. {[}Online{]}. Available:
+https: //www.mathworks.com/products/optimization.html
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/51ce60e7b45ae8f5546c12d3349f806f7ad7526b9a3bf8c38d5b77d65c5c6f8b.jpg}}
+
+Ruilin Yu received the B.S. degree in vehicle engineering from Hefei
+University of Technology, Hefei, China, in 2021, and the M.S. degree in
+vehicle engineering from Jilin University, Changchun, China, where he is
+currently pursuing the Ph.D.~degree in vehicle engineering. His research
+interests include vehicle trajectory data analysis, safety of autonomous
+driving vehicles and perception system of automated vehicles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/cab6feaa687ee82a02fa75c0d6016f01da6794b38c9f2057025ec29c42be1186.jpg}}
+
+Cheng Wang received the B.S. degree from the school of automotive
+engineering at Wuhan University of Technology, Wuhan, China, in 2014 and
+the M.S. degree from the school of automotive studies at Tongji
+University, Shanghai, China, in 2017 and the Ph.D.~degree from the
+institute of automotive engineering at the Technical University of
+Darmstadt, Darmstadt, Germany, in 2021. From 2022 to 2024, he worked as
+a research associate at the University of Edinburgh. He is now an
+assistant professor at the Heriot-Watt University, Edinburgh.
+
+His research interest includes explainable AI and safety verification
+and validation of autonomous vehicles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e78b564f46f19c5cfa73bbfb3cc4f64b2efe2911da8cbf096411b02bfb34be7b.jpg}}
+
+Yuxin Zhang (Member IEEE) received the Joint Ph.D.~degree in Vehicle
+Engineering from Jilin University, China and UC Berkeley, USA, in 2016.
+From 2016 to 2019, he worked as a postdoc researcher in Systems
+Engineering in Jilin University, China, and also a Safety Researcher in
+UISEE, Beijing, China. Since 2019, he worked as an Associate Professor
+at State Key Laboratory of Automotive Simulation and Control, Jilin
+University, China, and also as a Safety Researcher in DJI Automotive.
+His main research interests include automated driving systems safety
+
+engineering, functional safety, and safety of the intended
+functionality.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/04ff58c16ff9b7989bf2c11db6c26af57f6db151b8c40cbd66a4ceecca5cb85c.jpg}}
+
+Fumin Zhao received M.Sc. degree in mechanical and electronic
+engineering from Hefei University of Technology, Hefei, China, in 2017.
+Currently, he works in DJI Automotive. His research interests include
+SOTIF and Functional Safety of automated driving systems.
+
+\end{document}

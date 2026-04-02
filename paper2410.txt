@@ -1,0 +1,1449 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Behavior Trees in Functional Safety Supervisors for Autonomous
+Vehicles}\label{behavior-trees-in-functional-safety-supervisors-for-autonomous-vehicles}
+
+Carlos Conejo Vicenc¸ Puig Bernardo Morcego , Francisco Navas Vicente
+Milanes´
+
+Abstract---The rapid advancements in autonomous vehicle software present
+both opportunities and challenges, especially in enhancing road safety.
+The primary objective of autonomous vehicles is to reduce accident rates
+through improved safety measures. However, the integration of new
+algorithms into the autonomous vehicle, such as Artificial Intelligence
+methods, raises concerns about the compliance with established safety
+regulations. This paper introduces a novel software architecture based
+on behavior trees, aligned with established standards and designed to
+supervise vehicle functional safety in real time. It specifically
+addresses the integration of algorithms into industrial road vehicles,
+adhering to the ISO 26262.
+
+The proposed supervision methodology involves the detection of hazards
+and compliance with functional and technical safety requirements when a
+hazard arises. This methodology, implemented in this study in a Renault
+Megane (currently at SAE level ´ 3 of automation), not only guarantees
+compliance with safety standards, but also paves the way for safer and
+more reliable autonomous driving technologies.
+
+Index Terms---Autonomous vehicles, supervision, functional safety,
+behavior trees.
+
+\section{I. INTRODUCTION}\label{i.-introduction}
+
+\section{A. Motivation}\label{a.-motivation}
+
+Autonomous vehicles (AVs) aim to make roads safer by reducing accidents
+caused by human errors {[}1{]}. Unlike regular cars, AVs use advanced
+technology to do the thinking, seeing and moving that a human driver
+would normally do. The hardware (HW) of AVs functions like the human
+senses. It uses sensors to collect information about the surroundings
+and actuators to control the steering wheel and acceleration pedal,
+similar to the human motor system. Meanwhile, software (SW) acts as the
+human brain. It uses algorithms to make driving decisions based on data
+collected from sensors.
+
+Ensuring safety in the process of replacing human control with
+technology in AVs is crucial. This involves verifying
+
+Research partially funded by the Spanish State Research Agency (AEI) and
+the European Regional Development Fund (ERFD) through the SaCoAV project
+(ref. PID2020-114244RB-I00). Also funded by Renault through the
+Industrial Doctorate ''Safety of Autonomous Vehicles'' (ref. C12507).
+
+Carlos Conejo and Vicenc¸ Puig are with Institut de Robotica i
+\texttt{Informatica\ Industrial\ (CSIC-UPC),\ Universitat\ Polit} ecnica
+de Catalunya- ` BarcelonaTech, Barcelona, Spain. Email: \{carlos.conejo,
+vicenc.puig\}@upc.edu
+
+Carlos Conejo, Vicenc¸ Puig and Bernardo Morcego are with the Automatic
+Control Group (CS2AC-UPC), Universitat Politecnica de
+Catalunya-BarcelonaTech, Terrassa, Spain. ` Email:
+bernardo.morcego@upc.edu
+
+Carlos Conejo, Francisco Navas and Vicente Milanes are with the´ Renault
+Group, Spain. Email: \{francisco-martin.navas,
+vicente.milanes\}@renault.com
+
+that sensors accurately collect data, algorithms correctly interpret
+this information and create a safe navigation path, and actuators
+effectively execute the given commands. Due to the complex and
+interdependent nature of safety in AVs {[}2{]}, adherence to established
+safety standards is essential. Commercial self-driving cars must meet
+the SW and HW requirements of ISO 26262 and ISO 21448 to ensure this
+level of safety.
+
+This article narrows its scope within the range of approaches to meeting
+safety standards from a scientific perspective. It focuses on ensuring
+runtime compliance with functional safety (FuSa), addressed in ISO
+26262. With the ongoing evolution of AV technology, specifically at SAE
+levels \(^ { 4 + }\) {[}3{]}, SW updates are developed and applied
+regularly. This research aims to create a safety supervision framework
+that verifies, in real time, the compliance of the navigation SW with
+the Technical Safety Concept (TSC), defined before product development,
+according to ISO 26262.
+
+\section{B. Related Work}\label{b.-related-work}
+
+Current industrial regulations and the state-of-the-art in the area of
+safety and supervision in autonomous driving are summarized in this
+section.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  Safety Regulations for AVs: This subsection provides a concise
+  overview of existing industry standards. They aim to establish
+  consensus among various companies and set baseline requirements. These
+  standards are designed to improve safety in AV by reducing the risks
+  and potential harms associated with existing and emerging systems.
+\end{enumerate}
+
+The initial step in adhering to standards involves detailing the
+vehicle's operational conditions, encapsulated by the concept of
+Operational Design Domain (ODD). This includes elements such as speed
+limits, anticipated weather conditions, and potential interactions with
+various obstacles. Establishing ODD is crucial as it lays the foundation
+for the definition of the system requirements for the FuSa standard, ISO
+26262.
+
+ISO 26262 {[}4{]} is a standard dedicated to the FuSa of electrical
+and/or electronic systems in production automobiles. It emphasizes
+ensuring safe operation throughout the lifecycle of automotive
+equipment. It plays an important role, especially as vehicles
+increasingly depend on sophisticated electronic components and SW for
+essential functions such as braking, steering, and acceleration. This
+standard is required for automotive manufacturers and suppliers in the
+design and implementation of safe vehicle systems. It deals with the
+mitigation of risk from system failures. On the other hand,
+
+the safety of the intended functionality (SOTIF) standard, ISO 21448
+{[}5{]}, provides guidance on design, verification and validation
+focusing on mitigating, preventing, and controlling risks arising from
+system failures. This standard assesses whether the required safety
+functionalities can be ensured in unforeseen conditions without failure.
+It also takes into account external factors, such as weather conditions
+and potential misuse, to ensure comprehensive safety coverage.
+
+After defining the AV functional requirements (item definition) and the
+ODD, the Hazard Analysis and Risk Assessment (HARA) is carried out. This
+involves the identification of hazards and the assessment of risk, which
+guide the determination of safety goals (SGs) based on severity,
+controllability and exposure, summarized in an automotive safety
+integrity level (ASIL). These SGs are essential to maintain safety and
+mitigate the risks of malfunctioning electrical and electronic systems.
+Techniques such as Systems-Theoretic Process Analysis (STPA), originally
+for aerospace {[}6{]}, and Hazard and Operability Study (HAZOP) support
+the systematic approach in HARA {[}7{]}. Incorporating SOTIF into ISO
+26262 HARA enables a more comprehensive safety analysis, enhancing the
+safety of AVs {[}8{]}.
+
+Following ISO 26262 guidelines, the Functional Safety Concept (FSC) is
+established, providing a detailed overview of the system to achieve SGs.
+Developed from HARA outcomes, it outlines necessary functions for the
+maintenance of safety. The high-level architecture of the system is
+subjected to an iterative analysis to evaluate its impact on SGs from
+HARA {[}9{]}. Functional Safety Requirements (FSRs) specify methods for
+diagnosing and mitigating faults that threaten these SGs. To confirm FSC
+compliance with SGs, safety analyses like qualitative failure mode and
+effect analysis (FMEA) and Fault Tree Analysis (FTA) are conducted.
+
+Once the concept phase has ended, the product development begins with
+the Technical Safety Concept (TSC), which translates the FSC into
+system-level implementation. This phase involves defining safety states
+(SSs), specific operational conditions or modes that aim to achieve or
+maintain SGs, particularly under identified risks. SSs encompass
+activating mitigation actions or fallback procedures for an appropriate
+system response to events or faults. Recent studies on TSC evaluation
+demonstrate handling functional safety across various AV levels using
+the STPA methodology {[}10{]}.
+
+SAE levels \(^ { 4 + }\) AVs, representing fully autonomous navigation,
+often rely on non-deterministic, Artificial Intelligence (AI)-based deep
+learning algorithms, complicating explainability and repeatability, a
+crucial aspect of ISO 26262 and SOTIF. Currently, there is no specific
+standard dedicated to ensuring the safety of SAE levels \(^ { 4 + }\)
+AVs. Therefore, researchers have explored various methodologies within
+the ISO 26262 guidelines during different stages of the product
+lifecycle {[}11{]}. Another research direction is the development of a
+new standard, UL 4600 {[}12{]}, primarily applicable in the USA. This
+standard, inspired by agile and iterative aviation safety approaches,
+emphasizes continuous evaluation and improvement of residual risk in AV
+systems.
+
+In automotive SW development, Automotive software process capability
+determination (ASPICE) plays a crucial role,
+
+acting as a key framework to improve the quality of the process. It
+offers a structured methodology for SW engineering, enhancing the
+development life cycle. Implementing ASPICE's guidelines, based on the
+V-model, enables organizations to reach higher maturity levels in their
+development processes. This not only aligns with ISO 26262 compliance,
+but also increases SW quality, indirectly improving the safety integrity
+of automotive products. Practical applications of ASPICE in an AVs
+demonstrate its efficacy {[}13{]}.
+
+Recent proposals for architectures that guarantee FuSa {[}14{]},
+{[}15{]} serve as foundational references for designing an AV
+supervisor. In the mentioned articles, the adhesion to the ISO 26262
+requirements is performed due to modularity, granularity, simplicity,
+hierarchical design, maintainability and testability. The development of
+this framework's \(\mathrm { C } { + } { + }\) code extends the ISO
+26262 and ASPICE SW guidelines {[}16{]}.
+
+Fig. 1 shows the interaction of the safety standards, graphically
+defining the scope of this article, represented by the Supervisor block.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/62c7aa8a7d521365d34ecdc589fca8f98af6e36940d43f05c9163c0a89977a76.jpg}}
+
+Fig. 1. Industrial procedure for the design of self-driving car's SW.
+The block diagram is divided into two groups, each corresponding to the
+safety standard followed. The Supervisor block designed in the article
+is part of the SW development and depends on the HARA and TSC.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Safety SW for AVs: In AV navigation SW, various safetyhandling
+  approaches are used. The first method involves integrating safety
+  parameters into low-level algorithms to reduce risk {[}17{]}. The
+  second approach, also applied to low-level SW, is the fusion of data
+  from multiple sources to enhance reliability {[}18{]}, {[}19{]},
+  {[}20{]}. The third strategy, relevant to the high-level SW, focuses
+  on designing fault-tolerant control architectures {[}21{]}. The
+  combination of these techniques is not only feasible but also required
+  by safety regulations to ensure complete risk mitigation in AV
+  systems.
+\end{enumerate}
+
+Systematic errors in SW typically arise from incorrect requirements
+specifications or coding bugs. Unlike HW, achieving reliable redundancy
+in SW is challenging, as different versions created by separate teams
+often replicate similar errors. Consequently, the consensus in the field
+is that the development process is the most critical aspect of SW
+quality.
+
+Adherence to the ASPICE framework and its best practices is essential to
+mitigate these systematic errors and ensure highquality software
+development {[}8{]}.
+
+At the beginning of this century, the applications of autonomous systems
+for fault diagnosis, fault-tolerant control, and control reconfiguration
+were introduced {[}21{]}. This approach proposes an execution level and
+a supervision level to ensure safety and is still prevalent in AVs.
+
+Hybrid automatons, which combine discrete events with continuous
+variables, have been widely used to create supervisors {[}22{]},
+{[}23{]}, {[}24{]}. However, in complex high-dimensional systems such as
+AVs, hybrid automatons face challenges in adapting to new data and
+scenarios due to their complexity.
+
+An alternative supervision method involves semi-Markov processes,
+beneficial for modeling time-dependent behaviors and complex scenarios
+with variable time intervals. Despite their advantages, semi-Markov
+processes pose computational challenges for AVs. Furthermore, the
+calculation of reliability and availability is complex and prone to
+errors {[}25{]}, making them less practical for AVs applications.
+
+The combination of FuSa and SOTIF standards to design AV supervisors has
+been a subject of study {[}26{]}, {[}27{]}, {[}28{]}. These supervisors
+were originally conceptualized to provide safety assurances for each
+system independently. In contrast, this study seeks to depart from this
+system-specific approach. The goal is to develop a supervisor
+architecture that is not only standardized but also adaptable, offering
+a more universal solution to ensure safety across various AV systems.
+This approach aims to create a more uniform and flexible framework for
+SW supervision in AVs.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  Behavior Trees: In recent times, behavior trees (BTs), initially
+  created to enhance the AI of non-player characters (NPCs) in video
+  games {[}29{]}, have found applications in robotics {[}30{]},
+  {[}31{]}. These BTs are capable of representing hybrid automatons
+  {[}32{]}, {[}33{]}, and offer several advantages over hybrid
+  automatons and semi-Markov processes. These advantages include
+  modularity, which allows developers to build complex behaviors from
+  simpler and reusable components; flexibility, which makes it easy to
+  modify and extend behaviors without affecting the entire system;
+  scalability, making architectures more manageable for large and
+  complex behavior sets; and maintainability, being easier to debug and
+  maintain due to their structured and clear format {[}34{]}.
+\end{enumerate}
+
+BTs feature a hierarchical, tree-like structure that facilitates the
+creation, modification, and extension of complex behaviors. Widely used
+for decision-making algorithms in video games and robotics, BTs are a
+popular choice {[}35{]}, {[}36{]}, {[}34{]}, {[}32{]}, {[}37{]},
+{[}38{]}, {[}39{]}.
+
+In practical implementations, some of these BTs have been deployed using
+the Robot Operating System (ROS) and the BehaviorTree.CPP library
+{[}32{]}, {[}40{]}. Additionally, the Groot graphical user interface
+(GUI) has been used to edit trees and monitor their performance in real
+time {[}41{]}, {[}42{]}. Once BTs are analyzed, they can potentially
+become a very suitable technique to supervise the AV SW. This
+application has been previously proven in the aviation field {[}43{]}.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  Safety Testing: Testing is a crucial component of safety assurance in
+  autonomous driving, focusing on ensuring that
+\end{enumerate}
+
+all predefined requirements are met in a finite set of distinct
+scenarios. The scenario-based approach currently stands as the
+predominant method for testing in autonomous driving. This approach
+involves generating traffic situations to evaluate the performance of
+self-driving cars. These scenarios can be realistic or simulated
+{[}44{]}. Initially, simulations are preferred for safety as they allow
+examination and refinement in a controlled environment. Afterwards, and
+depending on resource availability, real-world tests are conducted to
+validate the vehicle's performance under driving conditions.
+
+On the other hand, falsification looks for singular scenarios in which
+the model violates these requirements. It reveals safety-critical faults
+in the system and, using iterative methods, can help improve overall
+performance {[}45{]}.
+
+Finally, formal verification provides proof of correctness but lacks
+scalability to complex systems. A combination of a scenario-based
+approach and verification is proposed to be an efficient approach to the
+safety of AVs {[}44{]}. Scalability challenges are faced in Mobileye's
+research {[}46{]}.
+
+At the system's SW level, the accuracy of training and validation data
+is critical to safety because it reduces hazards, such as unintended
+biases. The importance of acquiring accident data to learn how to avoid
+accidents in the most critical scenarios of autonomous driving is high
+{[}47{]}.
+
+\section{C. Contributions}\label{c.-contributions}
+
+The main objective of this paper is to present a systematic methodology
+for designing supervisors for SAE level \(^ { 4 + }\) AVs, aligning with
+established safety standards. The contribution lies in four different
+aspects:
+
+• Formalization of analogies between static and dynamic (run-time)
+safety analyses.
+
+• Automatization of the design of a field monitoring process (FMP) from
+the ISO 26262 FuSa standard.
+
+• Development of a FuSa supervisor, responsible for recovering the
+system if a fault occurs, based on static safety analysis.
+
+• Implementation of the methodology in an autonomous Renault Megane. ´
+
+The construction of the supervisor, based on ISO 26262, consists of
+creating a new SW supervisor architecture, based on BTs. This
+architecture ensures compliance with all SGs and facilitates the AV's
+transition to the appropriate SS after hazard detection.
+
+The structure of this article is as follows. Section II provides an
+introduction to the input required for the methodology, illustrated with
+a case example. Section III outlines the newly proposed methodology,
+ensuring FuSa compliance during the testing and actual performance.
+Section IV details the implementation of this methodology on a real AV.
+The article concludes in Section V with key learnings and directions for
+future work.
+
+\section{II. PROBLEM STATEMENT}\label{ii.-problem-statement}
+
+This section outlines the requirements for the conversion methodology
+and is detailed with an example for a Renault Megane. For the purposes
+of this article, these inputs are ´ assumed to be provided by the
+carmaker.
+
+\section{A. ODD, HARA \& TSC}\label{a.-odd-hara-tsc}
+
+The initial step in FuSa analysis involves describing the vehicle's
+operational conditions, encapsulated by the concept of Operational
+Design Domain (ODD). This includes elements such as speed limits,
+anticipated weather conditions, operating scenarios (OSs), and potential
+interactions with various obstacles. It sets the foundation for the
+definition of the system requirements for the FuSa standard, ISO 26262.
+
+Subsequently, the HARA is performed. In this study, the risk assessment
+of one of the items of the AV, I 01, is summarized in Table I. There are
+two hazards, HZ 01 and HZ 02, that can cause an unreasonable risk due to
+the item malfunction. They have been carefully studied in the HARA. Both
+hazards are analyzed for three different OSs introduced in the ODD:
+\(\mathrm { O S _ { 1 } }\) , \(\mathrm { O S _ { 2 } }\) and
+\(\mathrm { O S _ { 3 } }\) . Exposure, controllability, and severity
+are calculated for each combination of HZ ID and
+\({ \mathrm { O S } } _ { \mathrm { I D } }\) , generating an ASIL. SGs
+indicate what must be achieved to guarantee FuSa. They are qualitative
+and focus on preventing unreasonable risk due to hazards caused by
+malfunctioning behavior of electrical and electronic systems. The
+manufacturer has defined a different SG for each hazard, SG 01 and SG
+02. Finally, SSs are a mode of operation that a system enters or
+maintains to achieve a SG. These SSs are defined in the TSC phase of the
+ISO 26262, and need a technical understanding of the AV for it to reach
+a specific SG. Therefore, SSs require custom design for the various OSs,
+culminating in actions that meet FuSa requirements.
+
+TABLE I HAZARD ANALYSIS AND RISK ASSESSMENT ADDING SAFETY STATE
+INFORMATION FROM THE TECHNICAL SAFETY CONCEPT.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multicolumn{6}{@{}l@{}}{%
+AV HARA + SS} \\
+Item ID & Hazard ID & Operating Scenario ID & ASIL & Safety Goal ID &
+Safety State ID \\
+\multirow{6}{*}{I\_01} & \multirow{3}{*}{HZ\_01} & OS1 & C & SG\_01 &
+SS\_01 \\
+& & OS2 & C & SG\_01 & SS\_01 \\
+& & OS3 & C & SG\_01 & SS\_01 \\
+& \multirow{3}{*}{HZ\_02} & OS1 & B & SG\_02 & SS\_02 \\
+& & OS2 & C & SG\_02 & SS\_03 \\
+& & OS3 & D & SG\_02 & SS\_04 \\
+\end{longtable}
+}
+
+The case study presented in this research is derived from a specific
+segment of the comprehensive HARA to facilitate a clearer understanding
+of the methodology. The focus is on the item I 01, which pertains to the
+AV control SW module responsible for lateral and longitudinal control.
+HZ 02, associated with this item, indicates `failure of the AV control
+to adhere to the navigation specifications, including road speed limits
+and navigation reference trajectories'.
+
+A significant OS, labeled \(\mathrm { O S _ { 3 } }\) , represents the
+most critical scenario and is assigned with the highest ASIL. This
+scenario occurs when the vehicle operates on a one-lane road in the
+middle of high traffic, with pedestrians trying to cross, and adverse
+weather conditions. The SG 02, aims to `Ensure that autonomous driving
+control maintains lane integrity accurately and adjusts vehicle speed to
+prevent collisions under all operating conditions'. Possible SSs to
+reach SG 02 include initiating an immediate AV safety stop or engaging
+in a degraded mode where the AV continues to drive autonomously with
+slight adjustments to mitigate the identified risk.
+
+\section{B. Fault Tree Analysis}\label{b.-fault-tree-analysis}
+
+FTA {[}48{]} is a top-down technique that, in the context of ISO 26262,
+has been commonly used to deduce possible failures of vehicle systems
+from potential hazards (HARA), system description and SGs. FTA is also
+useful for other purposes, such as deriving FSRs from SGs {[}49{]} or
+calculating the probability of the occurrence of a failure event. An
+example of a fault tree, obtained from the HARA of Table I, is shown in
+Fig. 2. The logical gates in the tree illustrate how different failures
+combine to generate hazards.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2978e0843604f4f250d20c1187fa5bed29b4e74014b497bfeda6c99389af12b3.jpg}}
+
+Fig. 2. Fault Tree Analysis for hazards related to I 01: HZ 01 and HZ
+02.
+
+FTA helps identify what could fail, but does not specify what safety
+measures or performance levels are necessary. Integrating HARA with FTA
+provides a detailed analysis of potential failures and their link to
+hazards, fundamental for the novel supervision architecture based on
+BTs.
+
+For the FTA example of Fig. 2, the correspondent probabilities of event
+occurrence are presented in Table II. They are obtained from
+experimental results under nominal conditions.
+
+TABLE II EVENT IDENTIFICATION PROBABILITIES
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{8}{@{}l@{}}{%
+\textbackslash(
+\{\textbackslash mathrm\{E\}\}\_\{\textbackslash mathrm\{i\}\}
+\textbackslash) Probability of Occurrence} \\
+\hline
+\textbackslash( \textbackslash mathbf\{i\} \textbackslash) & 10 & 11 &
+12A & 12B & 13 & 14 & 15 \\
+\hline
+p & \textbackslash( 5 \textbackslash cdot \{10\}\^{}\{-4\}
+\textbackslash) & \textbackslash( 1 \textbackslash cdot \{10\}\^{}\{-3\}
+\textbackslash) & \textbackslash( 1 \textbackslash cdot \{10\}\^{}\{-4\}
+\textbackslash) & \textbackslash( 2 \textbackslash cdot \{10\}\^{}\{-4\}
+\textbackslash) & \textbackslash( 2 \textbackslash cdot \{10\}\^{}\{-3\}
+\textbackslash) & \textbackslash( 5 \textbackslash cdot \{10\}\^{}\{-4\}
+\textbackslash) & \textbackslash( 1 \textbackslash cdot \{10\}\^{}\{-3\}
+\textbackslash) \\
+\hline
+\end{longtable}
+}
+
+Integrating HARA with FTA provides a detailed analysis of potential
+failures and their link to hazards. Defining SGs and SSs, ensuring
+system-level safety considerations, and engaging in continuous safety
+management are essential to fully comply with the functional safety
+requirements of ISO 26262.
+
+\section{III. METHOD}\label{iii.-method}
+
+Semi-Markov models have been used to convert static fault trees
+{[}48{]}, generated from FTA, into dynamic trees {[}50{]}, {[}51{]},
+{[}52{]}. This conversion and the similarity of the hierarchy between
+BTs and fault trees indicate that BTs can also transform static fault
+trees into dynamic ones. In this case, the benefits of this novel
+approach include intuitive visualization and adaptability.
+
+Therefore, a novel supervision methodology for AVs, based in BTs, is
+presented in this section. It automatically converts a static safety
+analysis into a dynamic run-time assessment. The result is a group of
+supervisors for AVs, specifically adapted for each item, I ID, included
+in the HARA. They are in compliance with FuSa requirements, as they are
+based on the HARA and FTA. The process is represented in the block
+diagram of Fig. 3. BT elements are described in Table III.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2e093880e5bfd2d36fc08199cdd8591724fe1685b5ab737fe3ef1ed3168919a3.jpg}}
+
+Fig. 3. Block diagram of the translation from static into dynamic safety
+analysis proposal. The first phase, indicated with (A) consists of
+converting fault trees into FMPs. Subsequently, the second phase of the
+translation, (B), gets the information from the HARA and from the
+already designed FMPs to generate the FuSa supervisor for each OS
+defined in the ODD. Finally, the last step, (C), consists of finding the
+current OS, and linking it with the correspondent OS FuSa supervisor.
+
+TABLE III SYMBOLS AND DESCRIPTION OF THE ELEMENTS OF A BEHAVIOR TREE
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Node Type & Symbol & Description \\
+\hline
+Fallback & ? & Activates the first child node that succeeds, often used
+to find the first action that can be taken. \\
+\hline
+Sequence & → & Executes its child nodes in order, moving to the next
+only when the current one succeeds. \\
+\hline
+Parallel & → & Executes all of its children in parallel and succeeds if
+a certain number of them succeed. \\
+\hline
+Decorator & δ & Modifies the behavior of its child node in various ways,
+such as inverting success/failure. \\
+\hline
+Action & ID & Performs a specific task or action, usually represents the
+leaf nodes of the tree. \\
+\hline
+Condition & ID & Checks a specific condition and succeeds if the
+condition is met. \\
+\hline
+Subtree & ID & Encapsulates a segment that represents a complex behavior
+as a single node. \\
+\hline
+\end{longtable}
+}
+
+The first step of the method (Subsection III-A) consists in translating
+the fault trees into FMPs for run-time fault detection. The second step
+of the technique (Subsection III-B) considers HARA information to
+guarantee FuSa, given an OS and an identified risk. Thus, the connection
+between hazards and their correspondent SSs is encompassed in this phase
+of the supervisor design. Finally, the last step of the conversion
+(Subsection III-C) is in charge of finding the AV's OS to select its
+correspondent architecture to ensure safety. It extracts information
+from the HARA. All the mentioned phases are based on the BT
+architecture.
+
+\section{A. Behavior Trees for Fault Detection
+(FMPs)}\label{a.-behavior-trees-for-fault-detection-fmps}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  FTA elements into BT nodes conversion: The first step in transforming
+  a static safety analysis into a dynamic one involves converting a
+  fault tree, developed during the FTA phase, into a behavior tree. The
+  hierarchical structures of both and the similarities in their elements
+  facilitate an intuitive transition from static to dynamic
+  representation. This section details how logic gates from fault trees
+  can be effectively modeled as nodes in BTs, while preserving the
+  original hierarchy. This process ensures that the logical
+  relationships and dependencies established in FTA are accurately
+  reflected and maintained in the dynamic BT framework.
+\end{enumerate}
+
+Both the AND gate in FTA and the sequence node in a BT operate on the
+principle that all components or conditions must be satisfied for
+success. However, they differ in functionality. The AND gate statically
+evaluates all inputs simultaneously, requiring them to be true for a
+true output. In contrast, a BT sequence node executes the child nodes in
+order, succeeding only if each child node does, allowing for
+adaptability to changing conditions due to its dynamic and ordered
+nature.
+
+The OR gate in FTA and the fallback node in a BT also share conceptual
+similarity, but differ in execution. The OR gate outputs true if any of
+its inputs is true, evaluating all inputs simultaneously and regardless
+of order. In contrast, the fallback node in a BT executes its child
+nodes sequentially, proceeding to the next child only if the current
+node fails and succeeds if any child node succeeds.
+
+In FTA, events are specific occurrences or states that determine the
+probability of system failure, represented as binary static nodes that
+focus on the causality of the failure. Contrarily, BT condition nodes
+are dynamic states or prerequisites that guide the execution of
+subsequent tasks. Although both are key to their structures and
+influence the outcomes, FTA events are static and fail-focused, whereas
+BT condition nodes dynamically direct behavioral logic in real-time
+systems.
+
+Due to the explained similarity of both static and dynamic safety
+analyses, the conversion between FTA AND/OR logic gates into BT
+sequence/fallback nodes and between events and condition nodes is direct
+and, therefore, is automatized. An example of the BT for HZ 01 and HZ 02
+detection is represented in Fig. 4 as a translation of the previously
+introduced FTA of Fig. 2.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/1bc4708b04581fcdbc7d1150cc9e0495e46476affee9162708b09de6d1379c18.jpg}}
+
+Fig. 4. Subtrees of hazards HZ 01 and HZ 02 fault detection, extracted
+from the translation of the FTA presented in Fig. 2. They represent the
+FMPs for both hazards. The probabilities of Table II have been
+considered for the order of event identification.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Prioritization of Event Identification by probability of occurrence:
+  Given the sequential nature of BTs, it is advisable to carefully
+  consider the order of the condition nodes represented. It decreases
+  the detection latency for the most probable causes, and reduces
+  resource consumption.
+\end{enumerate}
+
+The order of events that can cause a hazard should be based on the
+probabilities derived from FTA. Therefore, within a BT, the most
+probable event associated with a particular hazard should be placed on
+the left side of a fallback node and on the right side of a sequence
+node, as represented in Fig. 4. This distribution ensures that
+higher-risk events are prioritized and evaluated promptly in the case of
+a fallback node, where only one SUCCESS results in a hazard
+identification. Alternatively, in the case of a sequence node it is
+advisable to first check the events with lower probability, as only one
+FAILURE is sufficient to ensure that the hazard is not caused by this
+part of the BT.
+
+\section{B. Behavior Trees for Fault Recovery (OS FuSa
+Supervisors)}\label{b.-behavior-trees-for-fault-recovery-os-fusa-supervisors}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  HARA information into BT nodes conversion: The second phase of the
+  conversion from static to dynamic modeling aims to generate a fault
+  recovery architecture. Based on the HARA information, it relates
+  hazards with SSs for each OS of the same item.
+\end{enumerate}
+
+The design of the BT is detailed from a top-down perspective. In the
+first layer, a fallback node assesses the occurrence of hazards, HZ 01
+or HZ 02. In the absence of such events, no action is executed,
+signifying that the AV behavior remains unchanged as per FuSa
+requirements. The second layer incorporates a sequence node for each
+hazard analyzed. These nodes are tasked with executing the appropriate
+SS in response to identified hazards. Fig. 5 represents the fault
+recovery structure of the hazards, detected with the FMPs, related to
+item I 01 and \(\mathrm { O S _ { 3 } }\) .
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/83feb7243f0c612b33cc99f25edddfe8bf7d1321d36e8db324129ae0dfced1be.jpg}}
+
+Fig. 5. Structure of the fault recovery BT, specifically for the
+scenario \(\mathrm { O S _ { 3 } }\) of item I 01. It is directly
+extracted from the HARA information, described in Table I. Hazard
+detection subtrees, HZ 01 and HZ 02, are detailed in Fig. 4. Hazards are
+prioritized by ASIL.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Prioritization of Hazard FMPs by ASIL: In this phase of the automatic
+  conversion, it is also important to consider the sequential
+  performance of BTs. Consequently, it is necessary to identify the most
+  critical hazards and place them on the left side of the BT.
+\end{enumerate}
+
+The priority of a hazard is determined by extracting the ASIL associated
+with the OS and item in the HARA. Thus, the initial hazard to be
+monitored represents the greatest risk to the
+
+AV (highest ASIL). In instances where multiple hazards share the same
+maximum ASIL, the ordering should be based on the FTA probabilities
+associated with each hazard, with the most likely hazard being
+prioritized in the sequence. In accordance with the assessment from
+Table I, HZ 02 is identified as the most critical hazard for
+\(\mathrm { O S _ { 3 } }\) and item I 01, particularly because it
+involves an ASIL D rating. This prioritization, shown in Fig. 5, ensures
+that the most safety-critical hazards are addressed promptly within the
+BT structure.
+
+\section{C. Behavior Trees for Operating Scenario
+Evaluation}\label{c.-behavior-trees-for-operating-scenario-evaluation}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  HARA information into BT nodes conversion: The result of the
+  implementation and integration of the two previous phases of the
+  methodology generates a FuSa supervisor BT capable of dynamically
+  evaluating the AV safety of a certain item and a specific OS.
+\end{enumerate}
+
+This last step of the supervisor design aims to find the current OS to
+link it to the correspondent fault recovery BT. In this structure, the
+condition nodes evaluate the OS, the subtree nodes have previously been
+designed as in Fig. 5. Thus, when the scenario is identified, the fault
+recovery BT associated to the OS and item is executed, thanks to the
+sequence nodes of the BT. The OS evaluation BT, based in the HARA
+information, is represented in Fig. 6.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/0d4238a24e848d7bc7d96ceaed2747ce4afe085eca505ebe1d632db81d3d1170.jpg}}
+
+Fig. 6. BT architecture for the OS evaluation of item I 01, based on the
+OSs contemplated in the ODD and HARA of Table I. First, the BT checks
+the OS and subsequently performs the FMP and fault recovery processes,
+as described in Fig. 5. OSs are prioritized by ASIL.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Prioritization of OS identification by ASIL: In the last phase of the
+  methodology, which corresponds to the high-level architecture of the
+  BT, the order of the OS condition nodes is important to optimize the
+  FuSa supervision. The OS that contains the highest ASIL in the HARA is
+  prioritized, being placed on the left side of the tree.
+\end{enumerate}
+
+\section{D. Dynamic Safety Analysis}\label{d.-dynamic-safety-analysis}
+
+Once the FuSa supervisor for each item in the HARA is designed, the
+run-time process can be described. The underlying logic of the dynamic
+safety analysis is illustrated in Fig. 7.
+
+The initial section of the supervisor aims to determine the current
+\(\mathrm { O S } _ { \mathrm { I D } }\) for a specific AV item, I ID,
+as elaborated in Section III-C. Subsequently, after the identification
+of the \({ \mathrm { O S } } _ { \mathrm { I D } }\) , the hazards
+associated with both the OS and the item are evaluated using the FMP,
+detailed in Section III-A. If no hazards are detected, the FuSa
+supervisor initiates the process
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7e9a5fc9c7cc7d00ab0824e4b6104b54dc6254dc70b38f5c61af0fec4429a118.jpg}}
+
+Fig. 7. Flowchart of the FuSa supervisor behavior for each item in the
+HARA. (A), (B) and (C) belong to blocks of the dynamic safety analysis
+in Fig. 3.
+
+again, beginning with OS selection. In contrast, if a hazardrelated
+event is identified, the fault recovery architecture takes charge,
+implementing the corresponding SS until the SG is achieved. Once the AV
+is considered safe, the safety action that recovers the vehicle ceases,
+and the supervision cycle resumes.
+
+\section{IV. RESULTS}\label{iv.-results}
+
+Upon presenting the information on the safety standards in Section II
+and detailing the methodology to convert from static to run-time safety
+analysis, the next step involves its implementation in an autonomous
+Renault Megane. The aim ´ of this section is to assess the accuracy of
+event identification and the execution of the correspondent SS by the
+BT. Tests are performed to evaluate the detection latency and to confirm
+that the actions taken (SSs) ensure the safety of the AV.
+
+\section{A. Real Implementation}\label{a.-real-implementation}
+
+To facilitate the integration of the FuSa supervisor BTs within the
+existing SW of the AV, the ROS framework and Groot GUI are used together
+with the BehaviorTree.CPP library. The software tool designed to
+automatize the translation from FTA/HARA to BTs, \(f t 2 b t ^ { 1 }\) ,
+is also essential to automatically generate the supervisor's
+architecture.
+
+The input required for the automated conversion process is the XML file
+of the FTA, extracted from a specific diagramming tool2, and the CSV
+file of the HARA. The prioritization of hazards, events, and actions
+follows the guidelines established in Section III. Once the BT is
+generated, as represented in Fig. 8, it must be imported into the AV SW
+using the ROS BehaviorTree.CPP library.
+
+Subsequently, each BT condition node (Event) must be meticulously
+designed in the SW to ensure its precise identification. This requires a
+comprehensive understanding of both the HW and SW development processes
+of the AV to accurately define the rules necessary for the detection of
+events (fault detection or OS identification). Similarly, actions need
+to be specifically designed to ensure the effectiveness of the
+
+SS until the SG is achieved. In contrast, the functionalities of the
+fallback and sequence nodes are inherently defined in the BT and, thus,
+do not require explicit specification.
+
+\section{B. Testing}\label{b.-testing}
+
+After the design and integration of FuSa supervisor BTs in the actual SW
+pipeline of the Renault Megane, the subsequent´ phase involves testing
+the AV under nominal conditions. This testing phase is important due to
+two interconnected objectives: evaluating the performance of the FMP
+during nominal tests and refining the parameters for event
+identification.
+
+The primary objective involves evaluating the autonomous mode of the
+Renault Megane with the supervisory system ´ activated. During these
+evaluations, the emergence of several false positives was observed,
+highlighting the need for parameter adjustment. For example, the event
+\(E _ { 1 3 }\) , which denotes the condition 'current speed exceeds the
+road limit or the navigation reference', initially generated many false
+positives. The AV's speed persistently surpassed the navigation
+reference immediately following the SW's recognition that a reduction in
+speed was necessary. This scenario can appear in the presence of an
+obstacle or a sharp curve. For this reason, the parameter adjustment
+must be performed for \(E _ { 1 3 }\) . A low value of the admissible
+anomaly time, tanomaly, would induce unnecessary false positives, while
+a high value would detect failures too late for safety purposes.
+Moreover, a speed tolerance should also be set if necessary.
+
+Evaluations are carried out through a combination of simulation and
+practical tests. Initially, all safety algorithms are tested within a
+simulation environment. This was followed by practical tests conducted
+with the Renault Megane AV at the ´ Renault facilities in Spain for
+different OSs.
+
+\section{C. Falsification}\label{c.-falsification}
+
+Falsification targets specific scenarios where the model fails to meet
+the FuSa criteria. This process uncovers the response of the methodology
+to safety-critical faults within the system, helping to improve its
+overall efficacy and delineate its limitations.
+
+These tests involve operating under nominal conditions before
+deliberately inducing specific faults, each corresponding to a distinct
+event. Initially, isolated failures (47 tests) are introduced, followed
+by simultaneous testing of multiple failures (33 tests). Similarly to
+the approach in the testing phase, simulation-based falsification
+precedes real falsification experiments with the Renault Megane. ´
+
+The results of the falsification tests for various events on the real
+platform are presented in the confusion matrix in Table IV. This matrix
+illustrates the percentage of instances where the supervisor's event
+identification (predicted values) aligns with or diverges from the
+ground truth (actual values).
+
+Under nominal conditions, the FMP part of the FuSa supervisor has
+consistently prevented the generation of false positives, accounting for
+\(2 \%\) of the total scenarios. In fault conditions, the supervisor
+accurately identified the corresponding event in an average of \(94 \%\)
+of falsification tests. This accuracy directly depends on the heuristic
+rules defined in the BT.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c5269155a67a5481ef625dc1ed53bfd1d7cb57163c39bc4440bd69d44828cd32.jpg}}
+
+Fig. 8. Integration of the FuSa supervisor with BTs, using the Groot
+GUI. The hazard subtrees, \(\mathrm { H Z } \_ { 0 1 }\) and HZ 02, are
+replicated on each OS. The BTs are configured to automatically recognize
+that subtrees sharing the same identification correspond to the same
+event architecture.
+
+TABLE IV CONFUSION MATRIX FOR THE FIELD MONITORING PROCESS TESTING AND
+FALSIFICATION IN THE AUTONOMOUS RENAULT MEGANE´
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multicolumn{2}{@{}l}{%
+\multirow{2}{*}{}} & \multicolumn{8}{l@{}}{%
+Predicted Event} \\
+& & Nom. & 10 & 11 & 12A & 12B & 13 & 14 & 15 \\
+\multirow{8}{*}{Actual Event} & Nom. & 98\% & 0\% & 0\% & 0\% & 0\% &
+0\% & 2\% & 0\% \\
+& 10 & 0\% & 100\% & 0\% & 0\% & 0\% & 0\% & 0\% & 0\% \\
+& 11 & 0\% & 0\% & 100\% & 0\% & 0\% & 0\% & 0\% & 0\% \\
+& 12A & 6\% & 0\% & 4\% & 90\% & 0\% & 0\% & 0\% & 0\% \\
+& 12B & 0\% & 0\% & 0\% & 5\% & 95\% & 0\% & 0\% & 0\% \\
+& 13 & 0\% & 0\% & 0\% & 0\% & 6\% & 88\% & 0\% & 6\% \\
+& 14 & 0\% & 0\% & 0\% & 0\% & 0\% & 14\% & 86\% & 0\% \\
+& 15 & 0\% & 0\% & 0\% & 0\% & 0\% & 3\% & 0\% & 97\% \\
+\end{longtable}
+}
+
+Detection latencies that exceed 0.5 s during event transitions are
+classified as false negatives. The average detection latencies for each
+event are detailed in Table V. The latency in detection is influenced by
+the placement of the BT for each event within the system hierarchy.
+Events assigned a higher priority exhibit shorter detection latencies.
+Consequently, an event related to a hazard classified as ASIL D is
+detected more quickly than an ASIL B hazard.
+
+TABLE V DETECTION LATENCY AVERAGE FOR EACH EVENT
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{8}{@{}l@{}}{%
+E4Detection Latency} \\
+\hline
+i & 10 & 11 & 12A & 12B & 13 & 14 & 15 \\
+\hline
+t {[}s{]} & 0.115 & 0.127 & 0.135 & 0.147 & 0.098 & 0.108 & 0.102 \\
+\hline
+\end{longtable}
+}
+
+The detection latency for the falsification of \(E _ { 1 3 }\) is shown
+in Fig. 9. Ground truth data are derived from a comprehensive offline
+analysis of the vehicle's data (rosbags), whereas the supervisor's
+predictions are based on the real-time output from the FMP.
+
+To evaluate the efficacy of the fault recovery phase of the FuSa
+supervisor, it is necessary to analyze the actions taken by the AV upon
+fault detection. Fig. 10 illustrates the behavior of the vehicle before
+and after the injection of the event \(E _ { 1 5 }\) . This event is
+induced under operating conditions \(\mathrm { O S _ { 3 } }\) (ASIL D),
+a scenario that generally involves interactions with other agents.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c421a4cc4aa01052864e33dcad96cc3da5dbdafb1972ceb0fcfd2ade8246f001.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f1e8342ccff9877ff3e36dc333f5cbac91bed64c5ee8d45def605365aba827c0.jpg}}
+
+Fig. 9. Experiment 63: Falsification for event \(E _ { 1 3 }\) . The
+run-time event assessment is compared with the ground truth obtained
+from an offline analysis. The lower graph represents the evolution of
+the event identification during this falsification process to show the
+event interaction. \(E _ { 0 }\) represents the nominal conditions.
+
+Consequently, SS 04 is activated, requiring the immediate application of
+the emergency brake by the supervisor once the hazard is identified.
+
+The results of experiment 21, as illustrated in Fig. 10, demonstrate
+that the time interval between the injection of an anomaly and its
+detection can be extended if the anomaly gradually evolves into a
+vehicle hazard. Consequently, the duration from when the fault is
+detected to when the corresponding SG is achieved could be used to
+evaluate the responsiveness of the supervisor's fault recovery process.
+In this scenario, the AV is completely stopped 1.07 s after the fault
+detection.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c87a8348d818b6aafe806726e9bb7fded3d5cacdcc33b05e1d0ec8c2bef3cf22.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4a3e3dcf2a13fae3754759faa2df2b52c125ef94736fc0d17aa53ddd06d68cf6.jpg}}
+
+Fig. 10. Experiment 21: Falsification of Event \(E _ { 1 5 }\) , which
+induces HZ 02 and characterizes the scenario where `the current vehicle
+position is offside the navigation reference trajectory'. In the plots,
+the green areas denote periods when the autonomous mode is active, while
+the red areas indicate manual mode operation. The fault is introduced
+through a consistent steering wheel command. In the upper plot, the AV's
+lateral deviation from the navigation trajectory (in absolute value) is
+depicted. At \(t = 4 8 s\) , the vehicle exceeds the safety tolerance,
+subsequently triggering the emergency braking system until the vehicle
+is fully stopped (SS 04), as demonstrated in the lower plot.
+
+However, responsiveness depends on the AV and not on the FuSa supervisor
+architecture, since the action is invariably executed immediately after
+the detection of a hazard. It is important to specify within the action
+node the criteria to recognize when a SG has been achieved. In
+experiment 21, the emergency braking action is ended once the vehicle
+has come to a complete stop, 1.25 s after the hazard detection.
+
+\section{V. CONCLUSIONS AND FUTURE
+WORK}\label{v.-conclusions-and-future-work}
+
+The BT methodology proves to be particularly effective for the FMP,
+mainly due to its inherent similarities with the FTA. Consequently, it
+has been shown that AV supervisors can be developed using some required
+information from ISO 26262 (HARA and TSC), thus guaranteeing FuSa. An
+automatic conversion SW tool, ft2bt, which translates static into
+runtime safety analysis, has been developed. It avoids scalability
+concerns in complex systems. The tool also considers the sequential
+nature of BTs, which requires the strategic placement of event and
+action nodes to minimize both computational time and detection latency,
+and maximize reactivity to the most dangerous situations.
+
+The testing and falsification phases yielded favorable results in terms
+of the accuracy and timing of fault detection. Furthermore, these phases
+demonstrated the AV's tolerance to spontaneous, albeit non-hazardous,
+scenario changes, attributable to meticulous parameter tuning. Regarding
+the fault recovery process, the BT architecture, which links the
+identification of hazards with the action to mitigate them, inherently
+guarantees FuSa thanks to its association with static safety analysis.
+
+A principal advantage of the FuSa supervisor is its adaptability to
+various autonomous driving SW platforms, attributed to its independence
+from navigation algorithms. This adaptability comes from the minimal
+information required from navigation inputs, such as sensors, and
+outputs, such as perception, estimation, and control results, to verify
+the accuracy of internal calculations. Consequently, this approach
+facilitates ongoing improvements in navigation SW without compromising
+the integrity of safety run-time verifications.
+
+However, the supervisor is designed for a specific HW platform.
+Consequently, alterations in sensor configurations or modifications to
+actuators can directly influence the design of the FuSa supervisor.
+Therefore, the event and action nodes require redesigning, as the
+sources of information and the methods for altering the vehicle behavior
+would differ.
+
+The BT methodology has found extensive application alongside AI
+algorithms in the domains of robotics and video games. Given the
+increasing deployment of such algorithms in AVs, the novel FuSa
+supervisor presents a significant advantage in ensuring safety during
+run-time verification. The use of descriptive AI algorithms can
+facilitate the integration between neural networks and BTs.
+
+The study also revealed a limitation of the methodology: the supervisor
+is capable of detecting only one failure at a time. Consequently, in
+instances where multiple hazardous events occur simultaneously within
+the AV, only the first fault assessed is identified. An additional
+aspect of integrating the proposed methodology involves meticulous
+tuning of admissible values for event verification
+\(( t _ { a n o m a l y }\) and tolerances), given the safety-critical
+nature of the tests. Finally, the proposal to find the OSs could be
+optimized, as it is carried out in every iteration of the supervisor.
+
+\section{REFERENCES}\label{references}
+
+{[}1{]} D. J. Fagnant and K. Kockelman, ``Preparing a nation for
+autonomous vehicles: opportunities, barriers and policy
+recommendations,'' Transportation Research Part A: Policy and Practice,
+vol.~77, pp.~167--181, 2015.
+
+{[}2{]} P. Koopman and M. Wagner, ``Autonomous vehicle safety: An
+interdisciplinary challenge,'' IEEE Intelligent Transportation Systems
+Magazine, vol.~9, no. 1, pp.~90--96, 2017.
+
+{[}3{]} International Organization for Standardization, ``ISO/SAE PAS
+22736: Taxonomy and definitions for terms related to driving automation
+systems for on-road motor vehicles,'' 2021.
+
+{[}4{]} International Organization for Standardization, ``ISO 26262:
+Road vehicles -- Functional safety,'' 2018.
+
+{[}5{]} International Organization for Standardization, ``ISO 21448:
+Safety of the Intended Functionality (SOTIF),'' 2022.
+
+{[}6{]} B. D. Owens, M. S. Herring, N. Dulac, N. G. Leveson, M. D.
+Ingham, and K. A. Weiss, ``Application of a safety-driven design
+methodology to an outer planet exploration mission,'' in 2008 IEEE
+Aerospace Conference, pp.~1--24, 2008.
+
+{[}7{]} A. Abdulkhaleq, S. Wagner, D. Lammering, H. Boehmert, and P.
+Blueher, ``Using stpa in compliance with iso 26262 for developing a safe
+architecture for fully automated vehicles,'' 2017.
+
+{[}8{]} G. Schildbach, ``On the application of ISO 26262 in control
+design for automated vehicles,'' in Proceedings 2nd International
+Workshop on Safe Control of Autonomous Vehicles, SCAV@CPSWeek 2018,
+Porto, Portugal, 10th April 2018 (M. Gleirscher, S. Kugele, and S.
+Linker, eds.), vol.~269 of EPTCS, pp.~74--82, 2018.
+
+{[}9{]} R. Graubohm, T. Stolte, G. Bagschik, M. Steimle, and M. Maurer,
+``Functional safety concept generation within the process of preliminary
+design of automated driving functions at the example of an unmanned
+protective vehicle,'' Proceedings of the Design Society: International
+Conference on Engineering Design, vol.~1, no. 1, p.~2863--2872, 2019.
+
+{[}10{]} A. Abdulkhaleq, D. Lammering, S. Wagner, J. Roder, N.
+Balbierer, ¨ L. Ramsauer, T. Raste, and H. Boehmert, ``A systematic
+approach based on stpa for developing a dependable architecture for
+fully automated driving vehicles,'' Procedia Engineering, vol.~179,
+pp.~41--51, 2017. 4th European STAMP Workshop 2016, ESW 2016, 13-15
+September 2016, Zurich, Switzerland.
+
+{[}11{]} M. A. Gosavi, B. B. Rhoades, and J. M. Conrad, ``Application of
+functional safety in autonomous vehicles using iso 26262 standard: A
+survey,'' in SoutheastCon 2018, pp.~1--6, 2018.
+
+{[}12{]} P. Koopman, U. Ferrell, F. Fratrik, and M. Wagner, ``A safety
+standard approach for fully autonomous vehicles,'' in Computer Safety,
+Reliability, and Security: SAFECOMP 2019 Workshops, ASSURE, DECSoS,
+SASSUR, STRIVE, and WAISE, Turku, Finland, September 10, 2019,
+Proceedings, (Berlin, Heidelberg), p.~326--332, Springer-Verlag, 2019.
+
+{[}13{]} G. Macher, A. Much, A. Riel, R. Messnarz, and C. Kreiner,
+``Automotive spice, safety and cybersecurity integration,'' in Computer
+Safety, Reliability, and Security (S. Tonetta, E. Schoitsch, and F.
+Bitsch, eds.), (Cham), pp.~273--285, Springer International Publishing,
+2017.
+
+{[}14{]} S. Ulbrich, A. Reschka, J. Rieken, S. Ernst, G. Bagschik, F.
+Dierkes, M. Nolte, and M. Maurer, ``Towards a functional system
+architecture for automated vehicles,'' 2017.
+
+{[}15{]} G. Bagschik, M. Nolte, S. Ernst, and M. Maurer, ``A system's
+perspective towards an architecture framework for safe automated
+vehicles,'' in 2018 21st International Conference on Intelligent
+Transportation Systems (ITSC), pp.~2438--2445, IEEE, 2018.
+
+{[}16{]} H. Tabani, L. Kosmidis, J. Abella, F. J. Cazorla, and G.
+Bernat, ``Assessing the adherence of an industrial autonomous driving
+framework to iso 26262 software guidelines,'' in 2019 56th ACM/IEEE
+Design Automation Conference (DAC), pp.~1--6, 2019.
+
+{[}17{]} Y. Wang, Z. Liu, Z. Zuo, Z. Li, L. Wang, and X. Luo,
+``Trajectory planning and safety assessment of autonomous vehicles based
+on motion prediction and model predictive control,'' IEEE Transactions
+on Vehicular Technology, vol.~68, no. 9, pp.~8546--8556, 2019.
+
+{[}18{]} S. Ifqir, C. Combastel, A. Zolghadri, G. Alcalay, P. Goupil,
+and S. Merlet, ``Fault tolerant multi-sensor data fusion for autonomous
+navigation in future civil aviation operations,'' Control Engineering
+Practice, vol.~123, p.~105132, 2022.
+
+{[}19{]} D. Prieto Francia, ``Autonomous vehicle localization using
+state estimation techniques,'' Master's thesis, Universitat Politecnica
+de Catalunya, ` 2020.
+
+{[}20{]} J.-M. Vicens Sancho, ``Design of a state and localization
+estimator for an autonomous vehicle,'' Master's thesis, Universitat
+Politecnica de ` Catalunya, 2022.
+
+{[}21{]} M. Blanke, M. Kinnaert, J. Lunze, M. Staroswiecki, and J.
+Schroder, ¨ Diagnosis and Fault-Tolerant Control, ch.~1, pp.~1--45.
+Springer International Publishing, 01 2006.
+
+{[}22{]} M. Lemmon, K. He, and I. Markovsky, ``Supervisory hybrid
+systems,'' IEEE Control Systems Magazine, vol.~19, no. 4, pp.~42--55,
+1999.
+
+{[}23{]} J. Vento Maldonado, L. Trave-Massuy ´ es, R. Sarrate Estruch,
+and ` V. Puig Cayuela, ``Hybrid automaton incremental construction for
+online diagnosis,'' in Proceedings DX'13, pp.~186--191, 2013.
+
+{[}24{]} D. Heffernan, C. MacNamee, and P. Fogarty, ``Runtime
+verification monitoring for automotive embedded systems using the iso
+26262 functional safety standard as a guide for the definition of the
+monitored properties,'' IET Software, vol.~8, no. 5, pp.~193--203, 2014.
+
+{[}25{]} S. Kaalen, M. Nyberg, and C. Bondesson, ``Tool-supported
+dependability analysis of semi-markov processes with application to
+autonomous driving,'' in 2019 4th International Conference on System
+Reliability and Safety (ICSRS), pp.~126--135, 2019.
+
+{[}26{]} S. v. Dorff, B. Boddeker, M. Kneissl, and M. Fr ¨ anzle, ``A
+fail-safe ¨ architecture for automated driving,'' in 2020 Design,
+Automation \& Test in Europe Conference \& Exhibition (DATE),
+pp.~828--833, 2020.
+
+{[}27{]} T. Stolte, R. Graubohm, I. Jatzkowski, M. Maurer, S. Ackermann,
+B. Klamann, M. Lippert, and H. Winner, ``Towards safety concepts for
+automated vehicles by the example of the project unicaragil,'' in Aachen
+Colloquium Sustainable Mobility 2020, 10 2020.
+
+{[}28{]} R. Cuer, L. Pietrac, E. Niel, S. Diallo, N. Minoiu-Enache, and
+C. Dang- ´ Van-Nhan, ``A formal framework for the safe design of the
+autonomous driving supervision,'' Reliability Engineering \& System
+Safety, vol.~174, pp.~29--40, 2018.
+
+{[}29{]} D. Isla, ``Halo 3 - building a better battle,'' in Game
+Developers Conference, 2008.
+
+{[}30{]} M. Colledanchise and P. Ogren, ``Behavior trees in robotics and
+ai,'' July¨ 2018.
+
+{[}31{]} M. Iovino, E. Scukins, J. Styrud, P. Ogren, and C. Smith, ``A
+survey of ¨ behavior trees in robotics and ai,'' Robotics and Autonomous
+Systems, vol.~154, p.~104096, 2022.
+
+{[}32{]} A. Marzinotto, M. Colledanchise, C. Smith, and P. Ogren,
+``Towards a ¨ unified behavior trees framework for robot control,'' in
+2014 IEEE International Conference on Robotics and Automation (ICRA),
+pp.~5420-- 5427, 2014.
+
+{[}33{]} M. Colledanchise and P. Ogren, ``How behavior trees modularize
+hybrid ¨ control systems and generalize sequential behavior
+compositions, the subsumption architecture, and decision trees,'' IEEE
+Transactions on Robotics, vol.~33, no. 2, pp.~372--389, 2017.
+
+{[}34{]} P. Ogren, ``Increasing modularity of uav control systems using
+com- ¨ puter game behavior trees,'' in Aiaa guidance, navigation, and
+control conference, p.~4458, 2012.
+
+{[}35{]} R. Palma, P. Gonzalez-Calero, M. G ´ omez-Mart ´ ´ın, and P.
+Gomez-Mart ´ ´ın, ``Extending case-based planning with behavior trees,''
+in Proceedings of the 24th International Florida Artificial Intelligence
+Research Society, FLAIRS - 24, pp.~407--412, 2011.
+
+{[}36{]} J. A. Bagnell, F. Cavalcanti, L. Cui, T. Galluzzo, M. Hebert,
+M. Kazemi, M. Klingensmith, J. Libby, T. Y. Liu, N. Pollard, M.
+Pivtoraiko, J.-S. Valois, and R. Zhu, ``An integrated system for
+autonomous robotics manipulation,'' in 2012 IEEE/RSJ International
+Conference on Intelligent Robots and Systems, pp.~2955--2962, 2012.
+
+{[}37{]} M. Olsson, ``Behavior trees for decision-making in autonomous
+driving,'' Master's thesis, KTH, School of Computer Science and
+Communication (CSC), 2016.
+
+{[}38{]} F. Rovida, D. Wuthier, B. Grossmann, M. Fumagalli, and V.
+Kruger, ¨ ``Motion generators combined with behavior trees: A novel
+approach to skill modelling,'' in 2018 IEEE/RSJ International Conference
+on Intelligent Robots and Systems (IROS), pp.~5964--5971, 2018.
+
+{[}39{]} C. Paxton, N. Ratliff, C. Eppner, and D. Fox, ``Representing
+robot task plans as robust logical-dynamical systems,'' in 2019 IEEE/RSJ
+International Conference on Intelligent Robots and Systems (IROS),
+pp.~5588--5595, 2019.
+
+{[}40{]} D. Faconti and M. Colledanchise, ``Behaviortree.cpp library
+documentation,'' 2018.
+
+{[}41{]} T. G. Tadewos, L. Shamgah, and A. Karimoddini, ``On-the-fly
+decentralized tasking of autonomous vehicles,'' in 2019 IEEE 58th
+Conference on Decision and Control (CDC), pp.~2770--2775, 2019.
+
+{[}42{]} R. Ghzouli, T. Berger, E. B. Johnsen, S. Dragule, and A.
+Wasowski, ``Behavior trees in action: A study of robotics
+applications,'' in Proceedings of the 13th ACM SIGPLAN International
+Conference on Software Language Engineering, SLE 2020, (New York, NY,
+USA), p.~196--209, Association for Computing Machinery, 2020.
+
+{[}43{]} P. A. Lindsay, K. Winter, and N. Yatapanage, ``Safety
+assessment using behavior trees and model checking,'' in 2010 8th IEEE
+International Conference on Software Engineering and Formal Methods,
+pp.~181--190, 2010.
+
+{[}44{]} S. Riedmaier, T. Ponn, D. Ludwig, B. Schick, and F. Diermeyer,
+``Survey on scenario-based safety assessment of automated vehicles,''
+IEEE Access, vol.~8, pp.~87456--87477, 2020.
+
+{[}45{]} M. Koschi, C. Pek, S. Maierhofer, and M. Althoff,
+``Computationally efficient safety falsification of adaptive cruise
+control systems,'' in 2019 IEEE Intelligent Transportation Systems
+Conference (ITSC), pp.~2879-- 2886, IEEE, 2019.
+
+{[}46{]} S. Shalev-Shwartz, S. Shammah, and A. Shashua, ``On a formal
+model of safe and scalable self-driving cars,'' 2018.
+
+{[}47{]} T. Winkle, ``Safety benefits of automated vehicles: Extended
+findings from accident research for development, validation and
+testing,'' in Autonomous driving, pp.~335--364, Springer, 2016.
+
+{[}48{]} W. E. Vesely, F. F. Goldberg, N. H. Roberts, D. F. Haasl, et
+al., Fault tree handbook. Systems and Reliability Research, Office of
+Nuclear Regulatory Research, US . . . , 1981.
+
+{[}49{]} V. Schonemann, H. Winner, T. Glock, E. Sax, B. Boeddeker, S.
+vom ¨ Dorff, G. Verhaeg, F. Tronci, and G. G. Padilla, ``Fault
+tree-based derivation of safety requirements for automated driving on
+the example of cooperative valet parking,'' in 26th International
+Technical Conference on the Enhanced Safety of Vehicles (ESV) 2019,
+vol.~9, 2019.
+
+{[}50{]} J. Dugan, S. Bavuso, and M. Boyd, ``Dynamic fault-tree models
+for faulttolerant computer systems,'' IEEE Transactions on Reliability,
+vol.~41, no. 3, pp.~363--377, 1992.
+
+{[}51{]} M. Volk, S. Junges, and J.-P. Katoen, ``Fast dynamic fault tree
+analysis by model checking techniques,'' IEEE Transactions on Industrial
+Informatics, vol.~14, no. 1, pp.~370--379, 2018.
+
+{[}52{]} S. Kabir, K. Aslansefat, I. Sorokos, Y. Papadopoulos, and Y.
+Gheraibia, ``A conceptual framework to incorporate complex basic events
+in hip-hops,'' in Model-Based Safety and Assessment (Y. Papadopoulos, K.
+Aslansefat, P. Katsaros, and M. Bozzano, eds.), (Cham), pp.~109-- 124,
+Springer International Publishing, 2019.
+
+\section{BIOGRAPHIES}\label{biographies}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ed5408e7dc999764a0505a89a82e631ba8690a252ee28e028fcad801fa4c12ed.jpg}}
+
+Carlos Conejo received the B.Sc. and M.Sc. degrees in industrial
+technology engineering, specializing in automatic control and robotics,
+from Universitat Politecnica de Catalunya--BarcelonaTech (UPC)
+in\texttt{2018\ and\ 2021,\ respectively.\ He\ is\ a\ Ph.D.\ student\ at\ the\ Institut\ de\ Robotica\ i\ Inform}
+atica Industrial ` (IRI), CSIC-UPC, collaborating with the Renault
+Group. He is also an associate professor in the Department of Automatic
+Control. His research interests include fault diagnosis, fault-tolerant
+control, and functional safety for autonomous vehicles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/45e2450b4558ee9575ccbf416086a6881c27335accfdbc5d9a596c4b0807d627.jpg}}
+
+Vicente Milanes´ received the Ph.D.~degree in electronic engineering
+from the University of Alcala,´ Madrid, Spain, in 2010. He was with the
+AU-TOPIA Program with the Center for Automation and Robotics (UPM-CSIC),
+Spain, from 2006 to 2011. In 2014, he joined the RITS Team, INRIA,
+France. Since 2016, he has been with the Research Department, Renault,
+France. His research interests include autonomous vehicles, vehicle
+dynamic control, intelligent traffic and transport infrastructures, and
+vehicle-infrastructure cooperation. He was awarded
+
+with a two-year Fulbright Fellowship at California PATH, UC Berkeley. He
+has been awarded with the Best Paper Award in three conferences and his
+Ph.D.~has received three major awards.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a92790ad8ace95caec6dc876e6f799278b72279c408bf92ee76b3d05c254a3e2.jpg}}
+
+Vicenc¸ Puig received the B.Sc./M.Sc. degree in telecommunications
+engineering and the Ph.D.~degree in automatic control, vision, and
+robotics from Universitat Politecnica de Catalunya--BarcelonaTech
+\texttt{(UPC),\ in\ 1993\ and\ 1999,\ respectively.\ He\ is\ currently\ a\ Full\ Professor\ with\ the\ Automatic\ Control\ Department,\ UPC,\ and\ a\ Researcher\ with\ the\ Institut\ de\ Robotica\ i\ Inform}
+atica Industrial (IRI), CSIC-` UPC. He is the Director of the Automatic
+Control Department and the Head of the Research Group on Advanced
+Control Systems (SAC), UPC. He has
+
+developed important scientific contributions in the areas of fault
+diagnosis and fault tolerant control, using interval and
+linear-parameter-varying models using set-based approaches. He is also
+the Chair of the IFAC Safeprocess TC Committee 6.4. He was the General
+Chair of the 3rd IEEE Conference on Control and Fault-Tolerant Systems
+(SysTol 2016) and the IPC Chair of IFAC Safeprocess 2018.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7b11117436fcf6c579b3e5da28d546f9e0defcd52eb4a80d0390bea891ffd071.jpg}}
+
+Bernardo Morcego is an Associate Professor at the Universitat
+Politecnica de Catalunya (UPC). He received a PhD degree in Computer
+Science from the UPC in 2000. He has been teaching several subjects in
+the area of automatic control in the schools of Engineering and
+Aeronautics in Terrassa and Barcelona. He is a member of the Research
+Center for Supervision, Safety and Automatic Control of UPC. His
+research interests include UAV control systems, intelligent control and
+computer vision applications.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e3813b865efce9ccf1953390feaa8529671fd3dcb873e512ea5da02d58fef1b6.jpg}}
+
+Francisco Navas received the Ph.D.~degree from the RITS Team, INRIA,
+Paris, and MINES ParisTech, PSL Research University, in November 2018.
+Since 2018, he has been with the Research Department, AKKA Technologies.
+His research interests include autonomous vehicles, Youla-Kucera
+parameterization, switching controllers, and vehicle-infrastructure
+cooperation.
+
+\end{document}

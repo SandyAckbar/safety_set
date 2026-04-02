@@ -1,0 +1,853 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Using STPA in Compliance with ISO 26262 for Developing a Safe
+Architecture for Fully Automated
+Vehicles}\label{using-stpa-in-compliance-with-iso-26262-for-developing-a-safe-architecture-for-fully-automated-vehicles}
+
+Asim Abdulkhaleq1, Stefan Wagner2, Daniel Lammering 3, Hagen Boehmert4
+and Pierre Blueher 5
+
+Abstract: Safety has become of paramount importance in the development
+lifecycle of the modern automobile systems. However, the current
+automotive safety standard ISO 26262 does not specify clearly the
+methods for safety analysis. Different methods are recommended for this
+purpose. FTA (Fault Tree Analysis) and FMEA (Failure Mode and Effects
+Analysis) are used in the most recent ISO 26262 applications to identify
+component failures, errors and faults that lead to specific hazards (in
+the presence of faults). However, these methods are based on reliability
+theory, and they are not adequate to address new hazards caused by
+dysfunctional component interactions, software failure or human error. A
+holistic approach was developed called STPA (Systems-Theoretic Process
+Analysis) which addresses more types of hazards and treats safety as a
+dynamic control problem rather than an individual component failure.
+STPA also addresses types of hazardous causes in the absence of failure.
+Accordingly, there is a need for investigating hazard analysis
+techniques like STPA. In this paper, we present a concept on how to use
+STPA to extend the safety scope of ISO 26262 and support the Hazard
+Analysis and Risk Assessments (HARA) process. We applied the proposed
+concept to a current project of a fully automated vehicle at
+Continental. As a result, we identified 24 systemlevel accidents, 176
+hazards, 27 unsafe control actions, and 129 unsafe scenarios. We
+conclude that STPA is an effective and efficient approach to derive
+detailed safety constraints. STPA can support the functional safety
+engineers to evaluate the architectural design of fully automated
+vehicles and build the functional safety concept.
+
+Keywords: STAMP/STPA Safety Analysis, ISO 26262, Functional Safety,
+Autonomous Vehicles.
+
+\section{1 Introduction}\label{introduction}
+
+Nowadays, innovations in software and technology lead to increasingly
+complex automotive systems such as self-parking vehicles, the use of
+smartphones to park vehicles and, more recently, fully automated driving
+vehicles. As a new technology, the fully automated driving vehicles may
+bring a new safety risk and threats to our society which have to be
+controlled during their development. Hence, the safety analysis becomes
+a great challenge in the development of safety-critical systems. In the
+past, failures of the automotive systems beyond separate component
+malfunction like interface problems led to safety issues. The automotive
+industry started to pay attention to the functional safety of vehicle
+electronic control systems and to introduce new standards to address the
+growing complexity of its systems. The safety standard ISO 26262
+{[}IS11{]} ``Road vehicles -- Functional
+
+safety'' is an international risk based safety standard to describe
+state-of-the-art for the development of safety-relevant vehicle
+functions and addresses possible hazards caused by malfunctioning
+behaviour of electrical/electronic systems.
+
+1.1 Problem Statement: The ISO 26262 is a document intended to achieve
+functional safety regarding an E/E component. It specifically addresses
+hazards resulting from the presence of failures and malfunctions
+emanating from hardware (HW) and software (SW). These may be introduced
+by random (HW-related) failures/malfunctions and/or systematic SW
+failures. The intention is to give arguments for functional safety if
+``best practice'' guidelines have been followed during concept and
+development phases. The Hazard Analysis and Risk Assessment (HARA)
+{[}IS11{]} defines possible hazards; deductive and inductive analyses
+look for E/E faults and failures that lead to these hazards. In contrast
+to the general assumption, following this guideline does not mean that
+the product is ``safe''. It is the authors' belief that a ``safe''
+product does not only result from the absence of hazards during the
+presence of malfunctions, but also the absence of hazards in the absence
+of malfunctions. That bears the question how these hazards can be
+identified and what their cause might be.
+
+1.2 Research Objectives: This research work answers that question by
+using the STPA method as an approach to identify the potential hazards
+of fully automated vehicles in compliance with ISO 26262 at an early
+concept phase and provide safety constraints on how the risk for an
+accident can be mitigated by avoiding those hazards.
+
+1.3 Contribution: We provide guidance on how to use STPA in compliance
+with ISO 26262. We apply STPA to the existing architecture design of a
+fully automated driving vehicle to develop a safety concept to enhance
+the architecture design.
+
+1.4 Context: This work was conducted in the form of a cooperation
+between Continental, which is a German automotive manufacturing company,
+and the University of Stuttgart, during the development process of a
+fully automated driving vehicle project.
+
+\section{1.5 Terminology:}\label{terminology}
+
+Functional Safety is ``Absence of unreasonable risk due to hazards
+caused by malfunctioning behavior of Electrical/Electronic
+systems''{[}IS11{]}.
+
+Operational Safety (Roadworthiness): is ``a property or ability of any
+kind of automobile to be in a suitable operating condition or meeting
+acceptable standards for safe driving and transport of people, baggage
+or cargo in roads or streets'' {[}Go14{]}.
+
+Item: ``is a system or array of systems or a function to which ISO 26262
+is applied'' {[}IS11{]}.
+
+\section{2 Background}\label{background}
+
+\section{2.1 Hazard Analysis Approach:
+STPA}\label{hazard-analysis-approach-stpa}
+
+STPA (Systems-Theoretic Processes Analysis) {[}Le11{]} was developed by
+Leveson in 2004 based on the STAMP (Systems-Theoretic Accident Model and
+Processes) causality accident model for identifying system hazards and
+safety-related constraints necessary to ensure acceptable risk in
+complex systems. STPA helps to identify causal factors and unsafe
+scenarios in which the safety constraints can be violated. STPA results
+in identifying a larger set of causes, many of them not involving
+failures or unreliability, while traditional techniques were designed to
+prevent hazards due to component failure accidents (caused by one or
+more components that fail). The main steps of STPA are divided into
+three sub-steps: (1) Establish the fundamentals of the analysis
+(e.g.~system-level accidents and the associated hazards) and draw the
+control structure diagram of the system. (2) Use the control structure
+diagram to identify the potentially unsafe control actions. (3)
+Determine how each potentially unsafe control action (accident causes)
+could occur by identifying the process model and its variables for each
+controller and analysing each path in the control structure diagram.
+
+STPA has been successfully applied and extended in different domains
+such as STPA for automotive systems {[}AW13{]}, STPA for cybersecurity
+{[}YL14{]} and STPA for software safety {[}AWL15{]}.
+
+\section{2.2 ISO26262 Safety Standard}\label{iso26262-safety-standard}
+
+ISO 26262 (Road vehicles functional safety) {[}IS11{]} is an
+international functional safety standard, which provides guidance,
+recommendation and argumentation for a safety-driven product development
+in the automotive area. Safety classification and suggestions for
+specific safety development processes may aid to stipulate functional
+safety for each new product as State-of-the-Art.
+
+ISO 26262 is structured into 10 parts and describes the safety
+activities in 7 parts (3-- 9). Part 3 specifics the concept phase (as
+shown in Fig. 2) which starts with defining the item (e.g.~system, array
+or function) and performing the hazard and risk analysis for the item.
+The results are the safety goals for all hazards which are derived and
+classified with an ASIL (Automotive Safety Integrity Level) rating which
+is a risk classification scheme defined by the ISO26262 standard. Part 4
+specifies the requirements for product development at the system level
+for automotive applications. Parts 5 and 6 specify the requirements for
+product development at the hardware level and software level for
+automotive applications. Part 7 specifies the requirements for
+production, operation, service and decommissioning.Part 8 specifies the
+supporting processes (e.g.~hardware and software tool qualification).
+Part 9 specifies the automotive safety integrity level (ASIL)-oriented
+and safety-oriented analysis.
+
+\section{3 Related Work}\label{related-work}
+
+Hommes {[}Ho12, Ho15{]} highlighted the benefits of applying STPA in the
+automotive domain and using STPA as a hazard analysis technique in the
+ISO 26262 lifecycle, especially in the concept phase (ISO26262 part 3).
+Hommes also provided an assessment review of the ISO 26262 standard's
+ability to address the challenges in ensuring the safety of complex
+software intensive E/E systems. Hommes mentioned that there is a lack in
+guidance on hazard identification and elimination in the concept phase,
+which makes the ISO 26262 standard not sufficient to provide safety
+assurance. That gives us a strong motivation to investigate the use of
+STPA in compliance with the ISO 26262 standard to gain a deeper
+understanding about the benefits and limitations of using STPA as a
+hazard analysis approach to support the HARA process in ISO 26262.
+
+Recently, Mallya et al.~{[}Ma16{]} analysed how STPA can be used in an
+ISO 26262 compliant process. They mapped every relevant activity and
+artifact required or recommended by the HARA process which can be
+satisfied by applying STPA. They emphasized that the key difference
+between STPA and HARA is the risk assessment process. However, both STPA
+and HARA have different base assumptions for identifying hazards. Based
+on this work, We explored how STPA can extend the safety scope of ISO
+26262 by considering different factors that cause inadequate controls
+during the operational time of a vehicle (e.g.~human, environment). We
+also proposed a concept on how to use STPA to support HARA activities in
+ISO 26262 instead of mapping STPA activities onto the HARA process.
+
+We have applied STPA to a well-known example of a safety-critical
+systems in the automotive domain {[}AW13{]}: the Adaptive Cruise Control
+system (ACC). This case study was performed based on an existing case
+study with MAN Truck \& Bus AG {[}Wa10{]} in which the authors conducted
+an exploratory case study applying safety cases for the ACC system. We
+compared the results of STAMP/STPA with the safety cases on the same
+system. In {[}AW14{]}, we proposed a safety verification methodology
+based on STPA safety analysis. We applied STPA to vehicle cruise control
+software to identify the software safety requirements at the system
+level and verify these safety requirements at the design level.
+Recently, we proposed a safety engineering approach for
+software-intensive systems based on STPA {[}AWL15{]}, called STPA SwISs
+which combines the activities of safety engineering and software
+engineering. Thus, in turn, it shall help to reduce the associated
+software risks to a low level. This approach can be applied in
+compliance with the ISO 26262 part 6 at the software level.
+
+\section{4 The Concept of Using STPA in the ISO 26262
+Lifecycle}\label{the-concept-of-using-stpa-in-the-iso-26262-lifecycle}
+
+The main goal of STPA is to identify inadequate control scenarios which
+can lead to accidents and develop detailed safety constraints to
+eliminate and control these unsafe scenarios. The main starting point of
+STPA is to identify potential accidents and hazards at the system level
+and draw hierarchical safety control structure of the system. The main
+activities of the concept phase in ISO 26262 are defining an item,
+identifying the hazardous events that need to be eliminated or
+controlled and developing the safety concept at the
+
+Tab. 1: The terms used in STPA and the terms used in ISO 26262 part 3:
+concept phase
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+STPA Terminologies {[}Le11{]} & ISO 26262 Terminologies {[}IS11{]} \\
+\hline
+Accident: Accident (Loss) results from inadequate enforcement of the
+behavioural safety constraints on the process. & No corresponding
+term \\
+\hline
+No corresponding term & Harm: is a physical injury or damage to the
+health of persons. \\
+\hline
+Hazard is a system state or set of conditions that, together with a
+particular set of worst case environmental conditions, will lead to an
+accident. & Hazard is a potential source of harm caused by
+malfunctioning behaviour of the item. \\
+\hline
+No Corresponding & Item is a system or array of systems to implement a
+function at the vehicle level, to which ISO 26262 is applied. \\
+\hline
+Unsafe Control Actions are the hazardous scenarios which might occur in
+the system due to a provided or not provided control action when it was
+required. & No corresponding term \\
+\hline
+No corresponding term & Malfunctioning Behaviour: is a failure
+(termination of the ability of an element to perform a function as
+required) or unintended behavior of an item with respect to its design
+intent \\
+\hline
+Safety Constraints are the safeguards which prevent the system from
+leading to losses (accidents) & Functional Safety Requirements: are
+specifications of implementation-independent safety behaviour, or
+implementation-independent safety measures, including its safety-related
+attributes. \\
+\hline
+Causal Factors are the accident scenarios that explain how unsafe
+control actions might occur and how safe control actions might not be
+followed or executed. & No corresponding term \\
+\hline
+No corresponding term & Hazardous Events are combinations of a hazard
+and an operational situation. \\
+\hline
+Corresponding safety Constraints are top-level safety constraints which
+are derived based on the unsafe control actions & Safety Goals are
+top-level safety requirements as a results of the hazard analysis and
+risk assessments \\
+\hline
+No Corresponding term & Functional Safety Concept consists of functional
+requirements and preliminary architectural assumptions. \\
+\hline
+Process Model is a model required to determine the environmental \&
+system variables (process model variables) that affect the safety of the
+control actions. & (Partially) Operation Situation is a scenario that
+can occur during a vehicle\textquotesingle s life. Operating Mode is
+perceivable functional state of an item or element. Safe State is
+operating mode of an item without an unreasonable level of risk (e.g.
+switched-off mode, intended operating mode, degraded operating mode) \\
+\hline
+No Corresponding term & ASIL is one of four levels to specify the
+item\textquotesingle s or element\textquotesingle s necessary
+requirements of ISO 26262 and safety measures to apply for avoiding an
+unreasonable residual risk, with D representing the most stringent and A
+the least stringent level \\
+\hline
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8e103b16b6273084a5b34d941def69b19ad90bdfb52daa82d5378172ccf13c3d.jpg}}
+
+Fig. 1: The safety scope of STPA and HARA in ISO 26262
+
+system level. The Hazard Analysis and Risk Assessment (HARA) process in
+ISO 26262 consists of the following activities {[}IS11{]}: (1) Situation
+Analysis and Hazard identification, (2) Hazard classification, (3)
+Hazard determination, and (4) Safety goal determination. In this paper,
+we used STPA as a hazard analysis technique to support HARA by defining
+an item and identifying the hazards and unsafe scenarios of the item at
+the system level. The term ''item'' is used here to refer to the system.
+
+Figure 1 shows the safety scope of both STPA and HARA. STPA focuses on
+identifying the potential inadequate controls that could lead to the
+hazards. The inadequate control can be caused by human error,
+interaction failure, environmental, software failure. STPA also focuses
+on identifying the inadequate controls in absence of the individual
+component failures (e.g.~dysfunctional interactions or unhandled
+conditions). The safety scope of the HARA in ISO 26262 is to identify
+the possible hazards caused by the malfunctioning behaviour of
+electronic and electrical systems (individual components). To use STPA
+in the ISO 26262 lifecycle, we first define the important terms of STPA
+and ISO 26262 (shown in Table 1). Based on our expertise in STPA and ISO
+26262, we map the terms of STPA and ISO 26262 which have the same
+meaning. In the following, we summarise the main steps to use STPA in
+compliance with ISO 26262 in the part 3 concept phase (shown in Fig. 2):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Apply STPA Step 0 (Fundamentals Analysis):
+\end{enumerate}
+
+1.1. Identify Accidents and system-level hazards.
+
+1.2. Identify the high-level system safety constraints.
+
+1.3. Draw the control structure diagram of the system
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Use the results of STPA Step 0 to define an item and item information
+  needed (e.g.~purpose, content of item, functional requirements etc.).
+  The control structure diagram in STPA Step 0 shows the main components
+  which form a system under analysis. This diagram contains information
+  to help the functional safety engineer to define an item and its
+  boundaries.
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/85bd7ca2d1e3760768e5b76e040f5760575f347a32a553c5730d3b86dc265761.jpg}}
+
+Fig. 2: Integration of STPA into the ISO26262- part 3 concept phase
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  Use the list of hazards, accident, the high-level system safety
+  constraints identified in STPA Step 0 as an input to the HARA
+  approach.
+\end{enumerate}
+
+4 Apply the HARA approach:
+
+4.1 Determine the operational situations and operating modes in which an
+item's malfunctioning behaviour may lead to potential hazards.
+
+4.2 Classify the hazards identified in Step 0 based on the estimation of
+three factors: Severity (S), Probability of Exposure (E) and
+Controllability (C)
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\tightlist
+\item
+  Identity the hazardous events by considering the hazards in different
+  situations.
+\end{enumerate}
+
+4.3 Determine ASIL (Automotive Safety Integrity Levels) for each
+hazardous event by using four ASILs: A (the lowest safety integrity
+level) to D (the highest one). If the hazardous event is not
+unreasonable, we refer it as QM (Quality Management).
+
+4.4 Formulate the safety goal for each hazardous event.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{4}
+\item
+  Use the hazardous events, safety goals, situations and modes as input
+  to the STPA Step 1.
+\item
+  Apply STPA Step 1 to identify the unsafe control actions of an item
+\item
+  Apply STPA Step 2 to identify the causal factors and unsafe scenarios
+  of each unsafe control action identified in STPA Step 1.
+\item
+  Use the results of STPA Step 1 \& 2 to develop the system functional
+  safety concept and safety requirements at this level.
+\end{enumerate}
+
+\section{5 Application Example: Fully Automated Driving
+Vehicle}\label{application-example-fully-automated-driving-vehicle}
+
+Study Object: Semi-automatic and fully automated driving requires
+compliance with essential system features like reliability,
+availability, security and safety. A fully automated driving system (SAE
+Level 5) {[}SA16{]} involves the act of navigating the car without any
+input from the human driver through the use of sensing the environment,
+performing and calculating a desired driving path (trajectory) and
+sending the desired controls to the actuators (as shown in Fig. 3).
+Therefore, the required components for a fully automated driving system
+can be classified in three main groups: 1) Sense: Several sensors are
+necessary to gather information of the environment, perception of the
+vehicle state and traffic participants. For example, wheel speed
+sensors, cameras, short and long range radars and even lidar technology
+are used to get a fine-grained environment model; 2) Plan: The planning
+component consist of multiple levels of decision making. The driving
+strategy plans upcoming maneuvers and is a core element of the car's
+calculated behaviour. It serves as an input for the trajectory planning
+sub-module. The function of the trajectory planning is processing a safe
+vehicle trajectory with respect to the surroundings (collision
+avoidance) and to the given maneuver. The motion controller calculates
+the motion requests from the desired trajectory. 3) Act: In the Act
+group all needed actuators, e.g.~brake system, steering system and
+engine control, for longitudinal and lateral movement can be summarized.
+The output of the motion controller provides the torque requests for the
+actuators.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/53caff44495bcba224e15dd93b633e25de2ca0cac4b01e4e91c35e2e7a241cb3.jpg}}
+
+Fig. 3: Functional Architecture of Fully Automated Driving Vehicles
+
+Tab. 2: Examples of the system level accidents
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+ID & Accident \\
+\hline
+1 & AD vehicle lost the steering and collided into an object moving in
+front on a highway. \\
+\hline
+2 & AD vehicle lost the steering/ braking suddenly while the vehicle
+moving up in the hill and made an accident. \\
+\hline
+3 & AD vehicle made a collision due to loss the communication signals
+with Back-end. \\
+\hline
+4 & AD vehicle collided into an object or vehicle due to a wrong driving
+strategy \\
+\hline
+\end{longtable}
+}
+
+Apply the STPA Step 0: Fundamentals Analysis First, we do the first part
+of STPA Step 0 (identifying the system-level accidents). As a result, we
+identified 24 system-level accidents which the fully automated driving
+system can lead or contribute to. Table 2 shows examples of the system
+level accidents. For example, AC.1: The fully automated vehicle collided
+into an object moving in front on a highway. Second, we do part 2 of
+Step 0 (identifying hazards). As a result, we identified 176 hazards
+which can lead to these accidents. For example, a hazard can lead to
+accident AC.1, HA.1: The fully automated vehicle lost steering control
+because it received wrong ego longitudinal torque. Third, we do part 3
+of Step 0 (identifying the system-level safety constraints). An example
+for a high-level system safety constraint is SC.1: The fully automated
+driving vehicle must receive correct data all the time while driving on
+a road.
+
+Tab. 3: Examples of the system level hazards
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+ID & Hazards \\
+\hline
+1 & The AD vehicle lost steering control because it received wrong ego
+longitudinal torque. \\
+\hline
+2 & The AD vehicle does not detect a moving obstacles in the front. \\
+\hline
+3 & The AD vehicle moves with no data of prediction of situation and
+scenario for traffic participants. \\
+\hline
+4 & The AD vehicle receives wrong environmental model data. \\
+\hline
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/551876c24cf114a9198dcdffeecb4bf044fabff9779f780a53c8e038140002ed.jpg}}
+
+Fig. 4: The safety control structure diagram of fully automated driving
+system
+
+Fourth, we do the part 4 of Step 0 (drawing the high-level safety
+control structure diagram). Figure 4) shows the control structure
+diagram of the fully automated driving system at the architectural
+design level. The control structure diagram shows the main components
+which interact with the fully automated driving system in the vehicle.
+We used the results of the STPA Step 0 to define the item. For example,
+the fully automated driving function platform is an item in which the
+ISO 26262 can be applied. The control structure diagram shows the
+boundary of the fully automated driving function platform and its
+interfaces. The purpose of the fully automated driving function platform
+is to control the autonomous vehicle by issuing the control actions to
+the motion control and receiving the feedback from the different
+sensors.
+
+Using the STPA Step 0 results: We also used the results of the STPA Step
+0 (list of accidents, list of hazards) as an input to the HARA approach.
+First, we determine the operational situations and operating modes. For
+example, the operation situation from the
+
+accident AC.1 can be determined as OS1: crashing on a highway. The
+operating mode is OM.1: driving. We classified each hazard identified in
+the STPA Step 0 with two factors (severity and exposure). For example,
+we estimated the severity for the hazard HA1 as S3 (Life-threatening
+injuries or fatal injuries), the probability of exposure of the
+operational situation (on highway) as E3 (Medium probability). Then, we
+identified an hazardous event HE.1 from the hazard HA.1 and the accident
+AC.1 as HE.1: The fully automated vehicle lost control of steering while
+driving on a highway. Next, we estimated the controllability for each
+hazardous event (C0: simply controllable to C3: difficult to control).
+The controllability {[}MHM15{]} is a way of assessing the likelihood
+that the hazardous situation is usually controllable or not. As
+assumptions of the fully automated vehicles (SAE level 5), the driver is
+not expected to take control at any time. Therefore, we assigned the
+controllability as C3 (Difficult to control or uncontrollable) for each
+hazardous events of fully automated driving system. For example, the
+controllability of the hazardous event HE.1 is C3. We also assigned an
+ASIL to each hazardous event. For example, the ASIL of the hazardous
+event HE.1 is ASIL C. We formulated the safety goal for each hazardous
+events. For example, the safety goal for the hazardous event HE.1. is
+SG.1: the fully automated driving vehicle must not lose the steering
+control while driving on a highway.
+
+Apply the STPA Steps 1 \& 2: We used the output of the HARA approach
+(e.g.~list of hazardous events and operational situations) as an input
+to the STPA Step 1 to formulate the unsafe control actions. We used the
+control structure diagram to identify the unsafe control actions of the
+fully automated driving vehicle (STPA Step 1). To identify unsafe
+control actions, we first identified the critical safety control actions
+at a high level of abstraction. For example, the fully automated driving
+function platform has a control action called trajectory. Primarily, the
+trajectory contains a time sequence of state-space points with
+timestamp, x and y position, velocity, acceleration, track angle, jerk,
+curvature and curvature rate. The trajectory is issued by the automated
+driving function platform to the motion controller.
+
+We evaluated each of these control actions within four general hazardous
+types {[}Le11{]} (e.g.~not providing, providing incorrect, providing at
+wrong timing/order, and stopped too soon/applied too long) to check
+whether or not they lead to hazardous events. We identified 27 unsafe
+control actions. For example, UCA-1: The fully automated driving
+function platform does not provide a valid trajectory to motion control
+while driving too fast on a highway. This unsafe control action
+(malfunctioning behaviour) can lead to the potential hazard HA.1.
+
+To generate the corresponding safety constraints, we translated each
+unsafe control action into a corresponding safety constraint by using
+the guide words e.g.~``shall'' or ``must''. For example, a corresponding
+safety constraint SC-1 for unsafe control action UCA-1 is: The fully
+automated function platform must always provide a valid trajectory to
+motion control while driving on a highway. We used the results of the
+situation analysis to determine the process model of the Automated
+Driving (AD) function platform. For example, a process model variable of
+the AD function platform is the road type which has the following
+values: highway, parking, intersection, mountain, city, urban. We used
+the results of STPA Steps 0 \& 1 as input to STPA Step 2 to identify the
+causal factors and scenarios. We
+
+also determined the accident causes (STPA Step 2) for each unsafe
+control action to get a deeper understanding on how they could occur in
+the fully automated driving vehicle. For example, a causal scenario for
+the unsafe control action UCA-1 is: The fully automated driving function
+platform receives wrong signals from backend due to the lack of
+communication while driving too fast on a highway. Then, a new safety
+constraint can be derived as The fully automated driving function
+platform shall receive correct data from the backend without delay
+during driving.
+
+Using the STPA Step 2 results: We used the results of the STPA Step 2 to
+build the safety concept and addressed the new safety requirements. For
+example, the causal scenario CS.1 of UCA-1 is: The AD function platform
+does not provide a valid trajectory to motion control while the system
+is active and the vehicle is moving and there is traffic ahead on
+highway. Then, we identified the safety constraints (SC) for each causal
+scenario. For example, the safety constraint (SC.1) for CS.1 is: the AD
+function platform must always provide the trajectory to enable motion
+control to adjust the throttle position and apply brake friction when
+the vehicle is moving and there is traffic ahead to avoid a potential
+collision. We used the results of the STPA Step 2 to build the
+functional safety concept and determine the functional safety
+requirements.
+
+\section{6 Discussion}\label{discussion}
+
+Based on our work, we found that STPA and HARA have different base
+assumptions. HARA has two parts: 1) Hazard analysis which aims at
+identifying the hazards that lead to harm. However, these hazards are
+related to the individual component failures and they are not described
+in terms of other accident causes such as interaction failures between
+vehicle and its environment and driver (a passenger in a fully automated
+vehicle). The second part is the risk assessment which aims at
+identifying risks of each identified hazard. Whereas STPA focuses on
+control problems, not component failures. STPA aims at identifying
+inadequate control caused by component failures, human errors, and
+component interaction errors among the system components. It is also
+able to identify hazards that arise due to unsafe interactions among the
+system components in the absence of component failures. Therefore, STPA
+can identify more types of hazards and not only hazards which may occur
+due to the component failures, but also the hazards which may occur in
+the absence of component failures. To fill this gap between HARA and
+STPA, we showed how to use the results of STPA as in input to support
+the HARA process activities instead of mapping the HARA activities and
+artifact to STPA. Moreover, STPA does not support risk analysis while
+HARA supports this kind of activities. The work here shows that STPA and
+HARA are complementary to each other and STPA can be used to extend the
+safety scope of ISO 26262.
+
+Another gap in the concept phase in ISO 26262 is that there is no
+systematic way to define the item {[}Ka15{]}. We found that STPA can
+fill this gap by applying the STPA Step 0 before starting the concept
+phase. The STPA Step 0 can define the item and establish the information
+needed for the item. Moreover, the STPA Step 0 can define the safety
+constraints for each item.
+
+The STPA Step 2 requires that defining the process model of the
+controller, which determines the current state of the controlled process
+and how the control actions will be issued by the controller. This model
+also is used to determine the causal scenarios of each unsafe control
+action identified in STPA Step 1. However, there is no guidance on how
+to define the process model and its variables which should be augmented
+in the process model. We figured out that HARA can fill this gap by
+using the situation analysis which determines the operational situations
+and operating modes in which an item's malfunctioning behaviour will
+result in a hazardous event. These situations and modes can be used as
+input to the process model into STPA.
+
+An assumption of STPA is that it can be applied at all stages of system
+development process, especially at an early stage {[}Le11{]}. This
+assumption is similar to the assumption of the HARA process which can
+also be applied at an early stage of system development. However, STPA
+helps to derive more detailed safety requirements, not only the
+functional safety requirements which are the main output of the concept
+phase in ISO 26262. Therefore, mapping the results of STPA Step 1 and
+Step 2 to build the functional safety concept requires high expertise in
+both STPA and HARA. Furthermore, STPA is a top-down process and the
+detailed design of item is not necessary to be known before applying
+STPA to the item. This assumption is also similar to the assumption of
+the HARA process which can be applied with a little bit of knowledge
+about the detailed design of the item.
+
+In conclusion, we believe that STPA can support the HARA process in ISO
+26262 activities and help the functional safety engineers to develop the
+functional safety requirements for each item identified at an early
+stage in the concept phase based on the results of the STPA Step 0.
+Indeed, the integration of STPA into HARA activities still needs
+modification in the assumptions and terms of both STPA and HARA to
+directly map the results of STPA into HARA.
+
+\section{7 Conclusion}\label{conclusion}
+
+In this paper, we explored the use of the STPA approach as hazard
+analysis in compliance with ISO 26262 to improve the safety architecture
+of the fully automated driving vehicle project at Continental. Our work
+showed that STPA is a powerful hazard analysis technique which can be
+used to support the safety lifecycle and HARA process in ISO 26262 by
+providing a systematic guidance on defining an item, deriving detailed
+safety constraints and developing safety goals and a functional safety
+concept. That helps us to evaluate the architectural design of the new
+fully automated driving system at an early stage of the development
+process. As future work, we plan to explore the use of the STPA approach
+in compliance with ISO 26262 at different levels of the fully automated
+driving architecture (e.g.~software level) to develop detailed safety
+requirements. We plan also to conduct an empirical case study evaluating
+our proposed concept with functional safety engineers at Continental to
+understand the benefits and limitations of using STPA to support the
+HARA process and to extend the safety scope of ISO26262. We plan also to
+develop an extension to XSTAMPP {[}AvW{]} to support the HARA process
+activities.
+
+\section{References}\label{references}
+
+{[}AvW{]} Abdulkhaleq , A.; Wagner, S.: XSTAMPP 2.0: new improvements to
+XSTAMPP Including CAST accident analysis and an extended approach to
+STPA. STAMP 2015, MIT, USA.
+
+{[}AW13{]} Abdulkhaleq, A.; Wagner, S.: Experiences with Applying STPA
+to Software-Intensive Systems in the Automotive Domain. 2013 STAMP
+Conference at MIT, Boston, USA, 2013.
+
+{[}AW14{]} Abdulkhaleq, Asim; Wagner, Stefan: A software safety
+verification method based on system-theoretic process analysis. In:
+International Conference on Computer Safety, Reliability, and Security.
+Springer, pp.~401--412, 2014.
+
+{[}AWL15{]} Abdulkhaleq, Asim; Wagner, Stefan; Leveson, Nancy: A
+Comprehensive Safety Engineering Approach for Software-Intensive Systems
+Based on STPA. Procedia Engineering, 128:2 -- 11, 2015. Proceedings of
+the 3rd European STAMP Workshop 5-6 October 2015, Amsterdam.
+
+{[}Go14{]} Gov.UK: , Guide to Maintaining Roadworthiness: Driver and
+Vehicle Standards Agency and Department for Transport, 2014.
+
+{[}Ho12{]} Hommes, Qi Van Eikema: Review and Assessment of the ISO 26262
+Draft Road Vehicle-Functional Safety. In: SAE Technical Paper. 2012.
+
+{[}Ho15{]} Hommes, Q.V. E.: , Safety Analysis Approaches for Automotive
+Electronic Control Systems, 2015.
+
+{[}IS11{]} ISO: International Organization for Standardization,
+International Standard 26262: Road vehicles a Functional safety.
+International Standard. ISO, First edition, Nov.~2011.ˆ
+
+{[}Ka15{]} Kannan, S Manoj; Dajsuren, Yanja; Luo, Yaping; Barosan, Ion:
+Analysis of ISO 26262 Compliant Techniques for the Automotive Domain.
+In: Proceedings of the International Workshop on Modelling in Automotive
+Software Engineering co-located with ACM/IEEE 18th International
+Conference on Model Driven Engineering Languages and Systems (MoDELS
+2015), Ottawa, Canada. volume 1487, 2015.
+
+{[}Le11{]} Leveson, N.: Engineering a Safer World: Systems Thinking
+Applied to Safety. Engineering Systems. MIT Press, 2011.
+
+{[}Ma16{]} Mallya, Archana; Pantelic, Vera; Adedjouma, Morayo; Lawford,
+Mark; Wassyng, Alan: Using STPA in an ISO 26262 Compliant Process. In:
+Computer Safety, Reliability, and Security: 35th International
+Conference, SAFECOMP 2016, Trondheim, Norway, September 21-23, 2016,
+Proceedings. Springer International Publishing, Cham, pp.~117-- 129,
+2016.
+
+{[}MHM15{]} Monkhouse, Helen; Habli, Ibrahim; Mcdermid, John: The Notion
+of Controllability in an autonmous vehicle context. In: CARS
+2015-Critical Automotive applications: Robustness \& Safety. 2015.
+
+{[}SA16{]} Automated Driving Levels of Driving Automation are defined in
+new SAE International Standard J3016.
+
+{[}Wa10{]} Wagner, S.; Schatz, B.; Puchner, S.; Kock, P.: A Case Study
+on Safety Cases in the Automotive Domain: Modules, Patterns, and Models.
+In: 2010 IEEE 21st International Symposium on Software Reliability
+Engineering. pp.~269--278, Nov 2010.
+
+{[}YL14{]} Young, William; Leveson, Nancy G.: An Integrated Approach to
+Safety and Security Based on Systems Theory. Commun. ACM, 57(2):31--35,
+February 2014.
+
+\end{document}

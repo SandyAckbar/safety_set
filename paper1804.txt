@@ -1,0 +1,712 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{On the Application of ISO 26262 in Control Design for Automated
+Vehicles}\label{on-the-application-of-iso-26262-in-control-design-for-automated-vehicles}
+
+Georg Schildbach
+
+Institute for Electrical Engineering in Medicine, University of Luebeck
+
+georg.schildbach@uni-luebeck.de
+
+Research on automated vehicles has experienced an explosive growth over
+the past decade. A main obstacle to their practical realization,
+however, is a convincing safety concept. This question becomes ever more
+important as more sophisticated algorithms are used and the vehicle
+automation level increases. The field of functional safety offers a
+systematic approach to identify possible sources of risk and to improve
+the safety of a vehicle. It is based on practical experience across the
+aerospace, process and other industries over multiple decades. This
+experience is compiled in the functional safety standard for the
+automotive domain, ISO 26262, which is widely adopted throughout the
+automotive industry. However, its applicability and relevance for highly
+automated vehicles is subject to a controversial debate. This paper
+takes a critical look at the discussion and summarizes the main steps of
+ISO 26262 for a safe control design for automated vehicles.
+
+\section{1 INTRODUCTION}\label{introduction}
+
+Automated vehicles (AVs), that is vehicles with automation level 3 or
+higher {[}1{]}, are the subject of enormous research interest. A lot of
+their foundational technology has now become mature. Many experts
+consider AVs to be at the verge of market introduction, with the
+potential to spark a revolution in the transportation sector. A major
+argument in favor of AVs is that they improve traffic safety and reduce
+fatal accidents. The rationale is that sophisticated algorithms running
+on ever more powerful hardware can be more reliable, vigilant, and
+knowledgable than the average human driver. Yet the delicate question on
+how to certify the safety of AVs remains wide open {[}2{]}.
+
+This paper is mainly concerned with the design of controllers for AVs.
+Besides the classical robustness properties of a controller, another
+important factor for safety is the development process. In control
+design, idealized assumptions are typically made that are not always
+satisfied in practical operation. Moreover, the controller logic is
+implemented on electronic hardware, whose computations may be wrong or
+which may even fail completely. The controller software is developed and
+programmed by humans, working together in teams, using uncertified
+software tools, and is therefore subject to conceptual and
+implementation errors.
+
+All of these errors entail a risk that the overall system fails in
+fulfilling some or all of its intended functionalities. The
+identification of risk sources and their severity, as well as possible
+measures for mitigation, cannot be an exact science. Functional safety
+(FS) offers a systematic approach to this end.
+
+Only recently, in 2011, ISO 26262 {[}3{]} has been introduced as the
+domain specific standard for FS, refining the more general IEC 61508 for
+the automotive industry. It is concerned with the safety processes that
+accompany the product development, known as the `safety lifecycle'. A
+controller in the sense of ISO 26262 is understood, very generally, as a
+programmable software that runs on an embedded hardware platform, whose
+logic maps input information (e.g., from sensors) and control objectives
+to output commands (e.g., for actuators). This paper uses a narrower
+definition of controller, in the sense of control theory, using concepts
+such as machine learning {[}4, 5{]} or model predictive control {[}6,
+7{]}.
+
+\section{2 BACKGROUND}\label{background}
+
+\section{2.1 A Legal Perspective on ISO
+26262}\label{a-legal-perspective-on-iso-26262}
+
+Besides the obvious ethical aspects of protecting human health and life,
+FS has important legal implications. As an industry standard, ISO 26262
+is not an immediate law in the United States (U.S.) and the European
+Union (E.U.). The legal relevance of ISO 26262 is therefore indirect.
+Due to its recent introduction, there exist little to no known precedent
+legal cases involving ISO 26262. Moreover, existing law suits can be
+expected to settle out of court in most cases. Therefore the exact legal
+implications of ISO 26262 are subject to debate among experts {[}8,
+9{]}.
+
+ISO 26262 has been developed for safety critical systems in conventional
+vehicles, i.e., driven by humans. Examples are airbags, stability
+control, or an emergency brake assist. The legal territory of AVs is, by
+and large, uncharted. Without further clarification by legislators,
+regulators, or legal precedents, the limit on what is legally permitted
+or prohibited, in terms of automation technology, remains an educated
+guess {[}10{]}. It is likely, however, that autonomous vehicles are
+generally legal in the U.S. and the E.U., or can be expected to become
+legal in the near future {[}11, 10{]}.
+
+In the E.U., a vehicle manufacturer is liable for any damages caused by
+defects in his products {[}8{]}, including AVs. This liability holds
+also without an actual fault of the manufacturer. Some countries, like
+Germany, make an exception if the manufacturer can prove that it was not
+possible to avoid or realize the defect at the time of product delivery,
+based on the current state of technology. Concerning FS, the current
+state of technology is deemed to be compiled, more or less completely,
+in ISO 26262 {[}9{]}.
+
+In the U.S., product liability is more complicated, due to a stronger
+case law and the dual existence of a federal and state court system.
+Similar to the E.U., the manufacturer can be liable for defects of his
+products without any own fault, through implied warranty or strict
+liability in tort {[}8{]}. A defence based on the current state of
+technology is permitted only in some of the states. However, the case of
+the manufacturer is strongly supported if he can show that the efforts
+made for the safety of his product conform with, or even surpass, the
+best practices of the industry {[}12{]}.
+
+\section{2.2 On the Scope of Functional
+Safety}\label{on-the-scope-of-functional-safety}
+
+According to ISO 26262, functional safety is the `absence of
+unreasonable risk due to hazards caused by malfunctioning behavior of
+e/e systems' {[}3, part 1.51{]}. This definition lists four fundamental
+criteria for the scope of FS:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  ISO 26262 is concerned with e/e systems, i.e., systems containing
+  electrical and/or electronic components, such as sensors, actuators,
+  or programmable controllers.
+\item
+  A hazard is a potential source of harm, i.e., 'a physical injury or
+  damage to the health of persons'. In particular, ISO 26262 is not
+  concerned with damages to property, such as the car itself.
+\item
+  Risk refers to the `combination of the probability of occurrence of
+  harm and the severity of that harm'. It is a basic principle of ISO
+  26262 that it is not practically possible to eliminate all risk, but
+  unreasonable risk. A risk is unreasonable if it is 'judged to be
+  unacceptable in a certain context according to valid societal moral
+  concepts'.
+\item
+  Malfunctioning behavior of an item comprises any 'failure or
+  unintended behavior {[}\ldots{]} with respect to the design intent'.
+  Hence, FS only covers faults or errors in the item's hardware or
+  software if they lead to a deviation from their intended behavior.
+  Conversely, FS is not concerned with the safety of the intended
+  behavior of a system. To this end, a new standard for the safety of
+  the intended function (SOTIF) is under way, which will complement ISO
+  26262.
+\end{enumerate}
+
+FS is thus but one aspect of the overall safety of an AV. Other aspects
+include the robustness oagainst environmental influences (e.g.,
+variations in temperature, humidity, chemicals, radiation) and the
+design of the human machine interface. The latter must be intuitive and
+not allow for unintentional, unsafe operations (e.g., accidental
+activation of a lever with a knee). Last but not least, security against
+malicious attacks is becoming an increasingly important factor for
+safety in a connected, digital world.
+
+The FS development process prescribed by ISO 26262 mirrors the classical
+V-model for automotive electronics {[}13{]}. Fig. 1 depicts the major
+steps. The process starts on the top left of the V with a definition of
+the functionality. Then the safety requirements are deduced and
+gradually refined, while moving down the left side of the V. At the
+lower tip, the actual hardware and software are developed. Moving up on
+the right side of the V, safety requirements from the left side are
+verified. There are ad-
+
+ditional processes, such as management of the FS process and supervision
+during the production and operation phase.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/5e14587f909505d284b18e6ad0ce0608d2fa500293dc2d48108a661377e9a1f3.jpg}}
+
+Figure 1: Main steps of the ISO 26262 development process.
+
+\section{2.3 A Technical Perspective on ISO
+26262}\label{a-technical-perspective-on-iso-26262}
+
+With its introduction in 2011, ISO 26262 is still fairly recent. It has
+been widely accepted and adopted within the automotive industry.
+However, its roots lie in traditional automotive control systems and it
+has not been designed with view on the new challenges of AVs. Thus ISO
+26262 is also subject to a technical controversy. The main points of
+criticism, in with a particular perspective on control design, will be
+listed throughout the next sections, e.g., the one that has already
+appeared above.
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\tightlist
+\item
+  SOTIF and Security: ISO 26262 has a narrow perspective on safety, not
+  considering the aspects of SOTIF and security. For traditional
+  automotive control systems, such as airbags or stability control,
+  these are either trivial or of minor relevance. For AVs, however, they
+  represent a major challenge.
+\end{enumerate}
+
+\section{3 CONTROLLER DESIGN: CONCEPT
+PHASE}\label{controller-design-concept-phase}
+
+It is beyond the scope of this paper to describe all processes of ISO
+26262 in detail {[}14{]}. Instead, the goal is to discuss the main steps
+with respect to control design. This section covers the concept phase
+{[}3, part 3{]}, which is concerned with the system from a functional
+perspective. Details about the technical implementation are not relevant
+at this stage, such as the software architecture or hardware platform.
+
+\section{3.1 Item Definition (ID)}\label{item-definition-id}
+
+The safety process of ISO 26262 starts with the definition of the
+function, more generally called an item {[}3, part 3.5{]}. The ID
+defines the item from a non-technical, functional perspective at the
+vehicle level.
+
+This includes its nominal behavior, including the system limits, as well
+as its interfaces and the interactions with the immediate environment.
+In contrast, the physical realization of the item -- i.e., in hardware
+and software -- is called the system. The item must be such that its
+system contains (at least) one sensor, one controller, and one actuator.
+The safety concept must be developed for the entire item, in this case
+the AV, of which the controller is an integral part.
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Item definition: AVs have to fulfil numerous complex tasks under
+  diverse environmental conditions (roads, weather, animals, other
+  drivers, equipment failures, etc.). Hence, even more than usual
+  {[}13{]}, generating a set of valid, consistent, complete, realistic,
+  and verifiable requirements becomes a major challenge. The number of
+  requirements explodes, and may even become infinite.
+\end{enumerate}
+
+\section{3.2 Hazard Analysis and Risk Assessment
+(HARA)}\label{hazard-analysis-and-risk-assessment-hara}
+
+The first step of HARA {[}3, part 3.7{]} is hazard identification. Based
+on the ID, possible malfunctions of the item are listed that may lead to
+hazards. Typical techniques to this end are either inductive (e.g.,
+brainstorming, FMEA) or empirical (e.g., quality history, field
+studies).
+
+The second step of HARA is to perform a hazard analysis. The item's
+malfunctions are considered in different operating scenarios, where they
+may lead to an hazardous event (HE). If so, the exposure to that
+operating scenario is recorded and classified into the categories E0
+(`almost never') to E4 (`very frequently'). For a wide range of
+scenarios, suitable values for the exposure can be extracted from
+standard tables, e.g., by the German Association of the Automotive
+Industry (VDA).
+
+The third step consists of a risk assessment. In addition to the
+exposure, each HE is assessed according to its severity and its
+controllability. Severity measures the harm that the event can
+potentially entail and ranges from S0 (`no injuries') to S3 (`fatal
+injuries'). Controllability means the ability of an average driver, who
+is in suitable condition and has a standard driver's training, to avoid
+the harm. It is classified between C0 (`controllable in general') to C3
+(`difficult or impossible to control').
+
+According to its E,S,C-values, each HE is assigned an automotive safety
+integrity level (ASIL). It is based on the sum of
+\(\mathrm { E } + \mathrm { S } + \mathrm { C }\) , if all of these
+summands are non-zero. HEs with the highest possible sum of 10
+\(\left( \mathrm { E } 4 + \mathrm { S } 3 + \mathrm { C } 3 \right)\)
+have the strongest safety requirements, and are assigned an 'ASIL D'.
+Decreasing safety requirements follow for HEs with sum values of 9, 8,
+and 7, which are assigned an 'ASIL C', 'ASIL
+\(\mathbf { B } ^ { \prime }\) , and 'ASIL A', respectively. Sum values
+of 6 and below, or if at least one of the summands is zero, do not
+receive an ASIL. They are assigned a simple 'quality management' (QM),
+which means that they do not require any particular safety measures
+beyond the baseline engineering practices.
+
+For each HE, one (or more) safety goal(s) (SGs) are derived. The SG is
+usually to prevent the malfunction that causes the HE, to mitigate its
+severity and/or to improve its controllability by the driver.
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\setcounter{enumi}{2}
+\item
+  Safety validation: Many AV algorithms are strongly based on machine
+  learning, e.g., deep learning or even deep driving. Other algorithms
+  produce non-deterministic results. For control algorithms, in
+  particular, SGs may be dependent on the tuning of a large parameter
+  set. For these algorithms, it is difficult to enforce or verify
+  a-priori set SGs.
+\item
+  Safety levels: For an AV, with an automation level 3 or higher
+  {[}1{]}, the controllability value will generally rise to C3, as the
+  driver may be incapable to exert any control over the vehicle (e.g.,
+  due to a disability, blindness, no driver training, etc.) {[}2{]}.
+  Hence its SGs are generally assigned high ASILs.
+\end{enumerate}
+
+\section{3.3 Functional Safety Concept
+(FSC)}\label{functional-safety-concept-fsc}
+
+For each SG of the HARA, the FSC {[}3, part 3.8{]} defines appropriate
+safety mechanisms or safety measures, called functional safety
+requirements (FSRs). A SG may entail multiple FSRs and one FSR may be
+shared by multiple SGs. Each FSR inherits the highest ASIL of all
+associated SGs. ASIL inheritance is a common thread running through ISO
+26262. It means that the child requirement receives the maximum ASIL of
+all of its parents.
+
+The FSRs may introduce additional elements to the item's functional
+architecture. FSRs may include, for instance, a supervisor for fault
+detection, a mechanism for fault tolerance, the transition to a safe
+state, a driver warning, or a redundancy of components.
+
+Another important concept of ISO 26262 is the ASIL decomposition {[}3,
+part 9.5{]}. Its effect is to lower the ASILs along the inheritance
+chain. An ASIL decomposition applies if two (or more) child requirements
+or architectural elements are redundant towards their parent requirement
+or architectural element (i.e., they are both able to satisfy their
+parent). Moreover, they must be sufficiently independent.
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\setcounter{enumi}{4}
+\tightlist
+\item
+  Fail-silence: ISO 26262 is designed primarily with fail-silent
+  functions in mind. Thus it is a tacit assumption that the vehicle
+  reaches a safe state when a fault is detected and the function is
+  switched off. This does not hold for AVs, however, which have to
+  remain fail-operational at all times.
+\end{enumerate}
+
+\section{4 CONTROLLER DESIGN: DEVELOPMENT
+PHASE}\label{controller-design-development-phase}
+
+In the development phase, the FSC is merged with the technical details
+of the specific implementation. The technical details are documented in
+the system design specification (SDS), describing the hardware and
+software architecture, all interfaces, and the non-safety requirements
+{[}3, part 4.7{]}.
+
+The technical safety concept (TSC) {[}3, part 4.6{]} refines the FSRs to
+technical safety requirements (TSRs). A TSR inherits the ASIL from its
+parent FSRs (as described above). In the TSC, all TSRs are mapped to
+their corresponding software and hardware components, as specified in
+the SDS.
+
+\section{4.1 Hardware Design}\label{hardware-design}
+
+For hardware safety analyses, computation results are considered as
+probabilistic {[}15{]}, with faults occurring infrequently at random.
+The nature of these faults can be one-time (e.g., a gate giving a wrong
+value in one cycle) or permanent (e.g., a gate getting stuck at a fixed
+value). Their probability is measured as failures in time (fit), with 1
+fit corresponding to 1 fault occurring in \(1 0 ^ { 9 }\) hours. The
+main concern of FS is to limit the general occurrence faults and/or
+prevent them from compromising the SGs.
+
+Safety for hardware design splits into two parts. The first us about the
+robustness of the hardware architecture against critical faults {[}3,
+part 5.8{]}. Depending on whether there exists a redundancy mechanism or
+not, they fall under the latent fault metric (LFM) or the single-point
+fault metric (SPFM) {[}3, part 5.C{]}. Moreover, a diagnostic coverage
+(DC) is computed {[}3, part 5.D{]}. The second part is concerned with
+the violation of specific safety goals based on a probabilistic metric
+for random hardware failures (PMHF) {[}3, part 5.9{]}. Each hardware
+component inherits an ASIL from its associated TSRs. Permissible target
+values for PMHF are 10 fit for ASIL D, 100 fit for ASIL C and ASIL B
+components.
+
+Many items, however, require more advanced hardware architectures, such
+as ECUs with microprocessors. In this case a detailed analysis down to
+the level of logical gates becomes impractical and faults are considered
+on a more abstract level. To this end, specific ECUs have been designed
+that comply with ISO 26262 as a safety element out of context (SEooC).
+This means that a safety manual specifies the
+
+PMHF, for example, as 3 fit, subsuming all kinds of faults in the ECU,
+which may or may not violate a SG. The remaining PMHF budget can thus be
+distributed over the other hardware components based on a more detailed
+analysis {[}16{]}.
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\setcounter{enumi}{5}
+\tightlist
+\item
+  Hardware complexity: The hardware needed for AVs is by several
+  magnitudes more powerful than that of traditional automotive control
+  systems. Hence many of the detailed techniques of ISO 26262 for safety
+  analysis become very burdensome or even impossible to implement.
+\end{enumerate}
+
+\section{4.2 Software Development}\label{software-development}
+
+Analogous to hardware, a software component inherits the highest ASIL
+from the TSRs that it implements. The development process for safe
+software, however, is fundamentally different from that of hardware. One
+reason is that software does not fail randomly like hardware {[}17{]}.
+Errors in software are usually systematic and the result of erroneous
+requirements specifications or coding bugs {[}13{]}.
+
+In contrast to hardware, software cannot achieve reliable protection by
+redundancy. As shown in {[}18, 19{]}, multiple versions of the same
+software produced by independent teams are likely to contain the same
+errors. Finally, software cannot be tested as exhaustively as hardware
+{[}17{]}. Thus it is widely agreed that the most crucial factor for
+software quality is the underlying development process. In particular, a
+posteriori testing is not sufficient for quality assurance.
+
+Bypassing the entire ISO 26262 development process altogether is
+permitted only in exceptional cases. A common possibility is to
+establish a proven-in-use argument {[}3, part 8.14{]}. The proven-in-use
+candidate must have been field-tested, previously used in other vehicle
+models or in other safety-related industries, or it must be a component
+off-the-shelf (COTS) that is not necessarily intended for automotive
+applications. The argument must show that the observed incident rate is
+below the prescribed level for the corresponding ASIL (ASIL D: 1 fit,
+ASIL C: 10 fit, ASIL B: 100 fit, ASIL A: 1,000 fit).
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\setcounter{enumi}{6}
+\tightlist
+\item
+  V-model: The safety process of ISO 26262 is based on a safety V-model.
+  As such it is not straightforward to match with an agile development
+  process, which is the natural choice for AV development.
+\end{enumerate}
+
+\section{4.3 Freedom from Interference}\label{freedom-from-interference}
+
+An important aspect of hardware and software development is freedom from
+interference between software components (SWCs) {[}3, part 6-D{]}. If
+multiple SWCs are placed on the same ECU, the entire software on this
+ECU must be developed according to the highest ASIL. This generally
+leads to an ASIL lift-up of SWCs with a lower ASIL, unless the SWCs are
+placed on different partitions for which freedom from interference can
+be ensured:
+
+• The memory of each partition is protected from read/write access from
+another partition, by a memory protection unit.
+
+• The dedicated execution order and execution time for each task is
+preserved by a central watchdog.
+
+• The communication between SWCs on different ECUs must be secured by an
+end-to-end protection, to exclude interferences by any intermediary
+software.
+
+\begin{enumerate}
+\def\labelenumi{(\Alph{enumi})}
+\setcounter{enumi}{7}
+\tightlist
+\item
+  Centralized architecture: AVs typically have a centralized
+  architecture. Establishing freedom from interference between SWCs can
+  represent a big challenge.
+\end{enumerate}
+
+\section{4.4 Tool Qualification and Software
+Libraries}\label{tool-qualification-and-software-libraries}
+
+Besides the hardware and software components themselves, the software
+tools used in their development may have to be qualified {[}3, part
+8.11{]}. In particular, it must be evaluated to what extent a tool may
+introduce errors that compromise the safety of the item. As ISO 26262 is
+not concerned with license issues, it does allow the integration of
+external (e.g., open source) software modules or libraries {[}3, part
+8.12{]}, if they have been developed according to the necessary safety
+standards {[}20{]}.
+
+\begin{enumerate}
+\def\labelenumi{(\Roman{enumi})}
+\tightlist
+\item
+  Tools and libraries: Software development for AVs often relies heavily
+  on open source tools and libraries that have not been developed in
+  accordance with the requirements of ISO 26262.
+\end{enumerate}
+
+\section{5 DISCUSSION}\label{discussion}
+
+This paper has outlined the safety process of ISO 26262 for the purpose
+of control design. It has shown some of the potential difficulties with
+its application to AVs. The main question that is naturally raised is
+about the validity of the analytic approach of ISO 26262 to FS. The
+approach leverages decades of experiences, but it now faces a paradigm
+shift with the emergence of AV technology.
+
+In the view of the author, some of the issues mentioned in this paper
+have been recognized, with possible remedies under development. In
+particular, the topic of SOTIF (A) is addressed by a new publicly
+available standard (PAS) {[}21{]} that will complement the second
+edition of ISO 26262. The question of security (A) is largely orthogonal
+to FS and SOTIF and can therefore be tackled independently. Some of the
+difficulties with the item definition (B) can be handled by restricting
+the AV to specific, well-defined environments {[}2{]}. The
+fail-operational condition (E) will be addressed by a second edition of
+ISO 26262, due to be published in 2018, where availability is considered
+specifically as a property of a system. This second edition of ISO 26262
+also features a more abstract and objective safety assessment, in order
+to simplify its application, e.g., in an agile development process (G).
+
+For some of the above challenges, however, new concepts are needed. For
+instance, safety validation (C) requires new methods for empirical
+testing, based on simulation and prototypes. However, a bruteforce
+statistical approach will not work {[}2{]}, as the amount of testing
+effort becomes enormous. In a strict sense, no changes to the system can
+be made during these tests. Moreover, the failure rates stated in ISO
+26262 are generally not sufficiently low for the acceptance of AVs. In
+fact, they represent target goals for the development process, yet they
+are eventually far exceeded by the actual system developed under ISO
+26262. Finally, it will be necessary to identify the root causes of
+safety issues, from an ethical and legal point of view.
+
+The remaining issues (D,F,H,I) are, by and large, related to the general
+complexity of AVs. To this end, some general strategies for handling
+complexity may be applicable. First, the design of a sufficiently
+modular architecture with well-defined components and interfaces may
+help with partly decentralizing the safety validation process. Second,
+with the (components') technology maturing, some of the technical issues
+and their impact on safety will be better understood. Third, new
+development tools and software libraries are needed that support the
+abstraction of low-level development issues. These tools also need to
+gain maturity and their safety has to be certified.
+
+Acknowledgements. The author would like to thank David Ward, Marc
+Blumentritt, and four anonymous reviewers for helpful comments and
+discussions.
+
+\section{References}\label{references}
+
+{[}1{]} Verband der Automobilindustrie, ``Automation - from driver
+assistance to automated driving,'' Verband der Automobilindustrie e.V.,
+Berlin, Germany, Tech. Rep., 2015, VDA Magazine.
+
+{[}2{]} P. Koopman and M. Wagner, ``Challenges in autonomous vehicle
+testing and validation,'' SAE International Journal of Transportation
+Safety, vol.~4, no. 1, pp.~15--24, 2016, doi:10.4271/2016-01-0128.
+
+{[}3{]} International Organization for Standardization, ISO 26262: Road
+Vehicles -- Functional Safety -- Parts 1-10, 2011.
+
+{[}4{]} S. Lef`evre, A. Carvalho, and F. Borrelli, ``A learning-based
+framework for velocity control in autonomous driving,'' IEEE
+Transactions on Automation Science and Engineering, vol.~13, no. 1,
+pp.~32--42, 2016, doi:10. 1109/TASE.2015.2498192.
+
+{[}5{]} C. Vallon, Z. Ercan, A. Carvalho, and F. Borrelli, ``A machine
+learning approach for personalized autonomous lane change initiation and
+control,'' in IEEE Intelligent Vehicles Symposium, Los Angeles, United
+States, 2017, pp.~1590--1595, doi:10.1109/IVS.2017.7995936.
+
+{[}6{]} J. Kong, M. Pfeiffer, G. Schildbach, and F. Borrelli,
+``Kinematic and dynamic vehicle models for autonomous driving control
+design,'' in IEEE Intelligent Vehicles Symposium, Seoul, Korea, 2015,
+pp.~1094--1099, doi:10. 1109/IVS.2015.7225830.
+
+{[}7{]} G. Schildbach, ``A new Nonlinear Model Predictive Control
+algorithm for vehicle path tracking,'' in Symposium on Advanced Vehicle
+Control, Munich, Germany, 2016, pp.~139--144,
+doi:10.1201/9781315265285-23.
+
+{[}8{]} U. Gollob, ``Produkthaftung - Risiken in Europa und USA,''
+MB-Revue, vol.~35, pp.~68--77, 2007.
+
+{[}9{]} E. Helmig, ``Legal aspects of ISO 26262,'' in ISO26262
+Conference, 2014.
+
+{[}10{]} B. W. Smith, ``Automated vehicles are probably legal in the
+United States,'' The Center for Internet and Society, Standford
+University, Palo Alto (CA), United States, Tech. Rep., 2012.
+
+{[}11{]} S. Pillath, ``Automated vehicles in the E.U.'' Members'
+Research Service of the European Parliament, Brussels, Belgium, Tech.
+Rep., 2016.
+
+{[}12{]} S. S. Wu, ``Product liability issues in the U.S. and associated
+risk management,'' in Autonomous Driving -- Technical, Legal and Social
+Aspects, M. M. et al., Ed. Berlin et al.: Springer, 2016, pp.~553--569,
+doi:10. 1007/978-3-662-48847-8 26.
+
+{[}13{]} I. Sommerville, Software Engineering, 10th ed.~Boston et al.:
+Pearson, 2016.
+
+{[}14{]} M. Hillenbrand, ``Funktionale Sicherheit nach ISO 26262 in der
+Konzeptphase der Entwicklung von Elektrik / Elektronik Architekturen von
+Fahrzeugen,'' Ph.D.~Dissertation, Karlsruher Institut f ¨ur Technologie,
+Karlsruhe, Germany, 2011, doi:10.5445/KSP/1000025616.
+
+{[}15{]} A. Efody, ``Getting ISO 26262 faults straight,'' Mentor
+Verification Academy, Wilsonville (OR), United States, 2018, available
+at
+https://verificationacademy.com/topics/planning-measurement-and-analysis/articles/
+Getting-ISO-26262-faults-straight.
+
+{[}16{]} D. Johansson and P. Karlsson, ``Safety mechanisms for random
+ECU hardware failures in compliance with ISO 26262,'' Masters Thesis,
+Chalmers University of Technology, Gothenburg, Sweden, 2015.
+
+{[}17{]} J. Thomas, F. L. de Lemos, and N. Leveson, ``Evaluating the
+safety of digital instrumentation and control systems in nuclear power
+plants,'' Nuclear Regulatory Commission, Washington D.C., United States,
+Tech. Rep., 2012.
+
+{[}18{]} J. C. Knight and N. G. Leveson, ``An experimental evaluation of
+the assumption of independence in multiversion programming,'' IEEE
+Transactions on Software Engineering, vol.~12, no. 1, pp.~96--109, 1986,
+doi:10. 1109/TSE.1986.6312924.
+
+{[}19{]} ------, ``A reply to the criticisms of the Knight \& Leveson
+experiment,'' ACM SIGSOFT Software Engineering Notes, vol.~15, no. 1,
+pp.~24--35, 1990, doi:10.1145/382294.382710.
+
+{[}20{]} S. Kriso, ``ISO 26262 - quo vadis?'' in Embedded Software
+Engineering Kongress, Sindelfingen, Germany, 2012, pp.~229--240.
+
+{[}21{]} International Organization for Standardization, ISO PAS 21448:
+Road vehicles -- Safety of the Intended Functionality, 2017.
+
+\end{document}

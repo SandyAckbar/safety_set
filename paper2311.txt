@@ -1,0 +1,2545 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Safety Assessment of Vehicle Characteristics Variations in
+Autonomous Driving
+Systems}\label{safety-assessment-of-vehicle-characteristics-variations-in-autonomous-driving-systems}
+
+Qi Pan, Tiexin Wang, Paolo Arcaini, Tao Yue, Shaukat Ali
+
+Abstract---Autonomous driving systems (ADSs) must be sufficiently tested
+to ensure their safety. Though various ADS testing methods have shown
+promising results, they are limited to a fixed set of vehicle
+characteristics settings (VCSs). The impact of variations in vehicle
+characteristics (e.g., mass, tire friction) on the safety of ADSs has
+not been sufficiently and systematically studied. Such variations are
+often due to wear and tear, production errors, etc., which may lead to
+unexpected driving behaviours of ADSs. To this end, in this paper, we
+propose a method, named SAFEVAR, to systematically find minimum
+variations to the original vehicle characteristics setting, which affect
+the safety of the ADS deployed on the vehicle. To evaluate the
+effectiveness of SAFEVAR, we employed two ADSs and conducted experiments
+with two driving simulators. Results show that SAFEVAR, equipped with
+NSGA-II, generates more critical VCSs that put the vehicle into unsafe
+situations, as compared with two baseline algorithms: Random Search and
+a mutation-based fuzzer. We also identified critical vehicle
+characteristics and reported to which extent varying their settings put
+the ADS vehicles in unsafe situations.
+
+Index Terms---Multi-objective Search, Autonomous Driving, Safety
+Assessment.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e4fe4137e5a8e8a53e960c0e56b9f1e28f14103df3ab36a390c7712719df73d2.jpg}}
+
+\section{1 INTRODUCTION}\label{introduction}
+
+A oped to bring many benefits, such as significantly reducing accidents
+and congestion {[}1{]}. However, ADSs are Utomated Driving Systems
+(ADSs) are being develcomplex since they process continuous
+heterogeneous data, thereby implementing complicated functional logic
+and increasingly using AI algorithms. Consequently, testing them to
+ensure their safety is a big challenge nowadays.
+
+Various ADS testing techniques have been proposed, including methods
+detailed in the works of, for example, Abdessalem et al.~{[}2, 3, 4{]},
+Gladisch et al.~{[}5{]}, Li et al.~{[}6{]}, Gambi et al.~{[}7{]}, Liu et
+al.~{[}8{]}, Cal `o et al.~{[}9, 10{]}; please refer to Tang et
+al.~{[}11{]} for a recent survey. Most of them focus on scenario-based
+testing with simulators {[}12{]}, which intend to identify critical
+driving or test scenarios cost-effectively. Such scenarios often involve
+meteorological elements (e.g., wind, temperature, pressure, humidity,
+clouds, and precipitation), traffic environment elements (e.g., physical
+condition and geometry of the road surface, signs), and driving
+environment elements (e.g., nonplayer characters (NPC) vehicles,
+pedestrians), etc. These approaches rarely consider variations in the
+setting of vehicle characteristics (e.g., mass, tire friction, and
+radius) due to production variation, wear and tear, etc. However, as
+reported by Lee et al.~{[}13{]} and Zhang et al.~{[}14, 15{]}, such
+variations may significantly impact the safety of vehicle behaviours.
+Hence, it is essential
+
+to study vehicle characteristics and their interactions that negatively
+impact ADS safety and the level of the impact.
+
+To this end, we propose SAFEVAR, aiming to find minimum variations to
+original vehicle characteristics settings, (i.e.,
+\(\mathrm { V C S s } _ { o r i g } )\) such that the safety of the ADS
+under study is decreased. \(\mathsf { V C S s } _ { o r i g }\) of a
+virtual vehicle are provided by the default settings of the simulator on
+which the virtual vehicle runs. The variations identified by SAFEVAR
+could be used to improve the ADS and the vehicle designs and guide test
+engineers to configure critical characteristics of virtual vehicles when
+performing simulation-based testing of ADSs.
+
+Specifically, SAFEVAR relies on simulators (e.g., CARLA {[}16{]}) and
+employs a multi-objective approach (with the search algorithm NSGA-II)
+to search for vehicle characteristics settings (VCSs) such that minimum
+variations to \(\mathsf { V C S s } _ { o r i g }\) lead to the highest
+impact on the safety of the ADS; the search has three optimisation
+objectives: 1) minimising the safety of the ADS under study, 2)
+minimising the variations to \({ \mathrm { V C S s } } _ { o r i g } ,\)
+and 3) minimising the number of characteristics to change.
+
+In our experiments, we employed CARLA {[}16{]} and LGSVL {[}17{]} as the
+simulators to simulate driving scenarios, two ADSs (i.e., World On Rails
+{[}18{]} and Apollo1) and two virtual vehicles corresponding to the real
+vehicle 2017 Lincoln MKZ. We acknowledge the existence of various
+simulators, such as BeamNG.Tech {[}19{]} and Gazebo {[}20{]}. The
+selection of CARLA and LGSVL is due to their opensource and
+high-fidelity nature and easy integration with existing systems such as
+Apollo. A set of 12 vehicle characteristics characterises each virtual
+vehicle. With CARLA, we experimented with two weather conditions (sunny
+and rainy days). To evaluate the use of NSGA-II in SAFEVAR, we employ
+Random Search (RS) and a mutation-based
+
+fuzzer (called SafeFuzzer in the following) as the baselines. Results
+show that NSGA-II significantly outperformed RS and SafeFuzzer regarding
+Inverted Generational Distance (IGD), i.e., a commonly used quality
+indicator in search, and four safety metrics (e.g., the safety degree).
+We also observed that NSGA-II generates VCSs that have a higher chance
+of putting the vehicle into unsafe situations than its
+\(\mathsf { V C S } _ { o r i g } ,\) and these VCSs often involve value
+changes of 4-6 characteristics with mass and maxBrakeTorque as the most
+frequently changed characteristics. In our previous work {[}21{]}, we
+proposed a multi-objective search-based approach to analyse the impact
+of VCS variations on the safety of Advanced Driver Assistance Systems
+(ADASs). We extended this work from the following aspects: (i) We
+proposed SAFEVAR to generate variations to vehicle characteristics that
+threaten the safety of ADSs (not the Automatic Emergency Brake operation
+in {[}21{]}); (ii) We designed more realistic driving scenarios (e.g.,
+pedestrians crossing the road and avoiding stationary vehicles ahead);
+(iii) With CARLA, we conducted experiments considering two different
+weather conditions; (iv) We experimented SAFEVAR with two ADSs (World On
+Rails and Apollo) and two simulators; (v) To more comprehensively
+evaluate SAFEVAR, we introduced more safety metrics.
+
+Paper Structure. Section 2 presents the related work. Section 3
+introduces SAFEVAR. We present the empirical study in Section 4,
+followed by discussions (Section 5), the threats to validity (Section
+6), and the conclusion (Section 7).
+
+\section{2 RELATED WORK}\label{related-work}
+
+We present the related work from four perspectives: 1) vehicle
+characteristics and safety variations, 2) testing of ADSs, and 3)
+multi-objective optimisation in automotive.
+
+\section{2.1 Vehicle characteristics and safety
+variations}\label{vehicle-characteristics-and-safety-variations}
+
+Stellet et al.~{[}22{]} extended the work by Nilsson et al.~{[}23{]} for
+analysing the impact of noisy sensor measurements and uncertain
+prediction models (e.g., measurement errors and incomplete environmental
+perception) on Automatic Emergency Brake (AEB) systems. That work helps
+define AEB requirements, perform sensitivity analysis, and tune sensor
+and system parameters (e.g., sampling time). Zhang et al.~{[}14, 15{]}
+proposed an approach based on fault localization to assess the relation
+between the configuration of a path planner (i.e., an ADS functional
+module) and the degree of safety (i.e., cause or avoid a collision) that
+can be achieved by the ADS vehicle during driving.
+
+As discussed by Lee et al.~{[}13{]}, the safety of automotive products
+might be significantly affected by small changes in their vehicle
+properties when they operate under specific driving scenarios,
+environmental conditions, etc. Based on this observation, Lee et
+al.~{[}13{]} formulated a multi-objective optimisation problem and
+employed NSGA-II to solve it. However, their approach focuses on looking
+for pairs of VCSs (i.e., a pair of similar settings containing the same
+set of parameters) in which only one parameter changes in a single
+search. Our approach SAFEVAR, instead, allows different numbers of
+parameters to change in a single search.
+
+\section{2.2 ADS testing}\label{ads-testing}
+
+Testing ADSs is a critical means to ensure their safety. Ding et
+al.~{[}24{]} surveyed critical driving scenario generation algorithms,
+classified them into three categories: data-driven, adversarial, and
+knowledge-based generation, and discussed simulators and platforms. Tang
+et al.~{[}11{]} also surveyed ADS testing by focusing on both
+module-level and system-level testing, highlighted the gap between ADS
+testing in simulators and the real world, and summarised challenges.
+Below, we discuss related works from three aspects: scenario-based ADS
+testing, testing neural network components of ADSs, and search-based
+testing of ADSs and ADASs.
+
+\section{2.2.1 Scenario-based ADS
+testing}\label{scenario-based-ads-testing}
+
+Scenario-based testing mainly focuses on identifying and defining
+driving scenarios characterised by road conditions, traffic, weather,
+etc. Zhong et al.~{[}12{]} classified scenariobased testing methods into
+real-world, hardware-in-the-loop, and software-in-the-loop. Moreover,
+they provided a generic formulation of scenario-based testing in
+high-fidelity simulation, summarised and compared commonly applied
+highfidelity simulators, and discussed challenges in ADS testing, such
+as the gap between simulation and real-world testing results. In the
+rest of this section, we discuss several recently published ADS testing
+approaches.
+
+Wachi et al.~{[}25{]} proposed FAILMAKER-ADVRL to train NPC vehicles
+using multi-agent reinforcement learning (RL) to fail rule-based agents
+(algorithms under test) and consequently identify failure scenarios.
+Baumann et al.~{[}26{]} proposed an RL-based optimisation to generate
+critical scenarios with Q-Learning by focusing on the overtaking
+assistant feature. Lu et al.~proposed DeepCollision {[}27{]} and
+DeepQTest {[}28{]} to learn, using RL, environment configurations having
+a high chance of revealing abnormal ADS behaviours. Particularly,
+DeepQTest introduces real-world weather condition data into the
+simulated environment to ensure the realism of generated driving
+scenarios. Cheng et al.~{[}29{]} proposed BehAVExplore to explore
+different behaviours of ADS vehicles and detect safety violations with
+an unsupervised model characterising these behaviours.
+
+Considering the above-mentioned literature, those works focus more on
+generating (or changing) environmental elements that may interact with
+the ADS under test rather than generating or varying vehicle
+characteristics.
+
+\section{2.2.2 Testing neural networks of
+ADSs}\label{testing-neural-networks-of-adss}
+
+Researchers have proposed various approaches to test deep neural
+networks used in ADSs. For example, Pei et al.~{[}30{]} proposed
+DeepXplore to test deep learning-based systems, including ADSs.
+DeepXplore generates new test cases for deep learning-based systems
+based on existing testing datasets to discover potential wrong
+behaviours of the systems. Tian et al.~{[}31{]} proposed DeepTest, which
+focuses on synthesising new driving scene images by applying image
+transformations and then uses synthesised images to simulate weather
+conditions, object movements, etc. Zhang et al.~{[}32{]} proposed
+DeepRoad, an unsupervised framework to automatically generate driving
+scenes to test the consistency of DNN-based ASDs under various weather
+conditions across different scenes. Haq et al.~{[}33{]} conducted an
+empirical study to investigate how offline and online
+
+testing of ADS DNNs differ and concluded that offline testing is less
+effective than online testing, while prediction errors from offline
+testing can lead to safety violations that can be detected by online
+testing. To compare with these approaches, SAFEVAR is search-based and
+focuses on the performance of ADSs in terms of safety as a whole
+application while varying vehicle properties.
+
+\section{2.2.3 Search-based testing of ADSs and
+ADASs}\label{search-based-testing-of-adss-and-adass}
+
+SBT is widely used for testing ADASs and ADSs {[}11{]}. For instance,
+Abdessalem et al.~{[}2{]} proposed a design-time (in simulated
+environments) testing approach to identify critical scenarios, utilising
+NSGA-II and surrogate models developed with machine learning techniques.
+Evaluation results show that NSGA-II significantly outperforms
+RS.Abdessalem et al.~{[}4{]} also proposed to combine NSGA-II and
+decision tree classification models to identify critical scenarios.
+Further, Abdessalem et al.~{[}3{]} proposed another SBT approach for
+detecting feature interaction failures (e.g., AEB and Adaptive Cruise
+Control). Gambi et al.~{[}7{]} proposed combining procedural content
+generation and genetic algorithms to generate virtual roads for testing
+lane-keeping components. Luo et al.~{[}8{]} proposed EMOOD, an SBT
+approach, to generate scenarios to expose different combinations of
+requirements violations. Lu et al.~{[}34{]} proposed SPECTRE, which
+applies multi-objective search algorithms to select and prioritize
+driving scenarios.
+
+AV-FUZZER is an automatic testing framework proposed by Li et
+al.~{[}6{]} for generating safety violation scenarios by searching for
+perturbations to traffic participants (e.g., NPC vehicles) such that the
+safety of an ADS vehicle can be minimized with genetic algorithms.
+DriveFuzz proposed by Kim et al.~{[}35{]}, is another fuzzing testing
+framework that automatically generates and changes high-fidelity test
+scenarios by mutating driving factors such as weather and invisible
+puddles. Zhong et al.~{[}36{]} proposed a grammarbased fuzzing technique
+called AutoFuzz, which leverages learning-based seed selection and
+mutation strategies to reveal more unique traffic violations than
+existing methods.
+
+We also want to acknowledge that, competition on SBT of ADSs has been
+organised in the SBFT (previously SBST) workshop {[}37, 38, 39{]},
+aiming to test the lane-keeping component of an ADS running in the
+BeamNG.tech simulator2. Castellano et al.~{[}40, 41{]} and Klikovits et
+al.{[}42{]} proposed ways to generate value roads (e.g., not too curved)
+on which the vehicle drives off the lane. Ferdous et al.~{[}43, 44,
+45{]} proposed an SBT approach for generating tests of road
+configurations from extended finite state machines. Peltom ¨aki et
+al.~{[}46{]} and Winsten and Porres {[}47{]} proposed a road generator
+that uses generative adversarial network (GAN) with the Wasserstein
+distance; the approach tries to maximise the percentage of the car body
+out of the lane and the maximum distance from the car to the centre of
+the lane.
+
+Compared with these works, SAFEVAR has a different goal: searching for
+the minimum number of vehicle characteristics (e.g., the radius of a
+tire) with minimum changes to their values having a high possibility of
+leading to a reduction of the ADS safety.
+
+\section{2.3 Multi-objective optimisation in
+automotive}\label{multi-objective-optimisation-in-automotive}
+
+Hybrid electric vehicle controllers typically contain a moderate number
+of parameters (e.g., current battery state-ofcharge and torque) that can
+be tuned using many-objective evolutionary algorithms to solve hybrid
+electric vehicle controller design problems. The work by Cheng et
+al.~{[}48{]} embeds a preference articulation method into three
+evolutionary algorithms (i.e., MOEA/D, NSGA-II, and RVEA) to identify
+solutions to optimise objectives such as fuel consumption, battery
+stress for improving the peak performance of the hybrid power unit. The
+approach proposed by Rodemann et al.~{[}49{]} optimises the fuel
+consumption of cars with the multi-objective evolutionary algorithm
+SMS-EMOA {[}50{]}. Drehmer et al.~{[}51{]} used particle swarm
+optimisation and sequential quadratic programming algorithms to optimise
+the stiffness and damper of the suspension system of cars. Meeruang et
+al.~{[}52{]} used the Tabu search algorithm to minimise driving time and
+distance to reduce the fuel consumption of vehicles travelling in
+cities.
+
+Though using search algorithms for optimisation, these works focus on
+fuel consumption and vehicle controllers. Instead, SAFEVAR aims to find
+minimal changes in vehicle characteristics and increase the chance of
+putting the vehicle into unsafe situations.
+
+\section{3 PROPOSED APPROACH}\label{proposed-approach}
+
+In this section, we first define terminology and present the overall
+scope in Section 3.1, followed by the safety metrics (Section 3.2). In
+Section 3.3, we introduce SAFEVAR in detail.
+
+\section{3.1 Definitions and Scope}\label{definitions-and-scope}
+
+In SAFEVAR, a vehicle under test, i.e., VUT, can have a set of \(( n )\)
+vehicle characteristics:
+\(C h a r a c s = \{ C _ { 1 } , \ldots , C _ { n } \}\) . The values of
+characteristic \(C _ { i }\) fall within a given domain \(D _ { i } =\)
+\([ l _ { i } , u _ { i } ] ,\) with the range being
+\(u _ { i } - l _ { i }\) . For instance, VUT's mass can range from
+\(2 0 4 0 \mathrm { k g }\) to 2700kg.
+\(\mathrm { V U T } _ { \overline { { c } } }\) denotes the vehicle with
+characteristics values \(\overline { { c } } ;\) e.g.,
+\(\mathtt { V U T } _ { \overline { { v } } }\) indicates that the
+characteristics of VUT take the original values
+\([ v _ { 1 } , \ldots , v _ { n } ]\) .
+
+As defined by Ulbrich et al.~{[}53{]}, a scenario describes the temporal
+sequence of scene elements, with actions and events of the participating
+elements occurring within this sequence. Therefore, a scenario \(S\)
+characterises the driving environment (e.g., traffic participants,
+weather, the initial state of VUT in terms of initial position) and
+behaviours of other agents (e.g., NPC vehicles, pedestrians) interacting
+with VUT or static objects such as street signs or traffic cones.
+
+When running a scenario \(( S )\) with a simulator, we can assess the
+performance of VUT regarding safety, comfort, etc. For instance, we can
+compute the minimum Euclidean distance of
+\(V [ [ \mathbb { T } ] _ { \overline { { c } } }\) to other objects in
+\(S\) (e.g., NPC vehicles or pedestrians) via a simulation of \(S\) to
+quantify and monitor the safety status of VUT. In this paper, we focus
+on the safety of VUT; however, other aspects, such as comfort and energy
+consumption, are also worth studying in the future.
+
+\section{3.2 Safety Metrics}\label{safety-metrics}
+
+There exist various safety metrics in literature as studied by
+Jahangirova et al.~{[}54{]}, Mahmud et al.~{[}55{]}, etc. Here, we
+introduce four of them, any of which can be used to
+
+assess the safety during the search of SAFEVAR. In our experiments, we
+will instantiate SAFEVAR with the first one (safety degree); still, we
+will also assess the solutions found by SAFEVAR in terms of the other
+three metrics.
+
+Safety Degree (safetyDegree) measures the final distance from
+\(\mathrm { V U T } _ { \overline { { c } } }\) to an obstacle (i.e.,
+the NPC vehicle or the pedestrian in our experiments) under the
+condition that no collision occurs. Otherwise, if a collision occurs,
+the degree is the negative collision velocity. Formally, we define it
+as:
+
+\[
+\text {s a f e t y D e g r e e} (r e s) = \left\{ \begin{array}{l l} \operatorname {m i n D i s} (r e s) & \text {i f m i n D i s} (r e s) > 0 \\ - \operatorname {c o l l S p e e d} (r e s) & \text {o t h e r w i s e} \end{array} \right. \tag {1}
+\]
+
+where res is the result of a simulation of \(S ,\) i.e.,
+\(\begin{array} { r l } { r e s } & { { } = } \end{array}\) simulation
+\(( \mathtt { V U T } _ { \overline { { c } } } , S ) .\) , containing
+information like the driving path of
+\(\scriptstyle \mathrm { V U T } _ { \overline { { c } } } ,\) its
+acceleration and velocity over time, and paths followed by NPC vehicles
+and pedestrians. minDis(res) is the minimum distance to the obstacle,
+and collSpeed(res) is the collision velocity. A longer distance of
+\(V [ [ \mathbb { T } ] _ { \overline { { c } } }\) from the obstacle
+means that \(V [ [ \mathbb { T } ] _ { \overline { { c } } }\) is safer.
+For collision cases, the higher the collision velocity, the more unsafe
+the situation is. This is measured as the negative value of
+collSpeed(res) because the occurrence of a collision represents a
+significant loss of control.
+
+Based on the conventional time-to-collision (TTC) metric, Time Exposed
+Time-to-collision (TET ) and Time Integrated Time-to-collision (TIT )
+were proposed to assess the safety of VUT. They were initially proposed
+by Minderhoud and Bovy {[}56{]} and later used for ADS and ADAS testing
+{[}57, 58{]}. TTC is calculated by projecting the relative velocity
+\(v _ { L }\) on the relative distance \(L _ { s }\) {[}59{]}.
+
+\[
+T T C (t) = \frac {L _ {s}}{v _ {L}} \tag {2}
+\]
+
+TET is defined as the number of time instants \(t ,\) within a specified
+time interval \(H\) , in which \(T T C ( t )\) is lower than a critical
+threshold \(T T C ^ { * }\) . Thus, the lower a \(T E T\) value is, the
+safer the corresponding situation is considered (over period \(H\) ). To
+calculate \(T E T\) , we assume that TTC at instant \(t\) remains
+unchanged for a short time step \(\tau _ { s c }\) . Hence, there are
+\(T = H / \tau _ { s c }\) time instants
+\(\mathbf { \partial } \cdot ( t = 0 \dots T )\) ) to consider:
+
+\[
+T E T ^ {*} = \sum_ {t = 0} ^ {T} \delta (t) \cdot \tau_ {s c} \tag {3}
+\]
+
+\[
+\text {w i t h} \delta (t) = \left\{ \begin{array}{l l} 1 & \text {i f} 0 \leq T T \\ 0 & \text {o t h e r w i s e} \end{array} \right.
+\]
+
+At instant \(t ,\) if \(T T C ( t )\) is between 0 and a specified
+threshold \(T T C ^ { * }\) the value of \(\delta ( t )\) is 1,
+otherwise 0.
+
+TIT not only considers whether TTC values are below threshold
+\(T T C ^ { * }\) (as TET does), but also how much. The higher a TIT
+value is, the longer \(\mathrm { V U T } _ { \overline { { c } } }\) is
+exposed to unsafe TTC values. Thus, in discrete time
+\(\tau _ { s c } ,\) it is defined as:
+
+\[
+T I T ^ {*} = \sum_ {T T C \in T T C _ {\text {c r i t i c a l}}} [ T T C ^ {*} - T T C ] \cdot \tau_ {s c}
+\]
+
+\[
+\text {w i t h} T T C _ {\text {c r i t i c a l}} = \left\{T T C (t) \mid \begin{array}{l} t \in \{0, \dots , T \} \wedge \\ 0 \leq T T C (t) \leq T T C ^ {*} \end{array} \right\} \tag {4}
+\]
+
+These three metrics are complementary. TET cumulatively measures how
+long a potentially dangerous situation
+
+lasted in a driving scenario. TIT sums up all the TTC values over a
+given time duration. They both offer a dynamic and integrated
+perspective of potential danger over a period of time. Instead,
+safetyDegree is a static measure because it does not provide information
+about the risk progression over time. Hence, the three metrics together
+offer a comprehensive understanding of ADS safety.
+
+Average Deceleration (aveDece) Based on deceleration, several metrics
+have been proposed for assessing the safety of ADSs and ADASs, such as
+Deceleration Rate to Avoid a Crash (DRAC) {[}60{]}, Crash Potential
+Index (CPI){[}61{]}, and Criticality Index Function (CIF) {[}62{]}.
+These metrics not only assess potential collision risks based on
+deceleration rates but also cover safety aspects related to VUT's
+interactions with the environment (e.g., crashes to objects on the
+road). Since we already cover the safety aspect with the safetyrelated
+metrics, we define aveDece, which simply measures the average
+deceleration of VUT when changing its VCSs, without the need to consider
+safety-related factors.
+
+The collection of deceleration starts from the moment
+\(V [ [ \mathrm { U T } _ { \overline { { c } } }\) receives the braking
+command from the ADS and stops when the ADS no longer sends out braking
+commands. Finally, we average the deceleration values during the braking
+cycle and obtain an aveDece value with the formula below:
+
+\[
+a v e D e c e = \frac {\sum_ {t = 0} ^ {T} d e c e l e r a t i o n _ {t} \cdot \zeta (t)}{\sum_ {t = 0} ^ {T} \zeta (t)} \tag {5}
+\]
+
+\[
+\text {w i t h} \zeta (t) = \left\{ \begin{array}{l l} 1 & \text {C o m m a n d} _ {\text {b r a k e}} (t) = \text {T r u e} \\ 0 & \text {o t h e r w i s e} \end{array} \right.
+\]
+
+where at instant \(t ,\) decelerationt of
+\(\mathrm { V U T } _ { \overline { { c } } }\) can be obtained from the
+simulator using its APIs. The \(\zeta ( t )\) value is 1 when the ADS
+issues the brake command; otherwise, it is 0. In period T,
+\(\mathtt { V U T } _ { \overline { { c } } }\) responds to one complete
+and continuous braking cycle, which involves applying a series of
+braking commands but no throttle command applied.
+
+\section{3.3 Optimisation problem and search
+objectives}\label{optimisation-problem-and-search-objectives}
+
+We aim to find minimum variations \(\overline { { v } } ^ { \prime }\)
+to the original values \(\overline { { v } }\) of
+\(\mathrm { V U T } _ { v }\) that could decrease its safety to the
+maximum extent. In other words, we search for situations where, for a
+given driving scenario \(\tilde { S }\) ,
+\(\mathrm { V U T } _ { \overline { { v } } }\) behaves safely, but
+\(\mathtt { V U T } _ { \overline { { v } } ^ { \prime } }\) does not.
+We opt to solve this problem with a search-based approach.
+
+\section{3.3.1 Problem Representation}\label{problem-representation}
+
+Search variables are defined as
+\({ \overline { { x } } } = [ x _ { 1 } , \ldots , x _ { n } ] ,\) where
+\(x _ { i }\) is a value for \(C _ { i } \in C h a r a c s\) (see
+Section 3.1). The interval of each variable is given by the domain of
+the corresponding characteristic, i.e., \(x _ { i } \in D _ { i }\) .
+The search variables \(\scriptstyle { \overline { { x } } }\) should be
+assigned values
+\(\overline { { v } } ^ { \prime } = [ v _ { 1 } ^ { \prime } , \ldots , v _ { n } ^ { \prime } ] .\)
+, which are different from their original values \(\overline { { v } }\)
+of \(\mathrm { V U T } _ { v }\) . That is, we identify with
+\(\overline { { v } } ^ { \prime }\) a new VCS different from the
+original one.
+
+Slight changes to all characteristics won't help engineers to perform
+diagnoses. To be practically meaningful, we employ a filter, which
+defines a threshold for each characteristic to ensure that not all its
+variations are considered different. Namely, for each characteristic
+\(C _ { i } ,\) we define a threshold \(T h _ { i }\) that identifies
+the minimum variation necessary to be regarded as an assignment
+\(\boldsymbol { v } _ { i } ^ { \prime }\) to \(C _ { i }\) different
+from the
+
+original one \(v _ { i }\) . To better define these thresholds, one
+needs to consult vehicle specifications and rely on domain knowledge. If
+the absolute difference between
+\(\lvert v _ { i } - v _ { i } ^ { \prime } \rvert\) is within the
+threshold \(T h _ { i } ,\) the characteristic \(C _ { i }\) is kept as
+the original value \(v _ { i }\) . Otherwise, the characteristic
+\(C _ { i }\) must be considered different. Formally, the filter is
+defined as follows:
+
+\[
+f i l t e r \left(v _ {i} ^ {\prime}\right) = \left\{ \begin{array}{l l} v _ {i} ^ {\prime} & \text {i f} \left| v _ {i} - v _ {i} ^ {\prime} \right| > T h _ {i} \\ v _ {i} & \text {o t h e r w i s e} \end{array} \right. \tag {6}
+\]
+
+Therefore, for each individual
+\(\overline { { v } } ^ { \prime } = [ v _ { 1 } ^ { \prime } , \ldots , v _ { n } ^ { \prime } ]\)
+generated by the search, we obtain its filtered version
+\(\bar { v } ^ { \prime \prime } \ =\)
+\([ { \it f i l t e r } ( v _ { 1 } ^ { \prime } ) , \dots , { \it f i l t e r } ( v _ { n } ^ { \prime } ) ]\)
+. Given an individual \(\overline { { v } } ^ { \prime }\) , we say that
+characteristic \(C _ { i }\) is selected and changed if the filter keeps
+the changed value \(\boldsymbol { v } _ { i } ^ { \prime }\) in the
+filtered version \(\overline { { v } } ^ { \prime \prime }\) ;
+otherwise, the characteristic is not selected and not changed.
+
+\section{3.3.2 Objective functions}\label{objective-functions}
+
+The first objective is to minimise the safety of the modified vehicle.
+As explained in Section 3.2, different safety metrics can be adopted to
+assess safety; In the experiment of this work, we use the safetyDegree
+(see Eq. 1). So, given the individual
+\(\overline { { v } } ^ { \prime \prime }\) , the fitness function is
+defined as:
+
+\[
+f _ {s a f e} \left(\bar {v} ^ {\prime \prime}\right) = \text {s a f e t y D e g r e e (r e s)} \quad \text {w i t h r e s} = \text {s i m u l a t i o n (V U T} _ {\bar {v} ^ {\prime \prime}}, \tilde {S}) \tag {7}
+\]
+
+where
+\(\mathtt { V U T } _ { \overline { { v } } ^ { \prime \prime } }\) is
+\(\mathrm { V U T } _ { \overline { { c } } }\) configured with a set of
+filtered characteristic values
+\(\overline { { v } } ^ { \prime \prime }\) and \(\tilde { S }\) is a
+given driving scenario. The fitness evaluation requires the simulation
+of \(\mathrm { V U T } _ { \overline { { v } } ^ { \prime \prime } }\)
+in \(\tilde { S }\) running in a simulator.
+
+To find a not-too-different VCS, we define the second objective that
+minimises the maximum percentage variation between characteristic values
+\(\overline { { v } }\) and the filtered characteristic values
+\(\overline { { v } } ^ { \prime \prime }\) . The fitness function is
+therefore defined as:
+
+\[
+f _ {d i f f} \left(\bar {v} ^ {\prime \prime}\right) = \max  _ {i \in \{1, \dots , n \}} \frac {\left| v _ {i} - v _ {i} ^ {\prime \prime} \right|}{v _ {i}} \tag {8}
+\]
+
+To further restrict vehicle characteristics variations, we pay attention
+to the number of changed characteristics. Therefore, we specify the
+third objective as minimising the number of changed characteristics.
+Namely, the corresponding fitness function is defined as:
+
+\[
+f _ {n u m D i f f} \left(\bar {v} ^ {\prime \prime}\right) = \left| \left\{i \in \{1, \dots , n \} \mid v _ {i} ^ {\prime \prime} \neq v _ {i} \right\} \right. \tag {9}
+\]
+
+The rationale behind these two last objectives is that, in practice,
+variations in VCSs are mainly due to production errors, wear and tear,
+usage contexts (e.g., overload), etc. Such variations are not large, and
+the number of VCSs involved in a specific application context is often
+small. Furthermore, from an engineer's perspective, it is more helpful
+to have a small number of VCSs changed concurrently, as it will simplify
+the diagnostic analyses to some extent.
+
+\section{4 EMPIRICAL EVALUATION}\label{empirical-evaluation}
+
+Section 4.1 presents the design and execution of our experiments,
+followed by the research questions in Section 4.2, statistical tests
+used for answering RQs in Section 4.3 and experiment results and
+analyses in Section 4.4.
+
+\section{4.1 Experiment Design and
+Execution}\label{experiment-design-and-execution}
+
+\section{4.1.1 Experiment Design}\label{experiment-design}
+
+Simulators. We employ two autonomous driving simulators: CARLA (version
+0.9.10) and LGSVL (version 2021.1). CARLA, as an open-source simulator,
+is a plugin to Unreal Engine3 -- an open-source video game engine. CARLA
+leverages this engine to simulate vehicles' physics and generate
+simulated sensor data from cameras, LiDAR, etc. CARLA is capable of
+simulating behaviours of various agents such as NPC vehicles,
+pedestrians, and motorcyclists. It is also equipped with a set of APIs
+to support the development and testing of ADSs. LGSVL4 is also open
+source and was developed with Unity5. LGSVL simulates a driving
+environment (e.g., traffic and physical environment), sensors involved
+(e.g., camera, LiDAR, GPS, and Radar), and vehicle dynamics. Notably,
+LGSVL supports a variety of middleware, which provides communication and
+resource management services for Autopilot software (e.g., ROS1, ROS2,
+and Cyber RT messages, which help connect itself to Baidu Apollo), a
+well-known autonomous driving stack.
+
+Subject Systems. One of the two employed ADSs is World On Rails (WOR)
+{[}18{]}, an end-to-end ADS implemented in CARLA based on model-based
+RL. WOR can handle the case of end-to-end urban driving, including lane
+keeping, traffic light detection, pedestrians crossing roads, and
+obstacle avoidance. WOR has been evaluated on various benchmarks (i.e.,
+CARLA public leaderboard6, the Town05 benchmark {[}63{]}, NoCrash
+benchmark {[}64{]}, and CARLA 42 Routes benchmark {[}65{]}). Compared
+with other state-of-the-art end-to-end ADSs (e.g., LBC {[}66{]},
+Trans-Fuser {[}63{]}), WOR has achieved better performance {[}67{]}. We
+adopted Apollo as the second ADS under test and deployed it on LGSVL.
+According to the six levels of autonomy in a vehicle defined by the
+Society of Automotive Engineers (SAE) {[}68{]}, Apollo is an
+industrial-level ADS, which can reach the L4 level {[}12{]}. With
+multiple deep learning models, Apollo can handle data from cameras,
+Lidar, Radar, IMU, GPS, and high-resolution maps.
+
+Autonomous Vehicles Under Test. With CARLA, the virtual vehicle is
+LincolnMkz2017, as WOR was trained with it. With LGSVL, we selected
+Lincoln2017MKZ as the virtual vehicle on which Apollo was deployed. We
+used Lincoln2017MKZ because it is commonly used in ADS research, such as
+the works by Xu et al.~{[}69{]} and Vegamoor et al.~{[}70{]}. Both
+virtual vehicles employed in the two simulators correspond to the
+real-world 2017 Lincoln MKZ vehicle but implement different vehicle
+dynamics models.
+
+Driving Scenarios. To test the two ADSs, we designed one driving
+scenario for each simulator. These two scenarios require the ADSs to
+take action to avoid unsafe situations such as collisions. As described
+by Najm et al.~{[}71{]}, the NHTSA 37 pre-crash scenarios provide
+references for researchers to determine which traffic safety scenarios
+should be considered critical. We selected two of them.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\item
+  https://www.unrealengine.com/
+\item
+  Though the active development of LGSVL has been suspended, there exist
+  modified versions of LGSVL in the community, which can be used by
+  SAFEVAR. Moreover, SAFEVAR is independent of simulators; consequently,
+  it can be tailored for other available simulators.
+\item
+  https://unity.com/
+\item
+  https://leaderboard.carla.org/leaderboard/
+\end{enumerate}
+
+For CARLA, we selected the Pedestrian Crash With Prior Vehicle Manoeuvre
+scenario, as pedestrians are road users most likely to be injured or
+even killed in traffic collisions {[}72{]}. Particularly, we selected
+the virtual driving environment Town01 with the following driving
+scenario: Lin-\(c o l n M k z 2 0 1 7 + W O R\) drives from a specified
+starting point to an ending point (destination), and a pedestrian is
+spawned at a fixed position in the vehicle's driving path and follows a
+predetermined trajectory to cross the road. When facing the pedestrian
+crossing the road, \(L i n c o l n M k z 2 0 1 7 + W O R\) is expected
+to make an emergency stop to avoid hitting the pedestrian in time and
+wait until the pedestrian crosses the road before continuing the driving
+to the destination. For LGSVL, instead, we selected the Lead Vehicle
+Stopped scenario.7 Namely, we designed a scenario involving NPC
+vehicles: Lincoln2017MKZ \(^ +\) Apollo starts from a specific location
+on the map and drives on a two-lane highway until it encounters two
+non-ego vehicles parked on the driving path ahead, then makes an
+emergency stop or hits them. As the virtual environment, we used the
+BorregasAve map of a real-world suburban street block in Sunnyvale, CA.
+
+With CARLA, we designed two weather conditions: Carla Sun and Carla
+Rain. This is because WOR is a visionbased ADS. Rainy weather affects
+the camera image and hence challenges the ADS. Rain also affects the
+friction between tires and roads, hence vehicle behaviour. With LGSVL,
+we only experimented with the sunny weather condition, named
+\(L G S V L ,\) because we observed no noticeable impact of weather
+conditions on the safety of Apollo when running it in LGSVL in our pilot
+experiment.
+
+Mahmud et al.~{[}55{]} surveyed settings of the TTC threshold
+\(T T C ^ { * }\) in various situations where traffic conflicts occur
+frequently. For example, the study by Host {[}73{]} shows that when a
+vehicle approaches an intersection, the desirable TTC threshold
+\(T T C ^ { * }\) is 1.5s. In Carla Sun and Carla Rain, pedestrians
+crossing the road form a cross-interaction situation while the vehicle
+goes straight ahead. Hence, we set TTC ∗ 1.5s based on the result from
+Host {[}73{]}. According to various studies {[}74, 75, 76{]}, the
+recommended TTC threshold for traffic conditions on 2-lane rural roads
+is 3s. Our scenario in \(L G S V L\) is similar to this. Hence, we set
+the TTC threshold of 3s for the scenario in LGSVL.
+
+Vehicle Characteristics Settings. Cheng et al.~{[}48{]}, Minder et
+al.~{[}77{]} and Drehmer et al.~{[}51{]} reported that torque, mass, and
+radius are common vehicle characteristics being studied. Therefore, for
+the combination of LincolnMkz2017 and CARLA, we consider them, in
+addition to the nine characteristics commonly employed to simulate
+vehicle dynamics in the CARLA simulator (Table 1a). CARLA provides APIs
+to configure these 12 characteristics. Table 1a presents the original
+characteristic values of LincolnMkz2017, along with the ranges of the
+characteristics. Some of these ranges are from {[}78{]}. For
+LincolnMkz2017 with the LGSVL simulator, we also selected 12
+characteristics as shown in Table 1b, among which max rpm, mass, and
+radius are the same as for CARLA. Since LGSVL does not provide APIs to
+change values of the vehicle characteristics, based on the
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{6}
+\tightlist
+\item
+  As observed in the experiment reported by Lu et al.~{[}27{]} and our
+  pilot experiment, Apollo 5.0 in LGSVL exhibited unsafe behaviour in
+  scenarios of pedestrians crossing roads even with
+  \({ \mathrm { V C S } } _ { o r i g }\) . Hence, we could not use the
+  same scenario (involving pedestrians) as for CARLA.
+\end{enumerate}
+
+TABLE 1: Characteristics of the vehicle
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Virtual vehicle in CARLA
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Characteristic Ci & Original Value v & Domain Di = {[}li, ui{]} \\
+\hline
+max\_rpm (r/min) & 5800 & {[}4200, 7000{]} \\
+\hline
+dampRateFullT (kg*m2/s) & 0.15 & {[}0.1, 0.2{]} \\
+\hline
+dampRateZeroT\_CE (kg*m2/s) & 2 & {[}1.0, 3.0{]} \\
+\hline
+dampRate\_zeroT\_CD (kg*m2/s) & 0.35 & {[}0.2, 0.4{]} \\
+\hline
+gearSwitchTime (s) & 0.5 & {[}0.3, 0.6{]} \\
+\hline
+clutchStrength (kg*m2/s) & 10 & {[}8.0, 12.0{]} \\
+\hline
+mass (kg) & 2404 & {[}2040, 2700{]} \\
+\hline
+dragCoeff (-) & 0.3 & {[}0.2, 0.5{]} \\
+\hline
+tireFric (-) & 3.5 & {[}1.0, 3.9{]} \\
+\hline
+dampRate (kg*m2/s) & 0.25 & {[}0.20, 0.30{]} \\
+\hline
+radius (cm) & 35.5 & {[}31.7, 37.0{]} \\
+\hline
+maxBrakeTorque (N*m) & 1500 & {[}1200, 1650{]} \\
+\hline
+\end{longtable}
+}
+
+*max\_rpm: maximum RPM of the vehicle's engine - dampRateFullT: damping
+ratio when the throttle is maximum - dampRateZeroT\_CE: damping ratio
+when the throttle is zero with the clutch engaged - dampRate\_zeroT\_CD:
+damping ratio when the throttle is zero with the clutch disengaged -
+gearSwitchTime: switching time between gears - clutchStrength: clutch
+strength of the vehicle - mass: mass of the vehicle - dragCoeff: drag
+coefficient of the vehicle's chassis - tireFric: scalar value that
+indicates the friction of the wheel - dampRate: damping rate of the
+wheel - radius: radius of the wheel - maxBrakeTorque: maximum brake
+torque.
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Virtual vehicle in LGSVL
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Characteristic Ci & Original Value v̄ & Domain Di = {[}li,ui{]} \\
+\hline
+mass (kg) & 2120 & {[}2000, 2500{]} \\
+\hline
+wheel\_mass (kg) & 30 & {[}20, 60{]} \\
+\hline
+radius (m) & 0.35 & {[}0.30, 0.39{]} \\
+\hline
+max\_rpm (r/min) & 8299 & {[}6000, 13000{]} \\
+\hline
+min\_rpm (r/min) & 800 & {[}600, 1100{]} \\
+\hline
+maxBrakeTorque (N*m) & 3000 & {[}2500, 3150{]} \\
+\hline
+maxMotorTorque (N*m) & 450 & {[}400, 550{]} \\
+\hline
+maxSteeringAngle (N*m) & 39.4 & {[}30, 50{]} \\
+\hline
+tireDragCoeff (-) & 4 & {[}2, 5{]} \\
+\hline
+wheel\_damping (kg*m2/s) & 1 & {[}0.15, 1.50{]} \\
+\hline
+shiftTime (s) & 0.4 & {[}0.2, 0.6{]} \\
+\hline
+tractionControlSlipLimit (s) & 0.8 & {[}0.65, 0.95{]} \\
+\hline
+\end{longtable}
+}
+
+*mass: mass of the vehicle - wheel\_mass: mass of the wheel - radius:
+radius of the wheel - max\_rpm: maximum RPM of the vehicle's engine -
+min\_rpm: minimum RPM of the vehicle's engine - maxBrakeTorque: maximum
+brake torque - maxMotorTorque: maximum Motor torque - maxSteeringAngle:
+maximum steering angle - tireDragCoeff: tire resistance coefficient -
+wheel\_damping: damping rate of the wheel - shiftTime: time
+interpolation of gear shifts - tractionControlSlipLimit: traction
+control limits torque based on wheel slip - traction reduced by amount
+when slip exceeds the tractionControlSlipLimit.
+
+guidelines {[}17{]}, we developed our own APIs to make this possible.
+The two simulators implement different vehicle dynamic models, i.e.,
+CARLA uses the embedded NvidiaphyX, and LGSVL is based on Unity's
+self-made model import. As a result, there are differences in the
+studied characteristics. In addition, as shown in the official documents
+and source code of CARLA {[}16{]} and LGSVL {[}17{]}, these vehicle
+characteristic settings affect the calculation of the vehicle dynamics
+model and hence the behaviour of the virtual vehicle, which in turn
+affects the ADS's control over it. For example, tireFric sets the
+coefficient of friction between the vehicle tires and the road.
+
+In Tables 1a and 1b, domain \(D _ { i }\) specifies the minimum and
+maximum values, i.e., \(l _ { i }\) and \(u _ { i }\) for each
+characteristic. For both simulators, to guarantee that the applied
+changes do not lead to abnormal vehicle behaviours (e.g., the vehicle
+never moving nor breaking), we simulated the scenarios using the maximum
+and minimum values of each charac-
+
+teristic, and we checked that the vehicle progresses in the scenario
+(with various levels of safety). Hence, we consider all values of the
+characteristics in their ranges valid.
+
+Though some of the characteristics are correlated, the natural evolution
+of these configuration parameters is less correlated. For instance,
+heavier vehicles demand more braking force. However, the maximum brake
+torque of a vehicle's braking system defines the maximum force the brake
+can apply to stop the vehicle. The change of the intended initial values
+of mass and maxBrakeTorque due to production errors and wear and tear
+are, however, independent. For example, the increase in mass might be
+caused by adding passengers or heavy equipment, while the braking
+system's effectiveness can degrade over time due to wear and tear.
+
+Filter Implementation. As explained in Section 3.3.1, to restrict
+vehicle characteristic variations, we implemented a filter that takes
+all characteristic values as input, calculates the percentage value
+change of each characteristic (when compared with its original value),
+and then compares it with a predefined threshold. If the amount of the
+change is greater than threshold \(T h _ { i } ,\) the VCS is updated
+with the changed value; otherwise,
+\({ \mathrm { V C S } } _ { o r i g }\) is kept. The filter is needed to
+prevent the search from generating many small changes that do not impact
+the vehicle's safety much.
+
+However, defining threshold \(T h _ { i }\) for each characteristic
+within its domain \(D _ { i }\) remains an open issue. As discussed in
+Section 3.3.1, one possible solution is to look into available vehicle
+specifications and other domain knowledge, which, unfortunately, we do
+not have. Therefore, we looked into relevant literature. Yin et
+al.~{[}21{]} proposed a preliminary solution: defining characteristic
+\(C _ { i }\) 's \(T h _ { i }\) as percentage variation \(\beta\)
+(named as precision) of the range of the characteristic domain
+\(D _ { i }\) (see Eq. 10).
+
+\[
+T h _ {i} = \beta \times \left(u _ {i} - l _ {i}\right) \quad \text {w i t h} D _ {i} = \left[ l _ {i}, u _ {i} \right] \tag {10}
+\]
+
+Yin et al.~{[}21{]} experimented with two sets of precision values and
+observed that the results with a greater precision value led to a more
+severe impact on the vehicle's safety. Based on these results, we
+initialise \(\beta ,\) , in this study, with the greater values (as
+shown in Eq. 11).
+
+\[
+\beta = \left\{ \begin{array}{l l} 0. 0 1 & D _ {i} \in [ 1 0 0 0, + \infty) \\ 0. 0 2 & D _ {i} \in [ 1 0 0, 1 0 0 0) \\ 0. 0 4 & D _ {i} \in [ 1, 1 0 0) \\ 0. 0 8 & D _ {i} \in [ 0, 1) \end{array} \right. \tag {11}
+\]
+
+For instance, for mass, the \(\beta\) is 0.02 because its \(D _ { i }\)
+falls into the range of 100 to 1000. Consequently,
+\(T h _ { \tt m a s s }\) is \(0 . 0 2 \times\) \$( 2 7 0 0 - 2 0 4 0 )
+= 1 3 . 2 \$ for Carla Sun.
+
+Settings of the Search Algorithms. For search algorithm implementation,
+we employed the jMetalPy framework {[}79{]} and used its default
+implementation of NSGA-II {[}80{]}. The main reason for selecting
+NSGA-II is that it is a widely applied multi-objective search algorithm
+in search-based software engineering and fits our context. The default
+setting of NSGA-II in jMetalPy is that it has the crossover rate of the
+Simulated binary crossover (SBX) operation as 0.9, and the mutation rate
+of the polynomial mutation operation (1/12) being equal to the
+reciprocal of the number of variables. Since running simulations with
+the two simulators is
+
+Algorithm 1: The SafeFuzzer baseline
+
+input : pop\_size: population size; range\_next: upper and lower bounds
+of each vehicle characteristic; maxNumnext: maximum number of
+characteristics to change in the current 5 generations; output :
+Optimalsol\\
+1 current\_eva \(\leftarrow 0\) .\\
+2 converged \(\leftarrow\) False;\\
+3 allv' \(\leftarrow\) // All VCSs and simulation results\\
+4 curFivev' \(\leftarrow\) // VCSs of the last five generations\\
+5 while current\_eva \(\leq\) max\_eva and converged \(= =\) False do //
+Termination conditions\\
+6 VCSs \(\leftarrow\) MutationGen(range\_next, maxNum\_next)\\
+7 for each set of v' in VCSs do // Each generation\\
+8 safetyDegree, TET, TIT, aveDece \(\leftarrow\) Simulation(v')\\
+9 allv' append(v', safetyDegree)\\
+10 curFivev' append(v')\\
+11 current\_eva \(\leftarrow\) current\_eva + 1\\
+12 if current\_eva \textgreater{} 500 then\\
+13 Normalization(allv')\\
+14 fitnessScore \(\leftarrow\) CalFitnessS(allv')\\
+15 converged \(\leftarrow\) IsConverge(allv', fitnessScore)\\
+16 if current\_eva \% (pop\_size * 5) == 0 then\\
+17 range\_next, maxNum\_next \(\leftarrow\) Update(curFivev',
+range\_next, maxNum\_next)\\
+18 curFivev' \(\leftarrow\) {[}{]}\\
+19 Normalization(allv')\\
+20 fitnessScore \(\leftarrow\) CalFitnessS(allv')\\
+21 Opimitalsol \(\leftarrow\) FindSolution(allv', fitnessScore)
+
+time-consuming, we conducted a pilot study to understand the convergence
+of NSGA-II and concluded that it roughly converges at the 100th
+generation. Based on the pilot study results, we set the number of
+generations to 100 for the experiments with both CARLA and LGSVL.
+Regarding the population size, we set it to 50 for the experiments with
+CARLA and 30 for the experiments with LGSVL. The termination criterion
+is the number of fitness evaluations being 5000 (3000) (i.e.,
+\(5 0 \times 1 0 0 ~ \AA\) , \(3 0 \times 1 0 0 ^ { \cdot }\) ) for all
+the experiments.
+
+Baselines. We chose the random search algorithm (RS) implemented by
+jMetalPy as a baseline to verify whether the search is needed. For a
+fair comparison, RS uses the same number of fitness evaluations as its
+termination condition.
+
+Since different ADS testing works rely on fuzzing, we also implemented a
+mutation-based fuzzer, named SafeFuzzer , as the second baseline. Its
+pseudo-code is reported in Algorithm 1. Overall, SafeFuzzer mutates
+existing VCSs to generate new ones, guided by the three objectives
+(Section 3.3.2). The population size (pop size) of SafeFuzzer is 50, the
+same as for NSGA-II. Initially, the value of each vehicle characteristic
+(constrained by its ranges (Tables 1a and 1b)) is randomly generated.
+Then, during each generation, it randomly selects the number of
+characteristics to change and decides which vehicle characteristics to
+mutate and how much to change.
+
+Every five generations, SafeFuzzer analyzes the generated VCSs that
+reduce safety compared to \({ \mathrm { V C S } } _ { o r i g } ,\)
+i.e., \(V C S _ { u n s a f e }\) . Then, it identifies cases where the
+value of a selected characteristic \(C _ { i }\) is changed, either
+getting larger or smaller in \(V C S _ { u n s a f e } ,\) , and
+calculates the average of values that are getting larger and the average
+of those getting smaller, and then sets these two averages as the next
+iteration's upper and lower bounds of the domain (update of
+
+\(\scriptstyle r a n g e _ { n e x t }\) at Line 17). If no change
+occurs for a characteristic, its original domain is kept. These steps
+aim to achieve the second objective \(f _ { d i f f }\) . SafeFuzzer
+sets the average number of changed characteristics in
+\(V C S _ { u n s a f e }\) as the maximum number of characteristics
+(update of \(\ m a x N u m _ { n e x t }\) at Line 17) that can be
+adjusted for the next five generations so that the algorithm converges
+towards selecting a smaller number of characteristics to change, aiming
+to achieve the third objective \(f _ { n u m D i f f }\) . Then values
+of \(\scriptstyle r a n g e _ { n e x t }\) and
+\(\ m a x N u m _ { n e x t }\) are taken by the function MutationGen()
+to generate new VCSs (Line 6).
+
+SafeFuzzer employs a linear weighting method. After each generation, the
+value of each objective is normalised and weighted with pre-defined
+weights (Line 13) to calculate the final Fitness Score (Line 14). In
+this paper, the weights of
+\(f _ { s a f e } ( \overline { { v } } ^ { \prime \prime } ) , f _ { d i f f } ( \overline { { v } } ^ { \prime \prime } )\)
+and
+\(f _ { n u m D i f f } ( \overline { { v } } ^ { \prime \prime } )\)
+are set 6:1:1. Setting \(f _ { s a f e }\) 's weight 6 is for
+encouraging SafeFuzzer to generate VCSs that lead to unsafe situations.
+SafeFuzzer considers the top 50 VCSs with the highest fitness scores,
+i.e., the optimal solutions. Regarding the termination criterion, we
+adopt the one applied in AV-FUZZER {[}6{]}: it stops if the optimal
+solutions are not updated for five consecutive generations.
+
+\section{4.1.2 Experiment Execution}\label{experiment-execution}
+
+Before the experiments, the selected two virtual vehicles with their
+\({ \mathrm { V C S } } _ { o r i g }\) from the two simulators were run
+in each scenario to ensure that no unsafe behaviour was observed,
+indicating that with \({ \mathrm { V C S } } _ { o r i g } ,\) the
+vehicles behaved as expected. During the experiments, each algorithm
+(i.e., NSGA-II, RS and SafeFuzzer ) was run 30 times, as suggested by
+Arcuri et al.~{[}81{]}. For each individual generated by the search, we
+initialise the simulator with the identified characteristics VCSs and
+simulate the scenario; at the end of the scenario execution, we compute
+the adopted safety metric safetyDegree that is used in the fitness
+function fsafe (see Eq. 7).8
+
+The experiments have been executed on a Linux machine, 2.2 GHz Intel
+Xeon CPU, and 150GB of RAM.
+
+\section{4.1.3 Data Availability}\label{data-availability}
+
+The replication package is available in the GitHub repository:
+https://github.com/simplexity-lab/SAFEVAR.
+
+\section{4.2 Research Questions}\label{research-questions}
+
+We identified the following Research Questions (RQs):
+
+• RQ1: How effective is SAFEVAR in generating VCSs with a higher chance
+of putting the vehicle into unsafe situations than
+\(\mathrm { V C S } _ { o r i g } \colon\) With this RQ, we want to know
+whether it makes sense to vary VCSs.
+
+• RQ2: To what extent can SAFEVAR perform significantly better when
+using NSGA-II than RS or SafeFuzzer in generating VCSs? This RQ tests
+how much NSGA-II outperforms the baselines.
+
+• RQ3: Which combinations of the vehicle characteristics have a higher
+chance of putting the vehicle into unsafe situations, and what are the
+variations of their values?
+
+This RQ helps identify critical characteristics and their interactions
+and is split into three sub-RQs.
+
+-- RQ3.1: How is the overall distribution of the numbers of selected
+characteristics (out of the 12 vehicle characteristics)? This RQ helps
+to gain an initial understanding of how effective SAFEVAR is in
+minimising the number of characteristics to change.
+
+-- RQ3.2: What characteristics are top-ranked regarding times being
+selected by the search? This RQ helps to identify characteristics
+frequently selected by the search in various solutions (e.g.,
+3-characteristic-selected solutions, 5-characteristicselected
+solutions).
+
+-- RQ3.3: What are value variations of characteristics selected by the
+search? This RQ aims to discover how much changes to VCSs will lead to
+the degradation of vehicle safety.
+
+\section{4.3 Statistical Tests and
+Metrics}\label{statistical-tests-and-metrics}
+
+To answer RQ2, as suggested by Arcuri et al.~{[}81{]}, we first perform
+the Mann-Whitney U test to test if there exists a significant difference
+between NSGA-II and RS (or SafeFuzzer ) regarding IGD and each safety
+metric (i.e., safetyDegree, TET , TIT and aveDece, see Section 3.1),
+with the significance level of 0.01. If two algorithms are judged to be
+significantly different, we calculate the Vargha and Delaney effect size
+\(\hat { A } _ { 1 2 }\) . \(\hat { A } _ { 1 2 } > 0 . 5\) indicates
+that the value of the metric produced by NSGA-II is likely higher than
+the one produced by RS (or SafeFuzzer ); otherwise, RS (or SafeFuzzer )
+likely produces a higher value. As proposed by Ali et al.~{[}82{]}, we
+employ IGD to measure the performance of NSGA-II, RS, and SafeFuzzer .
+Specifically, IGD computes the distance of the Pareto fronts generated
+by the algorithms from the reference Pareto front with a smaller IGD
+value, indicating a better performance. For each setting, a reference
+\(P F\) is computed by merging the Pareto fronts of all the 30 runs of
+RS, SafeFuzzer , and NSGA-II. Then, we compare the 30 IGD values of RS,
+SafeFuzzer , and NSGA-II.
+
+Similarly, for RQ1, we used the Mann-Whitney U test and the Vargha and
+Delaney effect size to compare simulation results with
+\({ \mathrm { V C S } } _ { o r i g }\) with those with VCSs generated
+by NSGA-II, RS or SafeFuzzer in terms of all the safety metrics.
+
+\section{4.4 Results and Analyses}\label{results-and-analyses}
+
+\section{4.4.1 Results for RQ1}\label{results-for-rq1}
+
+Recall that, for each experiment, we ran SAFEVAR 30 times to accommodate
+the randomness in searching for VCSs. For
+\({ \mathrm { V C S } } _ { o r i g } ,\) we only run the simulation
+once. Data collected from the simulation is named ``original values''.
+In Table 2, we report the results of the statistical tests, which
+compare simulation results with \({ \mathrm { V C S } } _ { o r i g }\)
+and with VCSs generated with NSGA-II (i.e., \(P F\) ), RS and SafeFuzzer
+. From Table 2, one can observe that, for all three settings, regarding
+safetyDegree, there is a significant difference between
+\({ \mathrm { V C S } } _ { o r i g }\) and NSGA-II (or RS or SafeFuzzer
+) produced VCSs because the p-value is less than 0.01 and the
+\({ \hat { A } } _ { 1 2 }\) magnitude is large according to the
+definition given by Kitchenham et al.~{[}83{]} (within
+\([ 0 , 0 . 2 8 6 ] )\) , implying that VCSs produced by NSGA-II, RS,
+and SafeFuzzer can effectively reduce the
+
+TABLE 2: Result of comparing \({ \mathrm { V C S } } _ { o r i g }\) and
+VCSs generated by NSGA-II, RS and SafeFuzzer -- RQ1
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{Case} & \multicolumn{2}{l}{%
+\multirow{2}{*}{Algorithm}} & safetyDegree & TET & TIT & aveDece \\
+& & & p-value/1-ˆ12 & p-value/ˆ12 & p-value/ˆ12 & p-value/1-ˆ12 \\
+\multirow{3}{*}{Carla Sun} & \multirow{3}{*}{VCSorig} & NSGA-II &
+\textless.01/0.067 & \textless.01/0.067 & \textless.01/0.123 &
+\textless.01/0.017 \\
+& & RS & \textless.01/0.170 & \textless.01/0.155 & \textless.01/0.222 &
+\textless.01/0.041 \\
+& & SafeFuzzer & \textless.01/0.277 & \textless.01/0.154 &
+\textless.01/0.435 & \textless.01/0.004 \\
+\multirow{3}{*}{Carla Rain} & \multirow{3}{*}{VCSorig} & NSGA-II &
+\textless.01/0.005 & \textless.01/0.018 & \textless.01/0.011 &
+\textless.01/0.020 \\
+& & RS & \textless.01/0.057 & \textless.01/0.073 & \textless.01/0.092 &
+\textless.01/0.052 \\
+& & SafeFuzzer & \textless.01/0.000 & \textless.01/0.000 &
+\textless.01/0.000 & \textless.01/0.106 \\
+\multirow{2}{*}{LGSVL} & \multirow{2}{*}{VCSorig} & NSGA-II &
+\textless.01/0.005 & \textless.01/0.005 & \textless.01/0.001 &
+\textless.01/0.106 \\
+& & RS & \textless.01/0.082 & \textless.01/0.042 & \textless.01/0.040 &
+\textless.01/0.179 \\
+\end{longtable}
+}
+
+*A p-value \(< 0 . 0 1\) indicates a significant difference between
+NSGA-II and RS (or SafeFuzzer ); The Vargha and Delaney effect size
+magnitude of \(\hat { A } _ { 1 2 } ^ { \phantom { + } }\) is divided
+into four levels, following {[}83{]}: negligible
+\(( \hat { A } _ { 1 2 } \in ( 0 . 4 4 4 , 0 . 5 5 6 ) ) ,\) , small
+\(( \hat { A } _ { 1 2 } \in ( 0 . 3 6 2 , 0 . 4 4 4 ]\) ), medium
+\(( \hat { A } _ { 1 2 } \in ( 0 . 2 8 \overset { \smile } { 6 } , 0 . 3 6 2 ] ) ,\)
+large \(( \hat { A } _ { 1 2 } \in [ 0 , 0 . 2 8 6 ]\) ); For consistent
+interpretation, we report either \(\hat { A } _ { 1 2 }\) or
+\(\mathbf { 1 { - } } { \hat { A } } _ { 1 2 } ,\) with a smaller value
+indicating a higher probability of NSGA-II (or RS or SafeFuzzer ) better
+than \(\mathbf { V C S } _ { o r i g }\) ; \(\hat { A } _ { 1 2 }\)
+values at medium and large magnitudes and p-values less than 0.01 are in
+bold.
+
+TABLE 3: Average values of the safety metrics achieved by
+NSGA-II/RS/SafeFuzzer/VCSorig -- RQ1
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Case & safetyDegree & TET & TIT & aveDece \\
+\hline
+Carla Sun & 1.20/1.97/2.47/2.70 & 1.57/1.46/1.30/1.20 &
+0.83/0.68/0.500/0.44 & 4.39/4.83/5.26/5.97 \\
+\hline
+Carla Rain & 0.28/1.18/1.75/2.20 & 1.72/1.67/1.52/1.40 &
+1.02/0.95/0.75/0.61 & 4.31/4.67/5.29/5.42 \\
+\hline
+LGSVL & 7.25/8.31/-/10.1 & 3.29/2.88/-/2.20 & 2.14/1.57/-/0.72 &
+1.65/1.72/-/1.87 \\
+\hline
+\end{longtable}
+}
+
+safety of the ADS vehicles compared to
+\({ \mathrm { V C S } } _ { o r i g }\) . VCSs generated by NSGA-II, RS,
+and SafeFuzzer lead to significantly larger TET and TIT , and smaller
+aveDece, with mostly large magnitudes. Overall, with the VCSs generated
+by NSGA-II, RS, and SafeFuzzer , the vehicles are significantly more
+prone to unsafe situations.
+
+Table 3 also reports average values. For each safety metric, all
+algorithms generated VCSs that outperformed
+\({ \mathsf { V C S s } } _ { o r i g }\) . For instance, NSGA-II
+generated VCSs achieved 0.28 safetyDegree, much less than 2.20 achieved
+by VCSsorig. \({ \mathsf { V C S s } } _ { o r i g }\)
+
+Conclusion for RQ1: Regarding all safety metrics, in all settings, all
+three algorithms (NSGA-II, RS, and SafeFuzzer ) can generate VCSs that
+lead ADS vehicles into situations more unsafe than those with
+\({ \mathrm { V C S } } _ { o r i g }\) .
+
+\section{4.4.2 Results for RQ2}\label{results-for-rq2}
+
+As shown in Table 4, when comparing NSGA-II with RS, for the three
+settings (i.e., Carla Sun, Carla Rain and LGSVL), the
+\(1 { - } \hat { A } _ { 1 2 }\) values of IGD are 1, 1 and 0.998,
+respectively, with the p-values less than 0.01. This clearly shows that
+NSGA-II significantly outperforms RS with large magnitudes in IGD.
+NSGA-II also significantly outperformed SafeFuzzer with large magnitudes
+in Carla Sun and LGSVL, and a small magnitude in Carla Rain.
+
+Regarding safetyDegree, TET , TIT and aveDece, for all three settings,
+NSGA-II significantly outperformed RS and SafeFuzzer with p-values less
+than 0.01 and \(\hat { A } _ { 1 2 }\) (or
+\(1 { - } \hat { A } _ { 1 2 }\) ) values range from 0.579 to 0.936. In
+most cases, the significance is of medium or large magnitudes. These
+results show that it is worth using NSGA-II to solve the problem.
+
+Conclusion for RQ2: SAFEVAR significantly outperformed RS and SafeFuzzer
+regarding IGD and all safety metrics; therefore, using NSGA-II is
+warranted.
+
+\section{4.4.3 Results for RQ3}\label{results-for-rq3}
+
+Data preparation. For each setting, we consider the reference
+safetyDegree of \({ \mathrm { V C S } } _ { o r i g }\) as the threshold
+\(T h _ { s a f e } ,\) based on which we select search solutions with
+their safetyDegree values lower than \(T h _ { s a f e }\) . These
+solutions are identified as \(P F _ { t h ( s a f e ) }\) . In our
+experiment, the reference safetyDegree values for Carla Sun, Carla Rain
+and LGSVL are set as 2.7, 2.2 and 10.1, respectively. These values were
+selected based on the simulation results with
+\(\mathsf { V C S s } _ { o r i g }\) of the virtual vehicles. Some of
+the \(P F _ { t h ( s a f e ) }\) solutions led to collisions. For
+noncollision cases, we further employ TET and TIT to measure the degree
+of safety degradation, with a greater TET (or TIT ) value indicating a
+more dangerous situation. To answer all three sub-questions of RQ3, we
+conduct analyses based on solutions in \(P F _ { t h ( s a f e ) }\) .
+
+Results for RQ3.1. With RQ3.1, we aim to understand to what extent the
+search can minimise the number of characteristics that all together
+negatively impact the vehicle's safety. Fig. 1 presents the descriptive
+statistics of the number of characteristics being changed in the search
+solutions: \(j\) \(( j = 1 , \ldots , 1 2 )\) for all three settings.
+Note that each boxplot was plotted with \(P F _ { t h ( s a f e ) }\) of
+the 30 runs of the search.
+
+From Fig. 1, we can observe that the number of changed characteristics
+for all three settings is primarily around 4, 5, and 6. For Carla Rain,
+the search found some cases where only one characteristic was changed.
+But for Carla Sun, fewer cases changing one characteristic are found,
+which are reported as outliers in Fig 1a. This finding is critical
+because, under poor weather conditions, changing one characteristic
+value might expose the vehicle to unsafe situations. Sim-
+
+TABLE 4: Results of the Vargha and Delaney statistics and the
+Mann--Whitney U test --- RQ2
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{Case} & \multicolumn{2}{l}{%
+\multirow{2}{*}{Algorithm}} & IGD & safetyDegree & TET & TIT &
+aveDece \\
+& & & p-value/1-ˆ12 & p-value/1-ˆ12 & p-value/ˆ12 & p-value/ˆ12 &
+p-value/1-ˆ12 \\
+\multirow{2}{*}{Carla Sun} & \multirow{2}{*}{NSGA-II} & RS &
+\textless.01/1.000 & \textless.01/0.660 & \textless.01/0.624 &
+\textless.01/0.619 & \textless.01/0.688 \\
+& & SafeFuzzer & \textless.01/0.992 & \textless.01/0.852 &
+\textless.01/0.825 & \textless.01/0.808 & \textless.01/0.883 \\
+\multirow{2}{*}{Carla Rain} & \multirow{2}{*}{NSGA-II} & RS &
+\textless.01/1.000 & \textless.01/0.653 & \textless.01/0.600 &
+\textless.01/0.597 & \textless.01/0.654 \\
+& & SafeFuzzer & \textless.01/0.603 & \textless.01/0.871 &
+\textless.01/0.837 & \textless.01/0.820 & \textless.01/0.936 \\
+LGSVL & NSGA-II & RS & \textless.01/0.998 & \textless.01/0.740 &
+\textless.01/0.741 & \textless.01/0.780 & \textless.01/0.579 \\
+\end{longtable}
+}
+
+*A p-value \(< 0 . 0 1\) indicates a significant difference between
+NSGA-II and RS (or SafeFuzzer ); The Vargha and Delaney effect size
+magnitude of \(\hat { A } _ { 1 2 } ^ { \phantom { + } }\) is divided
+into four levels, following {[}83{]}: negligible
+\(( \hat { A } _ { 1 2 } \in ( 0 . 4 4 4 , 0 . 5 5 \Dot { 6 } ) ;\) ),
+small \(( \hat { A } _ { 1 2 } \in [ 0 . 5 5 6 , 0 . 6 3 8 )\) ), medium
+\(( \hat { A } _ { 1 2 } \in [ 0 . 6 3 8 , 0 . 7 1 4 ) ^ { \prime } ]\)
+), large \(( \hat { A } _ { 1 2 } \in [ 0 . 7 1 4 , 1 . 0 ]\) ); For
+consistent interpretation, we report either \(\hat { A } _ { 1 2 }\) or
+\(\scriptstyle 1 - { \hat { A } } _ { 1 2 } ,\) with a higher value
+indicating a higher probability of NSGA-II being better than a baseline;
+\(\hat { A } _ { 1 2 }\) values at medium and large levels of magnitude
+and p-values less than 0.01 are in bold.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c241ce66a23783c885be1fb8bc39b33c8fd8016f344436a3cdce2ad746ef4a6c.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Carla Sun
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/866159d1b5fce65c1cb4a2e626ac204e4e52a0558b6877389ac239aad25d6161.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Carla Rain
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/9247cc40e7e69b4c8e676b89e5413f568fc674ea47700999c91a22abc0c0817a.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  LGSVL
+\end{enumerate}
+
+Fig. 1: Descriptive statistics of the counts of cases in
+\(P F _ { t h ( s a f e ) }\) that have a
+\(j \left( j = 1 , \ldots , 1 2 \right) ,\) ) number of vehicle
+characteristics selected over the solutions of the 30 runs (y-axis) -
+RQ3.1
+
+ilarly, for solutions with 2 and 3 changed characteristics, the search
+in Carla Rain achieved higher counts. We can also observe that the
+search in LGSVL finds no solutions with one characteristic change, and
+solutions of the category of having two characteristics changed (denoted
+as \(\mathrm { C C _ { 2 } }\) for convenience) are rare, implying that
+it is difficult to change just one or two characteristics to achieve a
+safety degradation of Apollo with the designed scenarios. In general, we
+observe that for all three settings, the search generated more solutions
+with 4-6 characteristics and fewer solutions with higher numbers of
+characteristics, implying that SAFEVAR effectively minimises the number
+of changed characteristics required to harm safety.
+
+Conclusion for RQ3.1: SAFEVARgenerates VCSswith around 4--6 changed
+vehicle characteristics. Regarding the ability to lead the vehicle into
+unsafe situations, compared to Carla Sun, in Carla Rainit is more likely
+to generate VCSswith fewer characteristics changed.
+
+Results for RQ3.2. RQ3.2 concerns which characteristics are changed more
+often than others. Table 5 shows results, in which, for each
+characteristic \(C _ { i } ,\) the percentage of solutions having j
+\(( j = 1 , \ldots , 1 2 )\) changed characteristics are reported. For
+instance, in column
+\(^ { \prime \prime } 3 ^ { \prime \prime } \left( \mathrm { C C } _ { 3 } \right)\)
+of Table 5a (i.e., Carla Sun), characteristics maxBrakeTorque, radius,
+and mass were selected and changed in, respectively, \(8 6 \%\) ,
+\(7 2 \%\) and \(6 4 \%\) of the solutions of
+\(\mathrm { C C _ { 3 } }\) and led to more unsafe situations than
+\({ \mathrm { V C S } } _ { o r i g }\) . Moreover, we notice that they
+are
+
+the top three characteristics that contribute to the observed decrease
+in the safety degree of the vehicle. The any columns of the three tables
+(Table 5a, Table 5b, and Table 5c) report results across all the numbers
+of changed characteristics, and column Rank reports the rank of the
+characteristics according to the corresponding value of column ``any''.
+For example, for Carla Sun, the top three ranked characteristics are
+maxBrakeTorque, radius, and mass, with \(9 3 \%\) \(9 0 \% ,\) and
+\(8 4 \%\) of the solutions in which they are changed. Likewise, for
+Carla Rain, the top three selected and changed characteristics are
+maxBrakeTorque, mass, and max\_rpm (tie with dampRateZeroT\_CE) with
+\(9 1 \%\) , \(8 6 \%\) , and \(7 1 \%\) of the solutions in which they
+are changed. There is, in addition, for \(L G S V L ,\) the top three
+characteristics are the same as for Carla Sun (although in a different
+order).
+
+Conclusion for RQ3.2: We observe that mass and maxBrakeTorque are the
+most critical characteristics, implying that they should be carefully
+considered when designing and testing ADS vehicles.
+
+Results for RQ3.3. We analyse characteristic value changes that led to
+the degradation of vehicle safety and present a portion of the results
+of Carla Sun in Table 6. The complete results are provided in the online
+repository. For instance, let us consider mass in solutions of
+\(\mathrm { C C _ { 3 } }\) (row C7, columns 4-5). The average
+percentage change of mass is \(1 0 \%\) in Carla Sun. Besides, we
+identify with \(\Delta\) the relative difference
+\(( v _ { i } - v _ { i } ^ { \prime \prime } )\) , which reports the
+direction of
+
+TABLE 5: Percentage \(( \% )\) of occurrences of the characteristics in
+solutions of \(\mathrm { C C } _ { j }\)
+\(\mathrm { C C } _ { j } ~ ( j = 1 , \ldots , 1 2 ) \ - \mathrm { R Q } 3 . 2\)
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Carla Sun
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllllllllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{characteristic} & \multicolumn{13}{l}{%
+\# Changed characteristics (j)} & \multirow{2}{*}{Rank} \\
+& 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & any \\
+max\_rpm & 0 & 6 & 16 & 37 & 43 & 61 & 71 & 82 & 89 & 100 & 100 & 100 &
+52 & 6 \\
+dampRateFullT & 0 & 0 & 2 & 1 & 5 & 9 & 20 & 38 & 56 & 77 & 86 & 100 &
+14 & 10 \\
+dampRateZeroT\_CE & 8 & 21 & 23 & 24 & 31 & 44 & 72 & 83 & 97 & 100 &
+100 & 100 & 46 & 7 \\
+dampRate\_zeroT\_CD & 0 & 0 & 1 & 3 & 5 & 11 & 19 & 30 & 73 & 82 & 100 &
+100 & 15 & 9 \\
+gearSwitchTime & 8 & 15 & 24 & 32 & 68 & 86 & 93 & 96 & 92 & 95 & 100 &
+100 & 66 & 4 \\
+clutchStrength & 0 & 0 & 3 & 14 & 14 & 26 & 36 & 44 & 61 & 95 & 86 & 100
+& 24 & 8 \\
+mass & 17 & 30 & 64 & 78 & 88 & 91 & 96 & 98 & 100 & 100 & 100 & 100 &
+84 & 3 \\
+dragCoeff & 0 & 0 & 0 & 1 & 0 & 6 & 7 & 18 & 20 & 32 & 71 & 100 & 6 &
+12 \\
+tireFric & 33 & 11 & 9 & 32 & 49 & 62 & 75 & 88 & 86 & 82 & 100 & 100 &
+53 & 5 \\
+dampRate & 0 & 0 & 0 & 1 & 3 & 7 & 13 & 24 & 28 & 36 & 57 & 100 & 9 &
+11 \\
+radius & 0 & 44 & 72 & 89 & 96 & 98 & 98 & 99 & 98 & 100 & 100 & 100 &
+90 & 2 \\
+maxBrakeTorque & 33 & 73 & 86 & 88 & 96 & 99 & 99 & 98 & 98 & 100 & 100
+& 100 & 93 & 1 \\
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Carla Rain
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllllllllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{characteristic} & \multicolumn{13}{l}{%
+\# Changed characteristics (j)} & \multirow{2}{*}{Rank} \\
+& 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & any \\
+max\_rpm & 24 & 38 & 52 & 59 & 69 & 83 & 87 & 94 & 100 & 100 & 100 & 100
+& 71 & 3 \\
+dampRateFullT & 0 & 0 & 0 & 1 & 4 & 10 & 27 & 39 & 54 & 70 & 93 & 100 &
+14 & 9 \\
+dampRateZeroT\_CE & 10 & 14 & 44 & 60 & 76 & 87 & 90 & 95 & 98 & 97 &
+100 & 100 & 71 & 3 \\
+dampRate\_zeroT\_CD & 0 & 2 & 0 & 3 & 4 & 14 & 28 & 34 & 43 & 43 & 60 &
+100 & 14 & 9 \\
+gearSwitchTime & 0 & 3 & 1 & 6 & 13 & 21 & 38 & 53 & 65 & 80 & 93 & 100
+& 22 & 8 \\
+clutchStrength & 0 & 2 & 7 & 12 & 15 & 28 & 45 & 66 & 74 & 77 & 80 & 100
+& 27 & 7 \\
+mass & 37 & 52 & 77 & 82 & 90 & 95 & 98 & 99 & 100 & 100 & 100 & 100 &
+86 & 2 \\
+dragCoeff & 0 & 0 & 0 & 1 & 2 & 7 & 17 & 29 & 41 & 60 & 73 & 100 & 10 &
+12 \\
+tireFric & 0 & 3 & 7 & 31 & 53 & 64 & 66 & 72 & 80 & 83 & 100 & 100 & 47
+& 6 \\
+dampRate & 0 & 1 & 1 & 3 & 4 & 8 & 16 & 25 & 54 & 93 & 100 & 100 & 12 &
+11 \\
+radius & 3 & 22 & 23 & 56 & 72 & 85 & 89 & 94 & 93 & 97 & 100 & 100 & 66
+& 5 \\
+maxBrakeTorque & 26 & 63 & 88 & 87 & 98 & 98 & 99 & 100 & 100 & 100 &
+100 & 100 & 91 & 1 \\
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  LGSVL
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllllllllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{characteristic} & \multicolumn{12}{l}{%
+\# Changed characteristics (j)} & Rank \\
+& 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & any \\
+max\_rpm & 0 & 14 & 19 & 34 & 53 & 70 & 81 & 84 & 96 & 100 & 0 & 100 &
+54 \\
+wheel\_mass & 0 & 0 & 0 & 14 & 41 & 59 & 67 & 73 & 74 & 86 & 0 & 100 &
+39 \\
+shiftTime & 0 & 0 & 0 & 1.1 & 3 & 5 & 8 & 11 & 26 & 71 & 0 & 100 & 5 \\
+tractionControlSlipLimit & 0 & 0 & 0 & 4 & 14 & 26 & 40 & 49 & 67 & 71 &
+0 & 100 & 19 \\
+min\_rpm & 0 & 0 & 6 & 11 & 21 & 38 & 56 & 67 & 78 & 57 & 0 & 100 &
+29 \\
+maxMotorTorque & 0 & 9 & 23 & 32 & 47 & 60 & 62 & 87 & 93 & 100 & 0 &
+100 & 49 \\
+maxSteeringAngle & 0 & 0 & 0 & 1.6 & 11 & 18 & 34 & 47 & 56 & 100 & 0 &
+100 & 16 \\
+mass & 0 & 86 & 84 & 98 & 100 & 100 & 100 & 100 & 100 & 100 & 0 & 100 &
+97 \\
+tireDragCoeff & 0 & 0 & 0 & 11 & 12 & 18 & 34 & 34 & 48 & 57 & 0 & 100 &
+17 \\
+wheel\_damping & 0 & 0 & 0 & 0 & 3 & 8 & 19 & 47 & 63 & 57 & 0 & 100 &
+11 \\
+radius & 0 & 0 & 69 & 94 & 96 & 99 & 100 & 100 & 100 & 100 & 0 & 100 &
+92 \\
+maxBrakeTorque & 0 & 91 & 100 & 99 & 100 & 99 & 99 & 100 & 100 & 100 & 0
+& 100 & 99 \\
+\end{longtable}
+}
+
+the change (i.e., positive or negative) and is measured by their
+respective units. For instance, a \(1 0 \%\) positive change of mass
+from its original value is \(2 4 0 . 8 ~ \mathrm { k g }\) (row C7,
+CC3), roughly the weight of four adults, while for radius (row C11,
+\(\mathrm { C C _ { 2 } }\) ), a \(9 \%\) decrement to its
+\({ \mathrm { V C S } } _ { o r i g }\) value
+\(( 0 . 3 5 ~ \mathrm { c m } )\) means a change of
+\(3 0 . 9 \mathrm { m m }\) .
+
+Regarding \(a v g S D _ { m D }\) , for instance, compared with
+\(T h _ { s a f e }\) (the reference safetyDegree in Carla Sun), the
+average distance reduction between the vehicle and the pedestrian, when
+the vehicle is stopped, is \(0 . 3 2 \mathrm { m }\) for
+\(\mathrm { C C _ { 2 } } .\) which is \(1 2 \%\) of change to
+\(T h _ { s a f e }\) . When looking at \(\mathrm { C C _ { 2 } }\) ,
+\(\mathrm { C C _ { 3 } }\) and \(\mathrm { C C } _ { 4 } ,\) the
+average absolute changes of the collision velocity (row
+\(a v g S D _ { c S } \mathrm { , }\) ) is none (implying no collision
+occurred), none and \(- 1 . 6 7 \mathrm { m } / \mathrm { s }\) . This
+illustrates the importance of studying the influence of characteristic
+interactions on the safety of ADSs. Our approach produces such
+interactions, manifested as varying numbers of selected characteristics
+and their values, so that engineers can analyse or test the design of
+ADSs of interest based on such results. Also, the increase of TET and
+TIT means an increase in the exposure time
+
+TABLE 6: Average changes of the values of the characteristics for
+\(\mathrm { C C } _ { i }\) (i = 2, 3, . . . , 6) across all 30 runs
+w.r.t. the original value, as percentage change
+\(( \mathrm { P C } = \vert v _ { i } - v _ { i } ^ { \prime \prime } \vert / v _ { i } )\)
+and relative difference
+\(( \Delta \stackrel { \cdot } { = } v _ { i } - v _ { i } ^ { \prime \prime } )\)
+, in solutions of \(\mathrm { C C } _ { j }\)
+\(( j = 1 , \ldots , 1 2 )\) -- Carla Sun -- RQ3.3.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{Chara. (unit)} & \multicolumn{10}{l@{}}{%
+\# Changed characteristics (j)} \\
+& PC & 2Δ & PC & 3Δ & PC & 4Δ & PC & 5Δ & PC & 6Δ \\
+\multirow{2}{*}{C1 (r/min)} & 1 & 80.52 & 6 & 329.66 & 5 & 287.28 & 5 &
+272.27 & 4 & 246.4 \\
+& 0 & 0 & 8 & -460.38 & 9 & -541.85 & 11 & -617.11 & 14 & -785.12 \\
+\multirow{2}{*}{C2 (kg*m2/s)} & 0 & 0 & 7 & 0.01 & 7 & 0.01 & 13 & 0.02
+& 20 & 0.03 \\
+& 0 & 0 & 7 & -0.01 & 7 & -0.01 & 7 & -0.01 & 13 & -0.02 \\
+\multirow{2}{*}{C3 (kg*m2/s)} & 6 & 0.11 & 6 & 0.13 & 6 & 0.12 & 8 &
+0.16 & 7 & 0.14 \\
+& 26 & -0.53 & 26 & -0.52 & 36 & -0.71 & 34 & -0.69 & 32 & -0.65 \\
+\multirow{2}{*}{C4 (kg*m2/s)} & 0 & 0 & 11 & 0.04 & 6 & 0.02 & 9 & 0.03
+& 9 & 0.03 \\
+& 0 & 0 & 0 & 0 & 11 & -0.04 & 9 & -0.03 & 17 & -0.06 \\
+\multirow{2}{*}{C5 (s)} & 0 & 0 & 18 & 0.09 & 14 & 0.07 & 16 & 0.08 & 16
+& 0.08 \\
+& 16 & -0.08 & 14 & -0.07 & 16 & -0.08 & 16 & -0.08 & 20 & -0.1 \\
+\multirow{2}{*}{C6 (kg*m2/s)} & 0 & 0 & 5 & 0.49 & 6 & 0.56 & 7 & 0.7 &
+7 & 0.67 \\
+& 0 & 0 & 2 & -0.16 & 4 & -0.39 & 5 & -0.51 & 6 & -0.57 \\
+\multirow{2}{*}{C7 (kg)} & 9 & 204.74 & 10 & 240.8 & 10 & 237.58 & 10 &
+238.37 & 10 & 238.43 \\
+& 0 & 0 & 0 & 0 & 0 & 0 & 1 & -15.53 & 1 & -27.71 \\
+\multirow{2}{*}{C8 (-)} & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 13 & 0.04 \\
+& 0 & 0 & 0 & 0 & 10 & -0.03 & 0 & 0 & 13 & -0.04 \\
+\multirow{2}{*}{C9 (-)} & 0 & 0 & 5 & 0.17 & 4 & 0.13 & 7 & 0.26 & 7 &
+0.23 \\
+& 68 & -2.39 & 59 & -2.05 & 56 & -1.97 & 58 & -2.04 & 55 & -1.92 \\
+\multirow{2}{*}{C10 (kg*m2/s)} & 0 & 0 & 0 & 0 & 12 & 0.03 & 4 & 0.01 &
+8 & 0.02 \\
+& 0 & 0 & 0 & 0 & 4 & -0.01 & 0 & 0 & 8 & -0.02 \\
+\multirow{2}{*}{C11 (cm)} & 0 & 0 & 3 & 1.23 & 2 & 0.57 & 1 & 0.28 & 1 &
+0.29 \\
+& 9 & -3.09 & 9 & -3.28 & 9 & -3.24 & 9 & -3.2 & 9 & -3.26 \\
+\multirow{2}{*}{C12 (N*m)} & 2 & 31.16 & 0 & 0 & 4 & 60.47 & 4 & 65.6 &
+2 & 29.94 \\
+& 16 & -241.41 & 14 & -213.68 & 15 & -225.2 & 16 & -232.65 & 16 &
+-243.17 \\
+avgSDmD (m) & 12.0 & 0.32 & 24.3 & 0.66 & 34.8 & 0.94 & 46.8 & 1.26 &
+52.2 & 1.41 \\
+avgSDcs (m/s) & - & - & - & - & - & -1.67 & - & -2.27 & - & -2.36 \\
+TET (s) & 11.9 & 0.14 & 20.5 & 0.25 & 26.8 & 0.32 & 36.8 & 0.44 & 41.1 &
+0.49 \\
+TIT (s2) & 12.3 & 0.06 & 37 & 0.17 & 65.2 & 0.29 & 105 & 0.47 & 121 &
+0.54 \\
+aveDece (m/s2) & 16.7 & 1.0 & 21.5 & 1.29 & 23.9 & 1.42 & 28.1 & 1.68 &
+31.8 & 1.90 \\
+\end{longtable}
+}
+
+*C1: max\_rpm; C2: dampRateFullT; C3: dampRateZeroT\_CE; C4:
+dampRate\_zeroT\_CD; C5: gearSwitchTime; C6: clutchStrength; C7: mass;
+C8: dragCoeff; C9: tireFric; C10: dampRate; C11: radius; and C12:
+maxBrakeTorque. \(^ { * } a v g S D _ { m D }\) denotes the average
+reduction of distance to an obstacle:
+\(( \sum _ { i = 1 } ^ { n } T h _ { s a f e } - s a f e t y D e g r \bar { e } e _ { i } ) / n\)
+when no collision occurs; \(a v g S D _ { c S }\)
+
+to dangerous situations, indicating a solution generated by the search
+leads to a decline in vehicle safety. Furthermore, regarding aveDece, we
+found that the average deceleration in the solutions generated by the
+search is lower than that of \({ \mathrm { V C S } } _ { o r i g } ,\)
+which, to a certain extent, quantitatively reflects that SAFEVAR
+generated VCSs affect the control of the ADS vehicle braking system.
+
+Conclusion for RQ3.3: Detailed results on value changes to each
+characteristic are valuable in conducting guided analyses and testing.
+
+\section{5 DISCUSSION}\label{discussion}
+
+\section{5.1 Correlation between VCSs and weather
+conditions}\label{correlation-between-vcss-and-weather-conditions}
+
+Among the most frequently changed characteristics, mass and
+maxBrakeTorque were among the top three for all the experiments with
+CARLA (observed in RQ3.2). We might consider that studying these two
+characteristics' impact on autonomous vehicles' safety is essential. On
+the other hand, max\_rpm and dampRateZeroT\_CE were ranked in the 3rd
+position in Carla Rain, but at the 6th and 7th positions for Carla Sun.
+When looking at the results from RQ3.2 (Table 5a and 5b), we further
+observed that the percentages of the above two characteristics appearing
+in all solutions (considering all the numbers of changed
+characteristics) range from \(5 2 \%\) and \(4 6 \%\) (for Carla Sun) to
+\(7 1 \%\) and \(7 1 \%\) (for Carla Rain). Furthermore, when looking at
+gearSwitchTime, the percentage of it being changed was reduced by
+\(4 4 \%\) (i.e.,
+
+\(6 6 \%\) with Carla Sun and \(2 2 \%\) with Carla Rain in Table 5a and
+5b). These results show that there seem to be correlations between which
+vehicle characteristics are being selected by the search and different
+weather conditions.
+
+From the results, we observed that for VCSs with three characteristics
+changed, no collision was observed when driving on a sunny day, and the
+distance \(( a v g S D _ { m D }\) (m)) between VUT and the pedestrian
+decreased \(2 4 . 3 \%\) from its original VCS \(( T h _ { s a f e }\)
+in Carla Sun), meaning a decrease of the distance
+\(( a v g S D _ { m D }\) (m)) by \(0 . 6 6 \mathrm { m }\) . In Carla
+Rain, for \(a v g S D _ { m D }\) \(( m ) .\) , a \(3 0 . 9 \%\) change,
+with regard to its original VCS, means that the distance was shortened
+by \(0 . 6 8 \mathrm { m }\) on average. Furthermore, the average
+collision speed was \(1 . 7 1 \mathrm { m } / \mathrm { s } ,\) which
+is, however, not the case for Carla Sun. Moreover, in all solutions
+\(P F _ { t h ( s a f e ) } ,\) , we observe that more collisions
+occurred in setting Carla Rain; in Carla Sun, there were 157 (out of the
+1486 total solutions) collisions, while 360 collisions (out of 1431
+solutions) in Carla Rain. These observations might hint that under
+poorer weather conditions, changes to specific vehicle characteristics
+might cause a more severe safety impact on ADSs.
+
+\section{5.2 Interaction effects of configurable
+characteristics}\label{interaction-effects-of-configurable-characteristics}
+
+To study the interaction effects of the characteristics, we summarise
+the characteristic selections of the solutions of
+\(\mathrm { C C _ { 4 } }\) in Table 7, as an example. For each
+characteristic \(C _ { i } ,\) the top three combinations with the most
+occurrences in solutions of \(\mathrm { C C _ { 4 } }\) are presented,
+and we also reported the percentage of occurrences for each combination
+in the last row.
+
+The two tables show that combinations of mass, radius, max\_rpm, and
+maxBrakeTorque appear in all three settings, and the percentages of
+occurrences are all over \(2 0 \%\) . This implies that, for both
+simulators, the combination of critical characteristics is similar for
+the driving scenarios designed to require VUT to perform emergency
+braking when facing obstacles, although with different vehicle dynamics
+models. Based on this observation, our approach seems to provide useful
+information such that engineers can focus on combinations of
+characteristics frequently appearing in VCSs solutions returned by the
+search.
+
+\section{5.3 Cost-Effectiveness of
+SAFEVAR}\label{cost-effectiveness-of-safevar}
+
+In the industrial production process, various parts of vehicles are very
+complicated. For instance, among 12 parameters, up to 792 combinations
+can be obtained by selecting 5 out of 12 parameters. In reality, we
+cannot conduct production testing with many combinations; therefore, it
+is difficult to produce vehicles of different configuration combinations
+for testing within limited resources. Therefore, our proposed testing
+method can help automotive engineers narrow down the search scope and
+hence reduce the cost.
+
+When evaluating the computational costs of applying SAFEVAR, the most
+significant contribution comes from the simulations run in the
+simulator. In contrast, the time consumed by the NSGA-II optimization
+process is negligible.
+
+\section{5.4 Reality Gap and
+Implications}\label{reality-gap-and-implications}
+
+Most ADS testing methods are simulation-based, but no simulator can
+fully reproduce real-world driving scenarios {[}84{]}. Whether test
+results can be generalized to the real
+
+TABLE 7: The top three characteristic combinations in solutions with
+four changed characteristics \(\mathrm { ( C C _ { 4 } ) }\) (summarised
+in the three columns of each setting). Note that Mass and maxBrakeTorque
+are the two characteristics selected by all the top three combinations
+and hence highlighted in bold.
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Carla Sun and Carla Rain
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+characteristic & \multicolumn{3}{l}{%
+Carla Sun} & \multicolumn{3}{l@{}}{%
+Carla Rain} \\
+\hline
+max\_rpm & ✓ & × & × & ✓ & ✓ & × \\
+\hline
+dampRateFullT & × & × & × & × & × & × \\
+\hline
+dampRateZeroT\_CE & × & × & × & × & ✓ & ✓ \\
+\hline
+dampRate\_zeroT\_CD & × & × & × & × & × & × \\
+\hline
+gearSwitchTime & × & × & × & × & × & × \\
+\hline
+clutchStrength & × & × & ✓ & × & × & × \\
+\hline
+mass & ✓ & ✓ & ✓ & ✓ & ✓ & ✓ \\
+\hline
+dragCoeff & × & × & × & × & × & × \\
+\hline
+tireFric & × & ✓ & × & × & × & × \\
+\hline
+dampRate & × & × & × & × & × & × \\
+\hline
+radius & ✓ & ✓ & ✓ & ✓ & × & ✓ \\
+\hline
+maxBrakeTorque & ✓ & ✓ & ✓ & ✓ & ✓ & ✓ \\
+\hline
+selected\_pc & 24.4 & 16.7 & 8.1 & 22.3 & 11.7 & 9.2 \\
+\hline
+\end{longtable}
+}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  LGSVL
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+characteristic & \multicolumn{3}{l@{}}{%
+LGSVL} \\
+\hline
+mass & ✓ & ✓ & ✓ \\
+\hline
+wheel\_mass & × & × & ✓ \\
+\hline
+radius & ✓ & ✓ & ✓ \\
+\hline
+max\_rpm & × & ✓ & × \\
+\hline
+min\_rpm & × & × & × \\
+\hline
+maxBrakeTorque & ✓ & ✓ & ✓ \\
+\hline
+maxMotorTorque & ✓ & × & × \\
+\hline
+maxSteeringAngle & × & × & × \\
+\hline
+tireDragCoeff & × & × & × \\
+\hline
+wheel\_damping & × & × & × \\
+\hline
+shiftTime & × & × & × \\
+\hline
+tractionControlSlipLimit & × & × & × \\
+\hline
+selected\_pc & 29.9 & 27.2 & 14.1 \\
+\hline
+\end{longtable}
+}
+
+world is still an open issue {[}85{]}. SAFEVAR also faces such problems
+as differences between vehicle dynamics models and real vehicle dynamics
+exist. Stocco et al.~{[}86{]} also found through an empirical study that
+driving in physical cars is affected by inevitable real-time randomness,
+which is insignificant in the virtual world. For example, surface
+friction and battery voltage may adversely affect the throttle, while
+steering angle prediction may be affected by sudden spikes in
+brightness, delays between prediction and activation, and other factors
+that may only occur in the physical environment. Theoretically, these
+factors could all be regarded as part of VCSs and studied; however, they
+are very hard to simulate in today's simulators. In any case, SAFEVAR is
+general in that, with the advance of simulators, VCSs can be expanded to
+include more vehicle characteristics that can be configured, and their
+effects can be simulated.
+
+\section{6 THREATS TO VALIDITY}\label{threats-to-validity}
+
+Internal Validity. In the search-based context, an inherent problem is
+randomness in the search process, e.g., due to various aspects such as
+genetic operators and their chosen parameters. To lower the randomness
+effect on the obtained results from our experiments, we repeated our
+experiments 30 times, followed by collecting and analysing experimental
+data using appropriate statistical tests. In particular, we applied the
+Mann-Whitney U Test and the \(\dot { \hat { A } } _ { 1 2 }\) statistic
+on
+
+the experimental data obtained from thirty independent runs based on a
+well-established guide {[}81{]}. Moreover, we set the same termination
+criterion for NSGA-II, RS and SafeFuzzer , i.e., the number of fitness
+evaluations. Regarding the parameter settings for NSGA-II, we employ the
+default settings provided by the JMetalPy framework. Such default
+settings have shown good performance in many SBSE problems {[}87, 88{]}.
+Regarding the population size of the NSGA-II algorithm in our approach,
+we set different values for it in three settings (i.e., 30 for LGSVL, 50
+for both Carla Sun and Carla Rain). The simulation in our experiments is
+time-consuming, as one run takes roughly 14 hours (17s of one simulation
+\(^ { * } 1 0 0\) generations \(^ { * } 3 0\) individuals) for LGSVL.
+Then, we conducted a pilot study to analyse the convergence trend to
+determine the appropriate population sizes. To compare NSGA-II, RS and
+SafeFuzzer , we select the appropriate quality indicator (i.e., IGD)
+following the guidelines in {[}82{]}.
+
+Choosing threshold \(T h _ { i }\) value will impact the search.
+However, systematically studying optimal \(T h _ { i }\) for each
+characteristic within its domain \(D _ { i }\) on the search performance
+requires a detailed experiment, the results of which will guide the
+selection of \(T h _ { i }\) . Conducting such experiments and
+developing a guide are our future work.
+
+In our experiments, we selected CARLA and LGSVL as the simulators for
+all three cases to provide driving scenarios. The two simulators provide
+different driving scenarios, but the identified critical scenarios are
+the same type, requiring the vehicle under test to operate (i.e.,
+emergency braking) to avoid getting into a dangerous situation (e.g.,
+collision). We used the metric safetyDegree, which is shown to be
+suitable for measuring the performance of the operation of emergency
+braking {[}21{]}. Considering the vehicles under test, 12 configurable
+characteristics provided by the two simulators were used in the
+experiments. Studying additional characteristics is one of our future
+works.
+
+External Validity. The impact of extreme weather on driving safety
+cannot be ignored in practice, as our results indicated. We could
+experiment with limited weather conditions in our experiments, and
+conducting a comprehensive study on the impact of a wide range of
+realistic weather conditions is needed. However, existing simulators
+have limitations on simulating the impact of extreme weather on vehicles
+under test (e.g., physical characteristics). We acknowledge that
+simulators rendering more realistic physical properties would enhance
+the reliability of conclusions. However, no publicly available
+simulators can provide a large set of realistic weather conditions.
+Moreover, to minimise the threat related to the generalisability of the
+approach to different simulators, we deployed our approach in two
+open-source simulators and tested two ADSs. Both simulators are widely
+used in the training and testing of ADSs. Nonetheless, experimentation
+with additional simulators and ADSs is warranted in the future. Finally,
+we experimented with only one scenario instead of all scenarios provided
+in CARLA (i.e., 21) due to the high cost associated with simulation time
+and the required number of repetitions (i.e., 30) of experiments to deal
+with the inherent randomness of search algorithms. In the future, we
+intend to include more scenarios to determine whether our results are
+generalizable to other scenarios.
+
+\section{7 CONCLUSION AND FUTURE WORK}\label{conclusion-and-future-work}
+
+We studied the impact of vehicle characteristics (e.g., mass) variations
+on Autonomous Driving Systems (ADSs) safety. We formalized the problem
+of searching for variations in characteristics that negatively affect
+ADS safety as a multiobjective search problem. We adopted NSGA-II -- a
+commonly used algorithm in search-based software engineering, to solve
+the problem. We conducted experiments using two ADSs executed in two
+simulators. Through a comprehensive analysis of the experimental
+results, we report the identified critical characteristics that reduce
+the safety of ADSs. Furthermore, the combination of these critical
+characteristics, the range of their values, and the difference in
+vehicle characteristics variations in weather conditions are also
+reported, leading to the conclusion that weather conditions should be
+studied together with various ADSs' characteristics variations.
+
+Our future plans are as follows. First, we will adopt more realistic
+vehicle dynamics models by using other simulators such as CarSim
+{[}89{]}. Second, we will experiment with additional algorithms (e.g.,
+SPEA2 {[}90{]} and MoCell {[}91{]}) to see if another algorithm can
+outperform NSGA-II. Third, in addition to studying safety, we want to
+study other performance aspects, such as the comfort of passengers.
+Fourth, we will investigate other vehicle characteristics when different
+simulators are employed and identify constraints among them such that
+more realistic configurations can be generated. Fifth, since running
+simulations is expensive, we would also like to adopt approaches that
+avoid executing the scenarios, i.e., identifying tests that are unlikely
+to detect faults as proposed by Birchler et al.~{[}92{]}, or using
+surrogate models in the fitness evaluation (see the survey by Nejati et
+al.~{[}93{]}). Sixth, we also plan to extend our work for fault
+injection to study the effect of malfunctioning mechanical components of
+vehicles on ADS safety, etc. Seventh, we intend to compare the two
+simulators with a carefully planned experiment with common
+characteristics to see the impact of parameter variations on safety
+across the two simulators. Last, with detailed data analysis, we want to
+provide a tool with guidelines for engineers to study ADS robustness.
+
+\section{ACKNOWLEDGMENTS}\label{acknowledgments}
+
+This work is supported by the National Natural Science Foundation of
+China under Grant No.~61872182. P. Arcaini is supported by Engineerable
+AI Techniques for Practical Applications of High-Quality Machine
+Learning-based Systems Project (Grant Number JPMJMI20B8), JST-Mirai; and
+also by ERATO HASUO Metamathematics for Systems Design Project
+(No.~JPMJER1603), JST; Funding Reference number: 10.13039/501100009024
+ERATO. This work is also supported by the Co-evolver project
+(No.~286898/F20), funded by the Research Council of Norway.
+
+\section{REFERENCES}\label{references}
+
+{[}1{]} U. NSTC, ``Ensuring american leadership in automated vehicle
+technologies: Automated vehicles 4.0,'' NSTC, USDOT: Washington, DC,
+USA, 2020.
+
+{[}2{]} R. Ben Abdessalem, S. Nejati, L. C. Briand, and T. Stifter,
+``Testing advanced driver assistance
+
+systems using multi-objective search and neural networks,'' in
+Proceedings of the 31st IEEE/ACM International Conference on Automated
+Software Engineering, ser. ASE 2016. New York, NY, USA: ACM, 2016,
+pp.~63--74. {[}Online{]}. Available:
+http://doi.acm.org/10.1145/2970276.2970311
+
+{[}3{]} R. Ben Abdessalem, A. Panichella, S. Nejati, L. C. Briand, and
+T. Stifter, ``Testing autonomous cars for feature interaction failures
+using manyobjective search,'' in Proceedings of the 33rd ACM/IEEE
+International Conference on Automated Software Engineering, ser. ASE
+2018. New York, NY, USA: ACM, 2018, pp.~143--154. {[}Online{]}.
+Available: http://doi.acm.org/10.1145/3238147.3238192
+
+{[}4{]} R. Ben Abdessalem, S. Nejati, L. C. Briand, and T. Stifter,
+``Testing vision-based control systems using learnable evolutionary
+algorithms,'' in Proceedings of the 40th International Conference on
+Software Engineering, ser. ICSE '18. New York, NY, USA: ACM, 2018,
+pp.~1016--1026. {[}Online{]}. Available:
+http://doi.acm.org/10.1145/3180155.3180160
+
+{[}5{]} C. Gladisch, T. Heinz, C. Heinzemann, J. Oehlerking, A. von
+Vietinghoff, and T. Pfitzer, ``Experience paper: Search-based testing in
+automated driving control applications,'' in Proceedings of the 34th
+IEEE/ACM International Conference on Automated Software Engineering,
+ser. ASE '19. IEEE Press, 2019, p.~26--37. {[}Online{]}. Available:
+https://doi.org/10.1109/ASE.2019.00013
+
+{[}6{]} G. Li, Y. Li, S. Jha, T. Tsai, M. B. Sullivan, S. K. S. Hari, Z.
+Kalbarczyk, and R. K. Iyer, ``AV-FUZZER: Finding safety violations in
+autonomous driving systems,'' in 2020 IEEE 31st International Symposium
+on Software Reliability Engineering (ISSRE), 2020, pp.~25--36.
+
+{[}7{]} A. Gambi, M. Mueller, and G. Fraser, ``Automatically testing
+self-driving cars with search-based procedural content generation,'' in
+Proceedings of the 28th ACM SIGSOFT International Symposium on Software
+Testing and Analysis, ser. ISSTA 2019. New York, NY, USA: Association
+for Computing Machinery, 2019, pp.~318-- 328.
+
+{[}8{]} Y. Luo, X.-Y. Zhang, P. Arcaini, Z. Jin, H. Zhao, F. Ishikawa,
+R. Wu, and T. Xie, ``Targeting requirements violations of autonomous
+driving systems by dynamic evolutionary search,'' in 2021 36th IEEE/ACM
+International Conference on Automated Software Engineering (ASE), 2021,
+pp.~279--291.
+
+{[}9{]} A. Cal `o, P. Arcaini, S. Ali, F. Hauer, and F. Ishikawa,
+``Generating avoidable collision scenarios for testing autonomous
+driving systems,'' in 2020 IEEE 13th International Conference on
+Software Testing, Validation and Verification (ICST), 2020,
+pp.~375--386.
+
+{[}10{]} ------, ``Simultaneously searching and solving multiple
+avoidable collisions for testing autonomous driving systems,'' in
+Proceedings of the 2020 Genetic and Evolutionary Computation Conference,
+ser. GECCO '20. New York, NY, USA: Association for Computing Machinery,
+2020, pp.~1055--1063. {[}Online{]}. Available:
+https://doi.org/10.1145/3377930.3389827
+
+{[}11{]} S. Tang, Z. Zhang, Y. Zhang, J. Zhou, Y. Guo, S. Liu, S. Guo,
+Y.-F. Li, L. Ma, Y. Xue, and Y. Liu, ``A survey on automated driving
+system testing:
+
+Landscapes and trends,'' ACM Trans. Softw. Eng. Methodol., vol.~32, no.
+5, jul 2023. {[}Online{]}. Available: https://doi.org/10.1145/3579642
+
+{[}12{]} Z. Zhong, Y. Tang, Y. Zhou, V. d.~O. Neves, Y. Liu, and B. Ray,
+``A survey on scenario-based testing for automated driving systems in
+high-fidelity simulation,'' arXiv preprint arXiv:2112.00964, 2021.
+
+{[}13{]} N.-Z. Lee, P. Arcaini, S. Ali, and F. Ishikawa, ``Stability
+analysis for safety of automotive multiproduct lines: A search-based
+approach,'' in Proceedings of the Genetic and Evolutionary Computation
+Conference, ser. GECCO '19. New York, NY, USA: ACM, 2019,
+pp.~1241--1249. {[}Online{]}. Available:
+http://doi.acm.org/10.1145/3321707.3321755
+
+{[}14{]} X. Zhang, P. Arcaini, F. Ishikawa, and K. Liu, ``Investigating
+the configurations of an industrial path planner in terms of collision
+avoidance,'' in 2020 IEEE 31st International Symposium on Software
+Reliability Engineering (ISSRE). IEEE, 2020, pp.~301--312.
+
+{[}15{]} X. Zhang, P. Arcaini, and F. Ishikawa, ``An incremental
+approach for understanding collision avoidance of an industrial path
+planner,'' IEEE Transactions on Dependable and Secure Computing,
+vol.~20, no. 4, pp.~2713--2730, 2023.
+
+{[}16{]} A. Dosovitskiy, G. Ros, F. Codevilla, A. Lopez, and V. Koltun,
+``CARLA: An open urban driving simulator,'' in Proceedings of the 1st
+Annual Conference on Robot Learning, ser. Proceedings of Machine
+Learning Research, S. Levine, V. Vanhoucke, and K. Goldberg, Eds.,
+vol.~78. PMLR, 13--15 Nov 2017, pp.~1--16. {[}Online{]}. Available:
+http://proceedings.mlr.press/v78/dosovitskiy17a.html
+
+{[}17{]} G. Rong, B. H. Shin, H. Tabatabaee, Q. Lu, S. Lemke, M.
+Mozeiko, E. Boise, G. Uhm, M. Gerow, ˇ S. Mehta, E. Agafonov, T. H. Kim,
+E. Sterner, K. Ushiroda, M. Reyes, D. Zelenkovsky, and S. Kim, ``LGSVL
+simulator: A high fidelity simulator for autonomous driving,'' in 2020
+IEEE 23rd International Conference on Intelligent Transportation Systems
+(ITSC). IEEE Press, 2020, pp.~1--6. {[}Online{]}. Available:
+https://doi.org/10.1109/ITSC45102.2020.9294422
+
+{[}18{]} D. Chen, V. Koltun, and P. Kr ¨ahenb ¨uhl, ``Learning to drive
+from a world on rails,'' in 2021 IEEE/CVF International Conference on
+Computer Vision (ICCV), 2021, pp.~15 570--15 579.
+
+{[}19{]} ``Beamng.tech,,'' 2021. {[}Online{]}. Available:
+https://beamng.tech/
+
+{[}20{]} N. Koenig and A. Howard, ``Design and use paradigms for gazebo,
+an open-source multi-robot simulator,'' in 2004 IEEE/RSJ international
+conference on intelligent robots and systems (IROS)(IEEE Cat.
+No.~04CH37566), vol.~3. IEEE, 2004, pp.~2149--2154.
+
+{[}21{]} K. Yin, P. Arcaini, T. Yue, and S. Ali, ``Analyzing the impact
+of product configuration variations on advanced driver assistance
+systems with search,'' in Proceedings of the Genetic and Evolutionary
+Computation Conference, ser. GECCO '21. New York, NY, USA: Association
+for Computing Machinery, 2021, p.~1106--1114. {[}Online{]}. Available:
+https://doi.org/10.1145/3449639.3459332
+
+{[}22{]} J. E. Stellet, P. Vogt, J. Schumacher, W. Branz, and
+
+J. M. Z ¨ollner, ``Analytical derivation of performance bounds of
+autonomous emergency brake systems,'' in 2016 IEEE Intelligent Vehicles
+Symposium (IV), 2016, pp.~220--226.
+
+{[}23{]} J. Nilsson, A. Odblom, and J. Fredriksson, ``Worst-case ¨
+analysis of automotive collision avoidance systems,'' IEEE Transactions
+on Vehicular Technology, vol.~65, no. 4, pp.~1899--1911, 2015.
+
+{[}24{]} W. Ding, C. Xu, M. Arief, H. Lin, B. Li, and D. Zhao, ``A
+survey on safety-critical driving scenario generation---a methodological
+perspective,'' IEEE Transactions on Intelligent Transportation Systems,
+vol.~24, no. 7, pp.~6971--6988, 2023.
+
+{[}25{]} A. Wachi, ``Failure-scenario maker for rule-based agent using
+multi-agent adversarial reinforcement learning and its application to
+autonomous driving,'' in Proceedings of the Twenty-Eighth International
+Joint Conference on Artificial Intelligence, IJCAI-19. International
+Joint Conferences on Artificial Intelligence Organization, 7 2019,
+pp.~6006--6012.
+
+{[}26{]} D. Baumann, R. Pfeffer, and E. Sax, ``Automatic generation of
+critical test cases for the development of highly automated driving
+functions,'' in 2021 IEEE 93rd Vehicular Technology Conference
+(VTC2021-Spring). IEEE, 2021, pp.~1--5.
+
+{[}27{]} C. Lu, Y. Shi, H. Zhang, M. Zhang, T. Wang, T. Yue, and S. Ali,
+``Learning configurations of operating environment of autonomous
+vehicles to maximize their collisions,'' IEEE Transactions on Software
+Engineering, vol.~49, no. 1, pp.~384--402, 2022.
+
+{[}28{]} C. Lu, T. Yue, M. Zhang, and S. Ali, ``DeepQTest: Testing
+autonomous driving systems with reinforcement learning and real-world
+weather data,'' CoRR, vol.~abs/2310.05170, 2023. {[}Online{]}.
+Available: https://doi.org/10.48550/arXiv.2310.05170
+
+{[}29{]} M. Cheng, Y. Zhou, and X. Xie, ``BehAVExplor: Behavior
+diversity guided testing for autonomous driving systems,'' in
+Proceedings of the 32nd ACM SIGSOFT International Symposium on Software
+Testing and Analysis, ser. ISSTA 2023. New York, NY, USA: Association
+for Computing Machinery, 2023, pp.~488--500. {[}Online{]}. Available:
+https://doi.org/10.1145/3597926.3598072
+
+{[}30{]} K. Pei, Y. Cao, J. Yang, and S. Jana, ``DeepXplore: Automated
+whitebox testing of deep learning systems,'' Commun. ACM, vol.~62, no.
+11, pp.~137--145, oct 2019. {[}Online{]}. Available:
+https://doi.org/10.1145/3361566
+
+{[}31{]} Y. Tian, K. Pei, S. Jana, and B. Ray, ``DeepTest: Automated
+testing of deep-neural-network-driven autonomous cars,'' in Proceedings
+of the 40th International Conference on Software Engineering, ser. ICSE
+'18. New York, NY, USA: Association for Computing Machinery, 2018,
+pp.~303--314. {[}Online{]}. Available:
+https://doi.org/10.1145/3180155.3180220
+
+{[}32{]} M. Zhang, Y. Zhang, L. Zhang, C. Liu, and S. Khurshid,
+``DeepRoad: GAN-based metamorphic testing and input validation framework
+for autonomous driving systems,'' in Proceedings of the 33rd ACM/IEEE
+International Conference on Automated Software Engineering, ser. ASE
+'18.
+
+New York, NY, USA: Association for Computing Machinery, 2018,
+pp.~132--142. {[}Online{]}. Available:
+https://doi.org/10.1145/3238147.3238187
+
+{[}33{]} F. U. Haq, D. Shin, S. Nejati, and L. Briand, ``Can offline
+testing of deep neural networks replace their online testing? a case
+study of automated driving systems,'' Empirical Software Engineering,
+vol.~26, no. 5, p.~90, 2021.
+
+{[}34{]} C. Lu, H. Zhang, T. Yue, and S. Ali, ``Search-based selection
+and prioritization of test scenarios for autonomous driving systems,''
+in Search-Based Software Engineering, U.-M. O'Reilly and X. Devroey,
+Eds. Cham: Springer International Publishing, 2021, pp.~41--55.
+
+{[}35{]} S. Kim, M. Liu, J. J. Rhee, Y. Jeon, Y. Kwon, and C. H. Kim,
+``DriveFuzz: Discovering autonomous driving bugs through driving
+quality-guided fuzzing,'' in Proceedings of the 2022 ACM SIGSAC
+Conference on Computer and Communications Security, ser. CCS '22. New
+York, NY, USA: Association for Computing Machinery, 2022,
+pp.~1753--1767. {[}Online{]}. Available:
+https://doi.org/10.1145/3548606.3560558
+
+{[}36{]} Z. Zhong, G. Kaiser, and B. Ray, ``Neural network guided
+evolutionary fuzzing for finding traffic violations of autonomous
+vehicles,'' IEEE Transactions on Software Engineering, 2022.
+
+{[}37{]} S. Panichella, A. Gambi, F. Zampetti, and V. Riccio, ``SBST
+tool competition 2021,'' in 2021 IEEE/ACM 14th International Workshop on
+Search-Based Software Testing (SBST), 2021, pp.~20--27.
+
+{[}38{]} A. Gambi, G. Jahangirova, V. Riccio, and F. Zampetti, ``SBST
+tool competition 2022,'' in Proceedings of the 15th Workshop on
+Search-Based Software Testing, ser. SBST '22. New York, NY, USA:
+Association for Computing Machinery, 2023, pp.~25--32. {[}Online{]}.
+Available: https://doi.org/10.1145/3526072.3527538
+
+{[}39{]} M. Biagiola, S. Klikovits, J. Peltom ¨aki, and V. Riccio,
+``SBFT tool competition 2023 - cyber-physical systems track,'' in 2023
+IEEE/ACM International Workshop on Search-Based and Fuzz Testing (SBFT),
+2023, pp.~45--48.
+
+{[}40{]} E. Castellano, A. Cetinkaya, C. Ho Thanh, S. Klikovits, X.
+Zhang, and P. Arcaini, ``Frenetic at the SBST 2021 tool competition,''
+in 2021 IEEE/ACM 14th International Workshop on Search-Based Software
+Testing (SBST), 2021, pp.~36--37.
+
+{[}41{]} E. Castellano, S. Klikovits, A. Cetinkaya, and P. Arcaini,
+``FreneticV at the SBST 2022 Tool Competition,'' in 2022 IEEE/ACM 15th
+International Workshop on Search-Based Software Testing (SBST), 2022,
+pp.~47--48.
+
+{[}42{]} S. Klikovits, E. Castellano, A. Cetinkaya, and P. Arcaini,
+``Frenetic-lib: An extensible framework for search-based generation of
+road structures for ADS testing,'' Science of Computer Programming,
+vol.~230, p.~102996, 2023. {[}Online{]}. Available:
+https://www.sciencedirect.com/science/article/pii/S0
+
+{[}43{]} R. Ferdous, C. Hung, F. Kifetew, D. Prandi, and A. Susi,
+``EvoMBT at the SBST 2022 tool competition,'' in 2022 IEEE/ACM 15th
+International Workshop on Search-Based Software Testing (SBST), 2022,
+pp.~51--52.
+
+{[}44{]} R. Ferdous, C.-K. Hung, F. Kifetew, D. Prandi, and A. Susi,
+``EvoMBT at the SBFT 2023 tool competition,'' in 2023 IEEE/ACM
+International Workshop on Search-Based and Fuzz Testing (SBFT), 2023,
+pp.~59--60.
+
+{[}45{]} ``EvoMBT: Evolutionary model based testing,'' Science of
+Computer Programming, vol.~227, p.~102942, 2023. {[}Online{]}.
+Available: https://www.sciencedirect.com/science/article/pii/S0
+
+{[}46{]} J. Peltom ¨aki, F. Spencer, and I. Porres, ``WOGAN at the SBST
+2022 CPS tool competition,'' in 2022 IEEE/ACM 15th International
+Workshop on Search-Based Software Testing (SBST), 2022, pp.~53--54.
+
+{[}47{]} J. Winsten and I. Porres, ``WOGAN at the SBFT 2023 tool
+competition - cyber-physical systems track,'' in 2023 IEEE/ACM
+International Workshop on Search-Based and Fuzz Testing (SBFT), 2023,
+pp.~43--44.
+
+{[}48{]} R. Cheng, T. Rodemann, M. Fischer, M. Olhofer, and Y. Jin,
+``Evolutionary many-objective optimization of hybrid electric vehicle
+control: From general optimization to preference articulation,'' IEEE
+Transactions on Emerging Topics in Computational Intelligence, vol.~1,
+no. 2, pp.~97--111, 2017.
+
+{[}49{]} T. Rodemann, K. Narukawa, M. Fischer, and M. Awada,
+``Many-objective optimization of a hybrid car controller,'' in
+Applications of Evolutionary Computation. Cham: Springer International
+Publishing, 2015, pp.~593--603.
+
+{[}50{]} N. Beume, B. Naujoks, and M. Emmerich, ``SMS-EMOA:
+Multiobjective selection based on dominated hypervolume,'' European
+Journal of Operational Research, vol.~181, no. 3, pp.~1653--1669, 2007.
+
+{[}51{]} L. R. Centeno Drehmer, W. J. Paucar Casas, and H. Martins
+Gomes, ``Parameters optimisation of a vehicle suspension system using a
+particle swarm optimisation algorithm,'' Vehicle System Dynamics,
+vol.~53, no. 4, pp.~449--474, 2015. {[}Online{]}. Available:
+https://doi.org/10.1080/00423114.2014.1002503
+
+{[}52{]} J. Meeruang and T. Dolwichai, ``Optimum criterion of the
+vehicle navigation for saving the fuel consumption by Tabu search
+algorithm with non dominated technique,'' in 2016 8th International
+Conference on Computational Intelligence and Communication Networks
+(CICN), 2016, pp.~498--501.
+
+{[}53{]} S. Ulbrich, T. Menzel, A. Reschka, F. Schuldt, and M. Maurer,
+``Defining and substantiating the terms scene, situation, and scenario
+for automated driving,'' in 2015 IEEE 18th International Conference on
+Intelligent Transportation Systems, 2015, pp.~982--988.
+
+{[}54{]} G. Jahangirova, A. Stocco, and P. Tonella, ``Quality metrics
+and oracles for autonomous vehicles testing,'' in 2021 14th IEEE
+conference on software testing, verification and validation (ICST).
+IEEE, 2021, pp.~194--204.
+
+{[}55{]} S. S. Mahmud, L. Ferreira, M. S. Hoque, and A. Tavassoli,
+``Application of proximal surrogate indicators for safety evaluation: A
+review of recent developments and research needs,'' IATSS research,
+vol.~41, no. 4, pp.~153-- 163, 2017.
+
+{[}56{]} M. M. Minderhoud and P. H. Bovy, ``Extended time-to-collision
+measures for road traffic safety assessment,'' Accident Analysis \&
+Prevention, vol.~33, no. 1, pp.~89--97, 2001. {[}Online{]}. Available:
+https://www.sciencedirect.com/science/article/pii/S0
+
+{[}57{]} Y. Dai, Y. Yang, Z. Wang, and Y. Luo, ``Exploring the impact of
+damping on connected and autonomous vehicle platoon safety with CACC,''
+Physica A: Statistical
+
+Mechanics and its Applications, vol.~607, p.~128181, 09 2022.
+
+{[}58{]} P. Cai, H. Wang, Y. Sun, and M. Liu, ``DQ-GAT:
+67642323000242Towards safe and efficient autonomous driving with deep
+q-learning and graph attention networks,'' IEEE Transactions on
+Intelligent Transportation Systems, vol.~23, no. 11, pp.~21 102--21 112,
+2022.
+
+{[}59{]} S. Gonner, D. Muller, S. Hold, M. Meuter, and A. Kummert,
+``Vehicle recognition and TTC estimation at night based on spotlight
+pairing,'' in 2009 12th International IEEE Conference on Intelligent
+Transportation Systems, 2009, pp.~1--6.
+
+{[}60{]} S. Almqvist, C. Hyden, and R. Risser, ``Use of speed limiters
+in cars for increased safety and a better environment,'' Transportation
+Research Record, no. 1318, 1991.
+
+{[}61{]} F. J. C. Cunto and F. F. Saccomanno, ``Microlevel traffic
+simulation method for assessing crash potential at intersections,''
+Transportation Research Board 86th Annual Meeting, Tech. Rep., 2007.
+
+{[}62{]} C.-Y. Chan, ``Defining safety performance measures of
+driver-assistance systems for intersection left-turn conflicts,'' in
+2006 IEEE Intelligent Vehicles Symposium. IEEE, 2006, pp.~25--30.
+
+{[}63{]} A. Prakash, K. Chitta, and A. Geiger, ``Multi-modal fusion
+transformer for end-to-end autonomous driving,'' in 2021 IEEE/CVF
+Conference on Computer Vision and Pattern Recognition (CVPR), 2021,
+pp.~7073--7083.
+
+{[}64{]} F. Codevilla, E. Santana, A. Lopez, and A. Gaidon, ``Exploring
+the limitations of behavior cloning for autonomous driving,'' in 2019
+IEEE/CVF International Conference on Computer Vision (ICCV), 2019,
+pp.~9328-- 9337.
+
+{[}65{]} K. Chitta, A. Prakash, and A. Geiger, ``NEAT: Neural attention
+fields for end-to-end autonomous driving,'' in 2021 IEEE/CVF
+International Conference on Computer Vision (ICCV), 2021, pp.~15 773--15
+783.
+
+{[}66{]} D. Chen, B. Zhou, V. Koltun, and P. Kr ¨ahenb ¨uhl, ``Learning
+by cheating,'' in Conference on Robot Learning (CoRL), 2019.
+
+{[}67{]} H.-C. Shao, L. Wang, R. Chen, H. Li, and Y. T. Liu,
+``Safety-enhanced autonomous driving using interpretable sensor fusion
+transformer,'' ArXiv, vol.~abs/2207.14024, 2022.
+
+{[}68{]} SAE, ``Definitions for terms related to on-road motor vehicle
+automated driving systems,'' J3016, SAE International Standard, 2014.
+
+{[}69{]} S. Xu, H. Peng, Z. Song, K. Chen, and Y. Tang, ``Design and
+test of speed tracking control for the self-driving Lincoln MKZ
+platform,'' IEEE Transactions on Intelligent Vehicles, vol.~5, no. 2,
+pp.~324--334, 2020.
+
+{[}70{]} V. Vegamoor, S. Rathinam, and S. Darbha, ``String stability of
+connected vehicle platoons under lossy V2V communication,'' Trans.
+Intell. Transport. Sys., vol.~23, no. 7, pp.~8834--8845, jul 2022.
+{[}Online{]}. Available: https://doi.org/10.1109/TITS.2021.3086809
+
+{[}71{]} W. G. Najm, J. D. Smith, M. Yanagisawa et al., ``Precrash
+scenario typology for crash avoidance research,'' 01457500000191United
+States. National Highway Traffic Safety Administration, Tech. Rep.,
+2007.
+
+{[}72{]} W. H. Organization et al., ``Global status report on road
+safety 2018: Summary (no. who/nmh/nvi/18.20),''
+
+World Health Organization, 2018.
+
+{[}73{]} A. R. A. Van der Horst, ``A time-based analysis of road user
+behaviour in normal and critical encounters,'' Ph.D.~dissertation, TU
+Delft, 1991.
+
+{[}74{]} H. Farah, S. Bekhor, A. Polus, and T. Toledo, ``A model for
+passing decisions on two-lane rural highways,'' in Transportation
+Research Board 87th Annual Meeting Location: Washington DC, United
+States, 2008.
+
+{[}75{]} A. Aashto, ``Policy on geometric design of highways and
+streets,'' American Association of State Highway and Transportation
+Officials, Washington, DC, vol.~1, no. 990, p.~158, 2001.
+
+{[}76{]} G. Hegeman, Assisted overtaking: An assessment of overtaking on
+two-lane rural roads. TRAIL Research School Delft, the Netherlands,
+2008, no. T2008/4.
+
+{[}77{]} S. Minder, M. Funken, R. Dornberger, and T. Hanne, ``Assessing
+the quality of car racing controllers in a virtual setting under changed
+conditions,'' in 2022 6th International Conference on Intelligent
+Systems, Metaheuristics \& Swarm Intelligence, ser. ISMSI '22. New York,
+NY, USA: Association for Computing Machinery, 2022, pp.~73--79.
+{[}Online{]}. Available: https://doi.org/10.1145/3533050.3533062
+
+{[}78{]} NVIDIA, ``NVIDIA PhysX SDK 3.4.0 documentation -- user's
+guide,'' last Accessed on 30-01-2021. {[}Online{]}. Available:
+https://docs.nvidia.com/gameworks/content/gamew
+
+{[}79{]} A. Benitez-Hidalgo, A. J. Nebro, J. Garcia-Nieto, I. Oregi, and
+J. Del Ser, ``jmetalpy: A python framework for multi-objective
+optimization with metaheuristics,'' Swarm and Evolutionary Computation,
+vol.~51, p.~100598, 2019.
+
+{[}80{]} K. Deb, A. Pratap, S. Agarwal, and T. A. M. T. Meyarivan, ``A
+fast and elitist multiobjective genetic algorithm: NSGA-II,'' IEEE
+Transactions on Evolutionary Computation, vol.~6, no. 2, pp.~182--197,
+2002.
+
+{[}81{]} A. Arcuri and L. Briand, ``A practical guide for using
+statistical tests to assess randomized algorithms in software
+engineering,'' in Proceedings of the 33rd International Conference on
+Software Engineering, ser. ICSE '11. New York, NY, USA: Association for
+Computing Machinery, 2011, pp.~1--10. {[}Online{]}. Available:
+https://doi.org/10.1145/1985793.1985795
+
+{[}82{]} S. Ali, P. Arcaini, D. Pradhan, S. A. Safdar, and T. Yue,
+``Quality indicators in search-based software engineering: An empirical
+evaluation,'' ACM Trans. Softw. Eng. Methodol., vol.~29, no. 2,
+Mar.~2020. {[}Online{]}. Available: https://doi.org/10.1145/3375636
+
+{[}83{]} B. Kitchenham, L. Madeyski, D. Budgen, J. Keung, P. Brereton,
+S. Charters, S. Gibbs, and A. Pohthong, ``Robust statistical methods for
+empirical software engineering,'' Empirical Softw. Engg., vol.~22, no.
+2, pp.~579--630, apr 2017. {[}Online{]}. Available:
+https://doi.org/10.1007/s10664-016-9437-5
+
+{[}84{]} S. Khatiri, S. Panichella, and P. Tonella, ``Simulationbased
+test case generation for unmanned aerial vehicles in the neighborhood of
+real flights,'' in 2023 IEEE Conference on Software Testing,
+Verification and Validation (ICST). IEEE, 2023, pp.~281--292.
+
+{[}85{]} A. Afzal, D. S. Katz, C. Le Goues, and C. S. Timperley,
+``Simulation for robotics test automation: Developer
+
+perspectives,'' in 2021 14th IEEE Conference on Software Testing,
+Verification and Validation (ICST), 2021, pp.~263-- 274.
+
+{[}86{]} A. Stocco, B. Pulfer, and P. Tonella, ``Mind the gap! a study
+on the transferability of virtual vs physicalworld testing of autonomous
+driving systems,'' IEEE Transactions on Software Engineering, 2022.
+
+{[}87{]} A. Arcuri and G. Fraser, ``Parameter tuning or default values?
+an empirical investigation in search-based software engineering,''
+Empirical Software Engineering, vol.~18, pp.~594--623, 2013.
+
+{[}88{]} C. Lu, H. Zhang, T. Yue, and S. Ali, ``Search-based selection
+and prioritization of test scenarios for autonomous driving systems,''
+in Search-Based Software Engineering: 13th International Symposium,
+SSBSE 2021, Bari, Italy, October 11--12, 2021, Proceedings 13. Springer,
+2021, pp.~41--55.
+
+{[}89{]} O. Svensson, B. Schulz, and P. Nugues, ``CarSim: An automatic
+3d text-to-scene conversion system applied to road accident reports,''
+Association for Computational Linguistics, 2003.
+
+{[}90{]} E. Zitzler, M. Laumanns, and L. Thiele, ``SPEA2: Improving the
+strength Pareto evolutionary algorithm,'' in EUROGEN 2001. Evolutionary
+Methods for Design, Optimization and Control with Applications to
+Industrial Problems, 2002, pp.~95--100.
+
+rkslibrary/physx/guide/Manual/Vehicles.html{[}91{]} A. J. Nebro, J. J.
+Durillo, F. Luna, B. Dorronsoro, and E. Alba, ``MOCell: A cellular
+genetic algorithm for multiobjective optimization,'' Int. J. Intell.
+Syst., vol.~24, no. 7, pp.~726--746, Jul.~2009. {[}Online{]}. Available:
+http://dx.doi.org/10.1002/int.v24:7
+
+{[}92{]} C. Birchler, S. Khatiri, B. Bosshard, A. Gambi, and S.
+Panichella, ``Machine learning-based test selection for simulation-based
+testing of self-driving cars software,'' Empirical Software Engineering,
+vol.~28, no. 3, p.~71, 2023.
+
+{[}93{]} S. Nejati, L. Sorokin, D. Safin, F. Formica, M. M. Mahboob, and
+C. Menghi, ``Reflections on surrogateassisted search-based testing: A
+taxonomy and two replication studies based on industrial adas and
+simulink models,'' Information and Software Technology, p.~107286, 2023.
+
+\end{document}

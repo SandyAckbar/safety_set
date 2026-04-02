@@ -1,0 +1,1242 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{电动汽车 DC/DC
+变换器}\label{ux7535ux52a8ux6c7dux8f66-dcdc-ux53d8ux6362ux5668}
+
+\section{DC/DC converter for electric
+vehicles}\label{dcdc-converter-for-electric-vehicles}
+
+2021-08-20 发布
+
+2022-03-01实施
+
+\section{目次}\label{ux76eeux6b21}
+
+\section{前言 Ⅲ}\label{ux524dux8a00-ux2172}
+
+1 范围 1
+
+2 规范性引用文件 1
+
+3 术语与定义
+
+4 技术要求 2
+
+4.1 外观要求 2
+
+4.2 输入输出特性 3
+
+4.3 保护功能
+
+4.4 环境适应性 4
+
+4.5 电磁兼容
+
+4.6 电气安全
+
+\section{5 试验方法 8}\label{ux8bd5ux9a8cux65b9ux6cd5-8}
+
+5.1 试验要求 8
+
+5.2 外观试验 8
+
+5.3 输入输出特性试验 9
+
+5.4 保护功能试验 12
+
+5.5 环境适应性试验 13
+
+5.6 电磁兼容试验· 14
+
+5.7 电气安全试验· 15
+
+\section{参考文献 16}\label{ux53c2ux8003ux6587ux732e-16}
+
+\section{前言}\label{ux524dux8a00}
+
+本文件按照GB/T1.1---2020《标准化工作导则第1部分：标准化文件的结构和起草规则》的规定起草。
+
+本文件代替GB/T24347---2009《电动汽车DC/DC变换器》，与GB/T24347---2009相比，除结构调整和编辑性改动外，主要技术变化如下：
+
+a）修改了标准范围(见第1章，2009年版的第1章)；
+
+b）增加了效率的要求（见4.2.1）；
+
+c）修改了控制误差要求（见4.2.3，2009年版的5.16）；
+
+d）修改了超调量和恢复时间要求（见4.2.4，2009年版的5.13）；
+
+e）增加了对静态电流的要求（见4.2.5）；
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\setcounter{enumi}{5}
+\tightlist
+\item
+  增加了对输出电压纹波因数的要求（见4.2.6）；
+\end{enumerate}
+
+g）增加了保护功能的要求（见4.3）；
+
+h）增加了对机械冲击的要求（见4.4.7）；
+
+i）修改了电磁兼容要求（见4.5，2009年版的5.12）；
+
+j）修改了绝缘电阻要求（见4.6.1，2009年版的5.6）；
+
+k）修改了耐电压性能要求（见4.6.2，2009年版的5.7）；
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  删除了分级与型号命名的规定（见2009版第4章）；
+\end{enumerate}
+
+m）删除了壳体机械强度的要求（见2009版5.3）；
+
+n）删除了防护等级的要求（见2009版5.4）；
+
+o）删除了噪声的要求（见2009版5.5）；
+
+p）删除了电气间隙和爬电距离的要求（见2009版5.9）；
+
+q）删除了峰值输出功率及持续时间的要求（见2009版5.11）；
+
+r）删除了可靠性的要求（见2009版5.14）；
+
+s）删除了耐久性的要求（见2009版5.15）；
+
+t）增加了标准试验环境的要求（见5.1.1）；
+
+u）增加了试验仪器设备的要求（见5.1.2）。
+
+请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。
+
+本文件由中华人民共和国工业和信息化部提出。
+
+本文件由全国汽车标准化技术委员会(SAC/TC114)归口。
+
+本文件起草单位：苏州汇川联合动力系统有限公司、北京新能源汽车股份有限公司、华为技术有限公司、上海磐动电气科技有限公司、中国汽车技术研究中心有限公司、杭州富特科技股份有限公司、上海蔚来汽车有限公司、比亚迪汽车工业有限公司、中汽研汽车检验中心(天津)有限公司、深圳威迈斯新能源股份有限公司、丰田汽车投资(中国)有限公司、台达电子企业管理(上海)有限公司、泛亚汽车技术中心有限公司、中国第一汽车股份有限公司、阿利昂斯汽车研发(上海)有限公司、中国汽车工程研究院股份有限公司、观致汽车有限公司、重庆长安新能源汽车科技有限公司、郑州宇通客车股份有限公司。
+
+本文件主要起草人：符志辉、赵春阳、许晓、黄兴、曹冬冬、甘银华、梁树林、赵凌霄、叶铱塬、侯钰珠、刘欣、曹云、徐枭、邹昕然、仰冬冬、陈越、杨睿诚、文彦东、周宇、马俊杰、蒋培新、杜全辉、林健鹏、王晓航、
+
+蒋光辉、陈钧、袁昌荣、杨泗鹏。
+
+本文件及其所代替文件的历次版本发布情况为：
+
+2009年首次发布为GB/T24347---2009；
+
+------本次为第一次修订。
+
+\section{电动汽车DC/DC变换器}\label{ux7535ux52a8ux6c7dux8f66dcdcux53d8ux6362ux5668}
+
+\section{1 范围}\label{ux8303ux56f4}
+
+本文件规定了电动汽车DC/DC变换器的技术要求、试验方法。
+
+本文件适用于电动汽车用DC/DC变换器，其他具有DC/DC转换功能的电路参照本文件。
+
+\section{2
+规范性引用文件}\label{ux89c4ux8303ux6027ux5f15ux7528ux6587ux4ef6}
+
+下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。
+
+GB/T18655---2018 车辆、船和内燃机 无线电骚扰特性
+用于保护车载接收机的限值和测量方法
+
+GB/T19596 电动汽车术语
+
+GB/T19951 道路车辆 电气/电子部件对静电放电抗扰性的试验方法
+
+GB/T28046.3---2011 道路车辆 电气及电子设备的环境条件和试验
+第3部分：机械负荷
+
+GB/T28046.4---2011 道路车辆 电气及电子设备的环境条件和试验
+第4部分：气候负荷
+
+GB/T29259 道路车辆 电磁兼容术语
+
+ISO 7637-2:2011 道路车辆 由传导和耦合引起的电骚扰
+第2部分：沿电源线的电瞬态传导(Road vehicles---Electrical disturbances
+from conduction and coupling---Part 2: Electrical transient conduction
+along supply lines only)
+
+ISO 7637-3:2016 道路车辆 由传导和耦合引起的电骚扰
+第3部分：除电源线外的导线通过容性和感性耦合的电瞬态发射（Road
+vehicles---Electrical disturbances from conduction and coupling---Part
+3: Electrical transient transmission by capacitive and inductive
+coupling via lines other than supply lines）
+
+ISO 11452-2 道路车辆 窄带辐射电磁能引发的电骚扰的零部件试验方法
+第2部分：装有吸波材料的屏蔽室(Road vehicles---Component test methods for
+electrical disturbances from narrowband radiated electromagnetic
+energy---Part 2: Absorber-lined shielded enclosure)
+
+ISO 11452-4 道路车辆 窄带辐射电磁能引发的电骚扰的零部件试验方法
+第4部分：大电流注入(BCI)法(Road vehicles---Component test methods for
+electrical disturbances from narrowband radiated electromagnetic
+energy---Part 4: Harness excitation methods)
+
+ISO 11452-8: 2015 道路车辆 窄带辐射电磁能引发的电骚扰的零部件试验方法
+第8部分：磁场抗扰法(Road vehicles---Component test methods for
+electrical disturbances from narrowband radiated electromagnetic
+energy---Part 8: Immunity to magnetic fields)
+
+\section{3 术语和定义}\label{ux672fux8bedux548cux5b9aux4e49}
+
+GB/T19596、GB/T29259界定的以及下列术语和定义适用于本文件。
+
+3.1
+
+DC/DC变换器 DC/DCconverter
+
+能够将一个直流电压值的电能变换为另一个直流电压值的电能的装置。
+
+{[}来源：GB/T19596---2017，3.2.4.1，有修改{]}
+
+3.2
+
+超调量和恢复时间 overshoot and response time
+
+输入或输出发生跃变时，DC/DC变换器的被控制量从变化时刻起到恢复至控制误差范围内的过程中，瞬态值偏离稳态值的最大偏离量占稳态值的百分比即为超调量；从输入或输出发生变化的时刻开始，被控制量达到并保持在允许偏差范围内的时间为恢复时间。
+
+注：超调和恢复时间示意图如图1所示。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/906e49d38b23970aadc8738233314e4181f967f43b8edc47f9816e95975c66e2.jpg}}
+
+图1 超调和恢复时间示意图
+
+3.3
+
+静态电流 quiescent current
+
+DC/DC变换器在休眠状态下消耗低压蓄电池的电流。
+
+3.4
+
+加权效率 weighted efficiency
+
+DC/DC变换器对应的负载谱各个效率的加权平均值。
+
+3.5
+
+高压输出DC/DC DC/DC for high voltage output
+
+额定输出电压等级大于 \(60\mathrm{V}\) 不大于 \(1500\mathrm{V}\)
+的DC/DC变换器。
+
+3.6
+
+低压输出DC/DC DC/DCforlowvoltageoutput
+
+额定输出电压等级不大于 \(60\mathrm{V}\) 的DC/DC变换器。
+
+3.7
+
+纹波因数 ripple factor
+
+脉动直流电量的峰值与谷值之差的一半，与其直流分量绝对值的比值。
+
+{[}来源：GB/T19826---2014，3.8{]}
+
+\section{4 技术要求}\label{ux6280ux672fux8981ux6c42}
+
+\section{4.1 外观要求}\label{ux5916ux89c2ux8981ux6c42}
+
+4.1.1
+电动汽车DC/DC变换器(以下简称``DC/DC'')外表面应无明显的破损、变形等缺陷。
+
+4.1.2 DC/DC的接线端或引出线应完整无损，紧固件连结应无松脱。
+
+4.1.3 DC/DC易触及的表面应无锈蚀、毛刺、飞边及类似尖锐边缘。
+
+4.1.4 包含有产品信息的标志安装应端正牢固，字迹清晰。
+
+\section{4.2 输入输出特性}\label{ux8f93ux5165ux8f93ux51faux7279ux6027}
+
+\section{4.2.1 效率}\label{ux6548ux7387}
+
+低压输出DC/DC的加权效率分为E1、E2、E3三个等级，高压输出DC/DC的加权效率不做分级。加权效率值应符合表1的规定。
+
+表 1 加权效率
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+变换器类型 & \multicolumn{3}{l@{}}{%
+加权效率} \\
+\multirow{2}{*}{低压输出 DC/DC} & E3 & E2 & E1 \\
+& 88\%\textasciitilde90\% & \textgreater90\%\textasciitilde92\% &
+\textgreater92\% \\
+高压输出 DC/DC & \multicolumn{3}{l@{}}{%
+≥95\%} \\
+\end{longtable}
+}
+
+\section{4.2.2 额定功率}\label{ux989dux5b9aux529fux7387}
+
+在规定的环境条件、额定输入电压、额定输出电压下，DC/DC可持续工作的最大功率应不小于标称的额定功率值。
+
+\section{4.2.3 控制误差}\label{ux63a7ux5236ux8befux5dee}
+
+\section{4.2.3.1
+电压控制误差}\label{ux7535ux538bux63a7ux5236ux8befux5dee}
+
+DC/DC在恒压状态下运行，其电压控制误差应不超过 \(\pm 2\%\)
+
+\section{4.2.3.2
+电流控制误差}\label{ux7535ux6d41ux63a7ux5236ux8befux5dee}
+
+DC/DC在恒流状态下运行，当被控电流大于或等于额定电流的 \(20\%\)
+时，其电流控制误差应不超过 \(\pm 2\%\) ；当被控电流小于额定电流的
+\(20\%\) 时，其电流控制误差应符合产品技术文件的规定。
+
+\section{4.2.4
+超调量和恢复时间}\label{ux8d85ux8c03ux91cfux548cux6062ux590dux65f6ux95f4}
+
+DC/DC在负载发生跃变时，输出电压的超调量应不大于 \(10\%\)
+，恢复时间应不大于 \(5\mathrm{ms}\) 。
+
+燃料电池动力系统用DC/DC在输出负载发生跃变时，输入电流超调应不大于
+\(10\%\) ，恢复时间应不大于 \(20~\mathrm{ms}\) 。
+
+\section{4.2.5 静态电流}\label{ux9759ux6001ux7535ux6d41}
+
+DC/DC无输出状态下，与低压蓄电池有固定电气连接(无法控制断开)的端口，静态电流应不大于
+\(3\mathrm{mA}\) 。
+
+\section{4.2.6
+输出电压纹波因数}\label{ux8f93ux51faux7535ux538bux7eb9ux6ce2ux56e0ux6570}
+
+DC/DC输出电压纹波因数应不大于 \(5\%\)
+
+\section{4.3 保护功能}\label{ux4fddux62a4ux529fux80fd}
+
+\section{4.3.1
+输入过、欠压保护}\label{ux8f93ux5165ux8fc7ux6b20ux538bux4fddux62a4}
+
+当DC/DC输入电压大于或等于过压保护值，或者小于或等于欠压保护值时，应关闭或者限制输
+
+出。故障排除后，可自动或经过必要的人为干预后恢复输出。
+
+输入过压保护值和输入欠压保护值应符合产品技术文件规定。
+
+\section{4.3.2
+输出过、欠压保护}\label{ux8f93ux51faux8fc7ux6b20ux538bux4fddux62a4}
+
+当DC/DC输出电压大于或等于过压保护值，或者小于或等于欠压保护值时，应关闭或者限制输出。故障排除后，可自动或经过必要的人为干预后恢复输出。
+
+输出过压保护值和输出欠压保护值应符合产品技术文件规定。
+
+\section{4.3.3 输出短路保护}\label{ux8f93ux51faux77edux8defux4fddux62a4}
+
+具有短路保护功能的DC/DC，当DC/DC输出端发生短路，应关闭或者限制功率输出。故障排除后，可自动或经过必要的人为干预后恢复输出。
+
+\section{4.3.4 过温保护}\label{ux8fc7ux6e29ux4fddux62a4}
+
+DC/DC应具备过温保护功能，当DC/DC温度采样点的温度达到过温保护设定值时，应关闭或者限制输出。故障排除后，可自动或经过必要的人为干预后恢复输出。
+
+过温保护值应符合产品技术文件规定。
+
+\section{4.4 环境适应性}\label{ux73afux5883ux9002ux5e94ux6027}
+
+\section{4.4.1 环境条件}\label{ux73afux5883ux6761ux4ef6}
+
+\section{4.4.1.1 环境温度}\label{ux73afux5883ux6e29ux5ea6}
+
+若无特殊要求，应符合表2规定的温度限值，冷却液参数的要求应符合产品技术文件规定。
+
+表 2 环境温度
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+低温贮存环境温度 & 低温工作环境温度 & 高温贮存环境温度 &
+高温工作环境温度 \\
+\hline
+-40℃ & -40℃ & 85℃ & 根据DC/DC安装位置,参照GB/T 28046.4-2011中表1选定 \\
+\hline
+\end{longtable}
+}
+
+\section{4.4.1.2 相对湿度}\label{ux76f8ux5bf9ux6e7fux5ea6}
+
+相对湿度 \(5\% \sim 95\%\) 。
+
+\section{4.4.1.3 海拔}\label{ux6d77ux62d4}
+
+海拔高度应不高于 \(2000\mathrm{m}\) ，或者符合产品技术文件规定。
+
+\section{4.4.2 低温}\label{ux4f4eux6e29}
+
+\section{4.4.2.1 低温贮存}\label{ux4f4eux6e29ux8d2eux5b58}
+
+DC/DC的耐低温贮存能力应能满足GB/T28046.4---2011中5.1.1.1的要求。
+
+\section{4.4.2.2 低温工作}\label{ux4f4eux6e29ux5de5ux4f5c}
+
+DC/DC的耐低温工作能力应能满足GB/T28046.4---2011中5.1.1.2的要求。
+
+\section{4.4.3 高温}\label{ux9ad8ux6e29}
+
+\section{4.4.3.1 高温贮存}\label{ux9ad8ux6e29ux8d2eux5b58}
+
+DC/DC的耐高温贮存能力应能满足GB/T28046.4---2011中5.1.2.1的要求。
+
+\section{4.4.3.2 高温工作}\label{ux9ad8ux6e29ux5de5ux4f5c}
+
+DC/DC的耐高温工作能力应能满足GB/T28046.4---2011中5.1.2.2的要求。
+
+\section{4.4.4 湿热}\label{ux6e7fux70ed}
+
+\section{4.4.4.1 湿热循环}\label{ux6e7fux70edux5faaux73af}
+
+DC/DC的耐湿热循环能力应能满足GB/T28046.4---2011中5.6的要求。
+
+\section{4.4.4.2 稳态湿热}\label{ux7a33ux6001ux6e7fux70ed}
+
+DC/DC的耐稳态湿热能力应能满足GB/T28046.4---2011中5.7的要求。
+
+\section{4.4.5 盐雾}\label{ux76d0ux96fe}
+
+DC/DC的抗盐雾能力应能满足GB/T28046.4---2011中5.5的要求。
+
+\section{4.4.6 耐振性}\label{ux8010ux632fux6027}
+
+DC/DC的耐振性应能满足GB/T28046.3---2011中4.1的要求。
+
+\section{4.4.7 机械冲击}\label{ux673aux68b0ux51b2ux51fb}
+
+DC/DC的耐机械冲击能力应能满足GB/T28046.3---2011中4.2的要求。
+
+\section{4.5 电磁兼容}\label{ux7535ux78c1ux517cux5bb9}
+
+\section{4.5.1 功能特性状态}\label{ux529fux80fdux7279ux6027ux72b6ux6001}
+
+功能特性状态定义了被测装置(DUT)在试验环境下功能特性的期望目标，适于DUT的每一个独立功能，描述了试验中和试验后预期功能的工作状态。以下给出了四个功能特性状态：
+
+------状态I：试验中和试验后能够完成设计功能；
+
+------状态Ⅱ：试验中不能完成设计功能，但试验后能够自动恢复到常态；
+
+------状态Ⅲ：试验中不能完成设计功能，但试验后在试验人员的简单操作下，可以恢复到常态，例如通过对DUT开/关，或者重新启动；
+
+------状态IV：试验中不能完成设计功能，试验后需要较复杂的操作才能恢复到常态，对DUT的功能不应造成任何永久性损坏。例如，断开蓄电池或供电电源后再连接。
+
+每次试验都应确定最低功能状态，供应商和车辆制造商可以协商附加要求。
+
+\section{4.5.2 电磁抗扰度}\label{ux7535ux78c1ux6297ux6270ux5ea6}
+
+\section{4.5.2.1
+静电放电(ESD)抗扰度}\label{ux9759ux7535ux653eux7535esdux6297ux6270ux5ea6}
+
+DC/DC应能满足表3中试验项目和对应的功能特性状态要求。
+
+表 3 ESD 抗扰度试验项目及功能等级要求
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+项目 & \multicolumn{2}{l}{%
+试验严酷等级} & 功能特性状态要求 \\
+\multirow{2}{*}{ESD抗扰度} & 通电 ESD 试验 & ±8 kV(直接接触放电) ±15
+kV(直接空气放电) ±20 kV(间接接触放电) & 状态I \\
+& 不通电 ESD 试验 & ±8 kV(直接接触放电) ±15 kV(直接空气放电) & 状态II \\
+\end{longtable}
+}
+
+\section{4.5.2.2
+低压沿电源线的电瞬态传导抗扰度}\label{ux4f4eux538bux6cbfux7535ux6e90ux7ebfux7684ux7535ux77acux6001ux4f20ux5bfcux6297ux6270ux5ea6}
+
+低压沿电源线的电瞬态传导抗扰使用的试验等级及功能特性状态要求应符合表4、表5的规定。
+
+表 4 \({12}\mathrm{\;V}\) 系统使用的试验等级及功能特性状态要求
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{试验脉冲} & \multirow{2}{*}{试验等级/V} &
+\multirow{2}{*}{最少脉冲数或试验时间} & \multicolumn{2}{l}{%
+短脉冲循环时间或脉冲重复时间} & \multirow{2}{*}{功能特性状态要求} \\
+& & & 最小 & 最大 \\
+1 & -112 & 500个脉冲 & 0.5s & 5s & 状态Ⅲ \\
+2a & +55 & 500个脉冲 & 0.2s & 5s & 状态I \\
+2b & +10 & 10个脉冲 & 0.5s & 5s & 状态Ⅲ \\
+3a & -165 & 1h & 90ms & 100ms & 状态I \\
+3b & +112 & 1h & 90ms & 100ms & 状态I \\
+\end{longtable}
+}
+
+表 5 \({24}\mathrm{\;V}\) 系统使用的试验等级及功能特性状态要求
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{试验脉冲} & \multirow{2}{*}{试验等级/V} &
+\multirow{2}{*}{最少脉冲数或试验时间} & \multicolumn{2}{l}{%
+短脉冲循环时间或脉冲重复时间} & \multirow{2}{*}{功能特性状态要求} \\
+& & & 最小 & 最大 \\
+1 & -450 & 500个脉冲 & 0.5s & 5s & 状态Ⅲ \\
+2a & +55 & 500个脉冲 & 0.2s & 5s & 状态I \\
+2b & +20 & 10个脉冲 & 0.5s & 5s & 状态Ⅲ \\
+3a & -220 & 1h & 90ms & 100ms & 状态I \\
+3b & +220 & 1h & 90ms & 100ms & 状态I \\
+\end{longtable}
+}
+
+\section{4.5.2.3
+低压沿非电源线的传导抗扰度}\label{ux4f4eux538bux6cbfux975eux7535ux6e90ux7ebfux7684ux4f20ux5bfcux6297ux6270ux5ea6}
+
+对于含有低压非电源线的DC/DC，其低压沿非电源线的传导抗扰度应满足ISO7637-3：2016附录B中试验等级Ⅲ的要求。
+
+功能特性状态要求应为状态I。
+
+\section{4.5.2.4
+电波暗室法抗扰度}\label{ux7535ux6ce2ux6697ux5ba4ux6cd5ux6297ux6270ux5ea6}
+
+在 \(80\mathrm{MHz}\sim 2000\mathrm{MHz}\)
+频段内，电波暗室法抗扰试验严酷等级为 \(75\mathrm{V / m}\) 。
+
+功能特性状态要求应为状态I。
+
+\section{4.5.2.5
+大电流注入(BCI)法抗扰度}\label{ux5927ux7535ux6d41ux6ce8ux5165bciux6cd5ux6297ux6270ux5ea6}
+
+在 \(1\mathrm{MHz}\) 到 \(400\mathrm{MHz}\)
+的频段内，BCI法抗扰试验严酷等级为 \(100\mathrm{mA}\) 。
+
+功能特性状态要求应为状态I。
+
+\section{4.5.2.6 磁场抗扰度}\label{ux78c1ux573aux6297ux6270ux5ea6}
+
+磁场抗扰度试验应满足ISO11452-8:2015中表A.1试验等级Ⅲ的要求。
+
+功能特性状态要求应为状态I。
+
+\section{4.5.3 电磁发射骚扰}\label{ux7535ux78c1ux53d1ux5c04ux9a9aux6270}
+
+\section{4.5.3.1
+传导发射骚扰}\label{ux4f20ux5bfcux53d1ux5c04ux9a9aux6270}
+
+4.5.3.1.1
+传导发射电压法对于非屏蔽系统及低压-人工网络射频端口的测量，限值应符合GB/T18655---2018中表5等级3的限值要求，或者符合产品技术文件规定。
+
+4.5.3.1.2
+屏蔽电源装置传导电压法测量应符合GB/T18655---2018中表I.1等级3的限值要求，或者符合产品技术文件规定。
+
+4.5.3.1.3
+DC/DC传导发射电流探头法的限值应符合GB/T18655---2018中表6等级3的限值要求，或者符合产品技术文件规定。
+
+\section{4.5.3.2
+辐射发射骚扰}\label{ux8f90ux5c04ux53d1ux5c04ux9a9aux6270}
+
+DC/DC辐射发射骚扰应满足GB/T18655---2018中表7等级3的限值要求，或者符合产品技术文件规定。
+
+\section{4.5.3.3
+沿电源线的电瞬态传导骚扰}\label{ux6cbfux7535ux6e90ux7ebfux7684ux7535ux77acux6001ux4f20ux5bfcux9a9aux6270}
+
+DC/DC 沿电源线的电瞬态传导骚扰应满足 ISO 7637-2:2011 附录 B
+中等级Ⅲ的要求。
+
+\section{4.6 电气安全}\label{ux7535ux6c14ux5b89ux5168}
+
+\section{4.6.1 绝缘电阻}\label{ux7eddux7f18ux7535ux963b}
+
+DC/DC的绝缘电阻应满足以下要求，或者符合产品技术文件规定。
+
+a）各独立带电电路与地(外壳)之间的绝缘电阻不小于 \(10\mathrm{M}\Omega\)
+
+b）无电气联系的各电路之间的绝缘电阻不小于 \(10\mathrm{M}\Omega\) 。
+
+\section{4.6.2 耐电压性能}\label{ux8010ux7535ux538bux6027ux80fd}
+
+各独立电路对地(外壳)之间、彼此无电气连接的各电路之间的耐电压性能应符合表6的规定。耐电压试验持续时间为
+\(1\mathrm{min}\) ，无击穿和电弧现象，漏电流限值应符合产品技术文件规定。
+
+表 6 DC/DC 接线端子对地 (外壳) 的耐电压要求
+
+单位为伏特
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+最高工作电压 Udmax & 试验电压 \\
+\hline
+U dmax≤60 & 500 \\
+\hline
+60\textless U dmax≤125 & 1 000 \\
+\hline
+125\textless U dmax≤250 & 1 500 \\
+\hline
+250\textless Udmax≤500 & 2000 \\
+\hline
+Udmax\textgreater500 & 1000+2×Udmax \\
+\hline
+\multicolumn{2}{@{}l@{}}{%
+注1:表中试验电压为(50±5)Hz交流电压的有效值。注2:试验电压可采用表中对应电压值的等效直流电压(交流电压有效值的1.4倍)。} \\
+\hline
+\end{longtable}
+}
+
+\section{4.6.3 安全接地检查}\label{ux5b89ux5168ux63a5ux5730ux68c0ux67e5}
+
+DC/DC中能触及的可导电部分与外壳接地点处的电阻应不大于 \(0.1\Omega\)
+。接地点应有明显的接地标志。若无特定的接地点，应在有代表性的位置设置接地标志。
+
+\section{5 试验方法}\label{ux8bd5ux9a8cux65b9ux6cd5}
+
+\section{5.1 试验要求}\label{ux8bd5ux9a8cux8981ux6c42}
+
+\section{5.1.1
+标准试验环境要求}\label{ux6807ux51c6ux8bd5ux9a8cux73afux5883ux8981ux6c42}
+
+如无特殊环境规定时，试验应按如下环境条件进行：
+
+a）环境温度： \(23^{\circ}C\pm 5^{\circ}C\)
+
+b）环境相对湿度： \(25\% \sim 75\%\)
+
+c） 环境气压： \(86\mathrm{kPa}\sim 106\mathrm{kPa}\)
+
+d）液冷DC/DC的冷却液参数应符合产品技术文件规定。
+
+\section{5.1.2 仪器设备要求}\label{ux4eeaux5668ux8bbeux5907ux8981ux6c42}
+
+试验用设备应采用比受试设备技术指标至少高一个等级，且具有足够的分辨率、准确度和稳定度。若无特殊规定，应满足下列要求：
+
+a）一般使用的仪表精度应根据被测量的误差等级按照表7进行选择；
+
+b）测量温度用仪表误差为 \(\pm 1\,^{\circ}\mathrm{C}\) ；
+
+c）测量时间用仪表相对误差为 \(1\%\)
+
+d）恒温、恒湿试验箱要求温度控制误差为 \(\pm 2\%\) ，相对湿度控制误差为
+\(\pm 3\%\) ，容积不小于5倍被测样品的体积；
+
+e）其他测试仪表的精度应符合有关标准的要求，并在计量认证的有效期内。
+
+表 7 测试仪表精度的选择
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+误差 & ≤0.5\% & 0.5\%\textasciitilde1.5\% & 1.5\%\textasciitilde5\% &
+7.5\% \\
+\hline
+仪表精度 & 0.1级 & 0.2级 & 0.5级 & 1.0级 \\
+\hline
+数字仪表精度 & 6位半 & 5位半 & 4位半 & 4位半 \\
+\hline
+\end{longtable}
+}
+
+\section{5.2 外观试验}\label{ux5916ux89c2ux8bd5ux9a8c}
+
+目测及表面触摸检查。
+
+\section{5.3
+输入输出特性试验}\label{ux8f93ux5165ux8f93ux51faux7279ux6027ux8bd5ux9a8c}
+
+\section{5.3.1
+输入输出性能试验线路示意图}\label{ux8f93ux5165ux8f93ux51faux6027ux80fdux8bd5ux9a8cux7ebfux8defux793aux610fux56fe}
+
+输入输出性能试验线路示意图如图2所示。
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/bbd5280d01c38f088edc8f505b22f9a75f3e4678082589a57ffd61c1f8a00bf2.jpg}}
+
+说明：
+
+\(\mathrm{A}_{1}\) ------输入电流采样装置；
+
+\(\mathrm{A}_2\) ------输出电流采样装置；
+
+\(\mathrm{V}_{1}\) ------输入电压采样装置；
+
+\(\mathrm{V}_{2}\) ------输出电压采样装置。
+
+图2 输入输出性能试验线路示意图
+
+\section{5.3.2 效率试验}\label{ux6548ux7387ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，电子负载设置为恒流(或者恒阻)负载模式；
+
+b）在额定输入和额定输出的条件下开启DC/DC，工作 \(30\mathrm{min}\)
+后开始测量效率；
+
+c）保持输入电压为额定电压，按照表8(高压DC/DC按照表9)所示的负载谱，调节输出电流，分别记录各负载工况条件下的输入功率和输出功率，计算得到各工况条件下的效率
+\(\eta_{i}\)
+
+d）按照公式(1)及表8(高压DC/DC按照表9)中的权重系数，计算加权效率。
+
+注1：DC/DC的输入功率用其输入端的电压和电流的测量值的乘积来计算。
+
+注2：DC/DC的输出功率用其输出端的电压和电流的测量值的乘积来计算。
+
+注3：效率测试数据采样有必要确保输入输出数据同步，电压采样点选取DC/DC的端口（或接线电缆头部）。
+
+注4：效率测试不包含辅助源。
+
+注5：若产品技术文件另有规定，效率测试根据产品技术文件执行。
+
+表 8 低压 DC/DC 负载谱及其权重
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+工况序号 & 功率(相对于额定功率的百分比) & 权重 \\
+\hline
+1 & 5\% & 5\% \\
+\hline
+2 & 15\% & 20\% \\
+\hline
+3 & 25\% & 20\% \\
+\hline
+4 & 35\% & 20\% \\
+\hline
+5 & 50\% & 18\% \\
+\hline
+6 & 80\% & 15\% \\
+\hline
+7 & 100\% & 2\% \\
+\hline
+\end{longtable}
+}
+
+表 9 高压 DC/DC 负载谱及其权重
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+工况序号 & 功率（相对于额定功率的百分比） & 权重 \\
+\hline
+1\% & 20\% & 10\% \\
+\hline
+2 & 40\% & 15\% \\
+\hline
+3 & 60\% & 20\% \\
+\hline
+4 & 80\% & 25\% \\
+\hline
+5 & 100\% & 30\% \\
+\hline
+\end{longtable}
+}
+
+DC/DC加权效率按式(1)计算：
+
+\[
+\bar {\eta} = \sum_ {i = 1} ^ {n} \eta_ {i} \times w _ {i} = \sum_ {i = 1} ^ {n} \frac {P _ {\text {o u t} i}}{P _ {\text {i n} i}} \times w _ {i} \quad \dots \tag {1}
+\]
+
+式中：
+
+\(\bar{\eta}\) ------DC/DC加权效率，以百分数 \((\%)\) 表示；
+
+\(i\) ------工况序号；
+
+\(n\) ------工况总数；
+
+\(\eta_{i}\) ------DC/DC变换器 \(i\) 工况的效率，以百分数 \((\%)\)
+表示；
+
+\(P_{\mathrm{out}_i}\) ------DC/DC变换器 \(i\) 工况的输出功率；
+
+\(P_{\mathrm{in}_i}\) ------DC/DC变换器 \(i\) 工况的输入功率；
+
+\(\mathcal{W}_i\) ------DC/DC变换器 \(i\) 工况的负载权重。
+
+\section{5.3.3 额定功率试验}\label{ux989dux5b9aux529fux7387ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，使DC/DC的工作电压值等于额定电压值，电子负载设置为恒流（或恒阻)负载模式；
+
+b）调整负载电流，使其与额定电压的乘积不小于额定功率；
+
+c）持续工作不小于 \(2\mathrm{h}\) ，每 \(0.5\mathrm{h}\)
+记录一次输出电压和输出电流值，并计算输出功率值。
+
+\section{5.3.4 控制误差试验}\label{ux63a7ux5236ux8befux5deeux8bd5ux9a8c}
+
+\section{5.3.4.1
+电压控制误差试验}\label{ux7535ux538bux63a7ux5236ux8befux5deeux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，电子负载设置为恒流(或恒阻)负载模式；
+
+b）在额定输入和额定输出条件下开启DC/DC，使其工作在恒压输出状态下，电压为DC/DC受控范围内的某设定值
+\(U_{\mathrm{zo}}\) ；
+
+c）调节输入电压分别为最低输入电压、额定输入电压、最高输入电压，调节输出负载分别为当前条件下负载能力的
+\(20\%\) （或产品技术文件给定的最小负载）、 \(50\%\) 、 \(100\%\)
+时，分别测量DC/DC的实际电压 \(U_{z}\) ，按公式(2)计算输出电压误差：
+
+\[
+\varepsilon_ {\mathrm {U}} = \frac {U _ {\mathrm {z}} - U _ {\mathrm {z0}}}{U _ {\mathrm {z0}}} \times 100 \% \tag{2}
+\]
+
+式中：
+
+\(\varepsilon_{\mathrm{U}}\) ------电压控制误差；
+
+\(U_{z}\) ------实际电压值，单位为伏特（V）；
+
+\(U_{\mathrm{zo}}\) ------电压设定值，单位为伏特（V）。
+
+\section{5.3.4.2
+电流控制误差试验}\label{ux7535ux6d41ux63a7ux5236ux8befux5deeux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，电子负载设置为恒压负载模式；
+
+b）在额定输入和额定输出的条件下开启DC/DC，使其工作在恒流状态下，电流为DC/DC受控范围内的某设定值
+\(I_{\mathrm{z0}}\)
+
+c）调节输入电压分别为最低输入电压、额定输入电压、最高输入电压；调节电子负载的电压值分别为输出电压范围的下限值、额定值、上限值，分别测量DC/DC的实际电流
+\(I_{z}\) ，按公式(3)计算电流误差：
+
+\[
+\varepsilon_ {1} = \frac {I _ {\mathrm {z}} - I _ {\mathrm {z0}}}{I _ {\mathrm {z0}}} \times 100 \% \tag{3}
+\]
+
+式中：
+
+\(\varepsilon_{1}\) ------电流控制误差；
+
+\(I_{z}\) ------实际电流值，单位为安培（A）；
+
+\(I_{\mathrm{z0}}\) ------电流设定值，单位为安培（A）。
+
+\section{5.3.5
+超调量和恢复时间试验}\label{ux8d85ux8c03ux91cfux548cux6062ux590dux65f6ux95f4ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，电子负载设置为恒流负载模式；
+
+b）调节输入输出电压分别为额定电压，设置负载变化率
+\(0.1\mathrm{A} / \mu \mathrm{s}\)
+（或按照产品技术文件执行），负载变化范围 \(30\% \sim 80\% \sim 30\%\)
+
+c）用数字示波器测量输出电压的超调量和恢复时间。
+
+\section{5.3.6 静态电流试验}\label{ux9759ux6001ux7535ux6d41ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）高压端子悬空，电源端子和低压端子都接到可调低压直流电源；
+
+b）调节可调直流电源的输出电压为低压电池的额定输出电压(12V或
+\(24\mathrm{V}\) ）；
+
+c）记录电流表读数即为静态电流。
+
+\section{5.3.7
+输出电压纹波因数试验}\label{ux8f93ux51faux7535ux538bux7eb9ux6ce2ux56e0ux6570ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，电子负载设置为恒流负载模式，数字示波器带宽
+\(20\mathrm{MHz}\)
+
+b）调节DC/DC负载电流，使DC/DC运行在 \(20\%\) （或最小负载）、 \(50\%\)
+、 \(80\%\) 及 \(100\%\)
+额定功率，并用示波器记录不同功率下的输出电压的纹波峰峰值
+\(U_{\mathrm{pp}}\) 与输出电压的平均值 \(U_{\mathrm{dc}}\)
+
+c）按公式(4)计算输出电压纹波因数：
+
+\[
+U _ {\delta} = \frac {U _ {\mathrm {pp}}}{2 U _ {\mathrm {dc}}} \times 100 \% \tag{4}
+\]
+
+式中：
+
+\(U_{\delta}\) ------电压纹波因数；
+
+\(U_{\mathrm{pp}}\) ------输出电压交流分量峰-峰值；
+
+\(U_{\mathrm{dc}}\) ------直流输出电压平均值。
+
+\section{5.4 保护功能试验}\label{ux4fddux62a4ux529fux80fdux8bd5ux9a8c}
+
+\section{5.4.1
+输入过、欠压保护试验}\label{ux8f93ux5165ux8fc7ux6b20ux538bux4fddux62a4ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路；
+
+b）在额定的输入条件下开启DC/DC，使其工作在最小负载(负载电流大于零)状态下；
+
+c）逐步调节直流输入电压至过压保护值或欠压保护值，至DC/DC关闭或者限制输出；
+
+d）逐步调节直流输入电压从过压保护值或欠压保护值恢复至正常工作电压范围内，观察DC/DC输出状态，或在额定条件下重新启动DC/DC，观察其输出状态。
+
+\section{5.4.2
+输出过、欠压保护试验}\label{ux8f93ux51faux8fc7ux6b20ux538bux4fddux62a4ux8bd5ux9a8c}
+
+\section{5.4.2.1
+输出过压保护试验}\label{ux8f93ux51faux8fc7ux538bux4fddux62a4ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，输出端接直流电压源；
+
+b）在额定的输入条件下开启DC/DC，设定输出电压为额定输出电压值；
+
+c）开启输出端直流源，调节输出端电压源至输出过压保护值，至DC/DC关闭或者限制输出；
+
+d）关闭输出端直流源，观察DC/DC的输出状态，或在额定条件下重新启动DC/DC，观察其输出状态。
+
+\section{5.4.2.2
+直流输出欠压保护试验}\label{ux76f4ux6d41ux8f93ux51faux6b20ux538bux4fddux62a4ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，电子负载设置为恒阻(或恒压)负载模式；
+
+b）在额定的输入条件下开启DC/DC，使其工作在输出限流状态；
+
+c）减小电子负载电阻值(或降低电子负载电压设定值)，使输出电压逐步达到欠压保护值，观察DC/DC的输出状态；
+
+d）将电子负载电阻值恢复为额定负载状态(或恒压设定值设置为DC/DC额定输出电压)，观察DC/DC输出状态，或在额定条件下重新启动DC/DC，观察其输出状态。
+
+\section{5.4.3
+输出短路保护试验}\label{ux8f93ux51faux77edux8defux4fddux62a4ux8bd5ux9a8c}
+
+\section{5.4.3.1
+启动前的短路保护试验}\label{ux542fux52a8ux524dux7684ux77edux8defux4fddux62a4ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路，将DC/DC输出直流正负极进行短接；
+
+b）在额定的输入条件下开启DC/DC，检查DC/DC的状态；
+
+c）输出短路去除后，观察其输出状态，或在额定条件下重新启动DC/DC，观察其输出状态。
+
+\section{5.4.3.2
+工作过程中的短路保护试验}\label{ux5de5ux4f5cux8fc7ux7a0bux4e2dux7684ux77edux8defux4fddux62a4ux8bd5ux9a8c}
+
+试验方法及步骤：
+
+a）按照图2接好试验电路；
+
+b）在额定输入条件下开启DC/DC，使其处于额定工作状态；
+
+c）将输出直流正负极进行短接，检查DC/DC的工作状态；
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  输出短路去除后，观察其输出状态，或在额定条件下重新启动DC/DC，观察其输出状态。
+\end{enumerate}
+
+\section{5.4.4 过温保护试验}\label{ux8fc7ux6e29ux4fddux62a4ux8bd5ux9a8c}
+
+DC/DC的过温保护试验按以下方法进行。
+
+------对于风冷DC/DC，在高温工作试验后，继续逐步升高温箱温度至过温保护值，观察并记录DC/DC的工作状态。将温箱恢复到DC/DC可额定工作的温度范围内，DC/DC可自动恢复输出或经过必要的人为干预后恢复输出。
+
+------对于液冷DC/DC，在高温工作试验后，逐步提升冷却液的温度至过温保护值，观察并记录DC/DC的工作状态。将冷却液温度恢复到DC/DC可额定工作的温度范围内，DC/DC可自动恢复输出或经过必要的人为干预后恢复输出。
+
+\section{5.5
+环境适应性试验}\label{ux73afux5883ux9002ux5e94ux6027ux8bd5ux9a8c}
+
+\section{5.5.1 低温试验}\label{ux4f4eux6e29ux8bd5ux9a8c}
+
+\section{5.5.1.1
+低温贮存试验}\label{ux4f4eux6e29ux8d2eux5b58ux8bd5ux9a8c}
+
+DC/DC的低温贮存试验，按照GB/T28046.4---2011中5.1.1.1.2的规定执行，试验温度按表2的要求，试验持续时间不少于
+\(24\mathrm{h}\) 。
+
+\section{5.5.1.2
+低温工作试验}\label{ux4f4eux6e29ux5de5ux4f5cux8bd5ux9a8c}
+
+DC/DC的低温工作试验，按照GB/T28046.4---2011中5.1.1.2.2的规定执行，试验温度按表2要求，试验持续时间不少于
+\(2\mathrm{h}\) 。
+
+\section{5.5.2 高温试验}\label{ux9ad8ux6e29ux8bd5ux9a8c}
+
+\section{5.5.2.1
+高温贮存试验}\label{ux9ad8ux6e29ux8d2eux5b58ux8bd5ux9a8c}
+
+DC/DC的高温贮存试验，按照GB/T28046.4---2011中5.1.2.1.2的规定执行，试验温度按表2要求，试验不少于持续时间
+\(24\mathrm{h}\) 。
+
+\section{5.5.2.2
+高温工作试验}\label{ux9ad8ux6e29ux5de5ux4f5cux8bd5ux9a8c}
+
+DC/DC的高温工作试验，按照GB/T28046.4---2011中5.1.2.2.2的规定执行，试验温度按表2要求，试验持续时间不少于
+\(2\mathrm{h}\) 。
+
+最高冷却液温度限值宜优选
+\(55^{\circ} \mathrm{C}, 60^{\circ} \mathrm{C}, 65^{\circ} \mathrm{C}, 70^{\circ} \mathrm{C}, 75^{\circ} \mathrm{C}\)
+。
+
+\section{5.5.3 湿热试验}\label{ux6e7fux70edux8bd5ux9a8c}
+
+\section{5.5.3.1
+湿热循环试验}\label{ux6e7fux70edux5faaux73afux8bd5ux9a8c}
+
+DC/DC的湿热循环试验，按照GB/T28046.4---2011中5.6.2.2的规定执行。
+
+\section{5.5.3.2
+稳态湿热试验}\label{ux7a33ux6001ux6e7fux70edux8bd5ux9a8c}
+
+DC/DC的稳态湿热试验，按照GB/T28046.4---2011中5.7的规定执行，试验持续时间
+\(48\mathrm{h}\) 。
+
+\section{5.5.4 盐雾试验}\label{ux76d0ux96feux8bd5ux9a8c}
+
+DC/DC的盐雾试验，按照GB/T28046.4---2011中5.5的规定进行。
+
+\section{5.5.5 振动试验}\label{ux632fux52a8ux8bd5ux9a8c}
+
+根据安装部位，DC/DC 振动试验按照 GB/T 28046.3---2011 中 4.1 的规定进行。
+
+注：振动试验需要通电测试，可带小负载试验。
+
+\section{5.5.6 机械冲击试验}\label{ux673aux68b0ux51b2ux51fbux8bd5ux9a8c}
+
+DC/DC非工作状态下机械冲击试验，按照GB/T28046.3---2011中4.2进行。
+
+\section{5.6 电磁兼容试验}\label{ux7535ux78c1ux517cux5bb9ux8bd5ux9a8c}
+
+\section{5.6.1 工作状态}\label{ux5de5ux4f5cux72b6ux6001}
+
+DC/DC在工作状态下进行电磁兼容试验时，若无特殊要求，DC/DC额定输入电压、额定输出电压工作，输出功率达到
+\(30\%\) 额定功率。
+
+\section{5.6.2 电磁抗扰试验}\label{ux7535ux78c1ux6297ux6270ux8bd5ux9a8c}
+
+\section{5.6.2.1
+静电放电抗扰度试验}\label{ux9759ux7535ux653eux7535ux6297ux6270ux5ea6ux8bd5ux9a8c}
+
+测试布置及试验方法按照GB/T19951进行。
+
+\section{5.6.2.2
+低压沿电源线的电瞬态传导抗扰度试验}\label{ux4f4eux538bux6cbfux7535ux6e90ux7ebfux7684ux7535ux77acux6001ux4f20ux5bfcux6297ux6270ux5ea6ux8bd5ux9a8c}
+
+测试布置及试验方法按照ISO7637-2:2011第4章中对低压输入电源线按不同脉冲测试要求进行。
+
+\section{5.6.2.3
+低压沿非电源线的传导抗扰度试验}\label{ux4f4eux538bux6cbfux975eux7535ux6e90ux7ebfux7684ux4f20ux5bfcux6297ux6270ux5ea6ux8bd5ux9a8c}
+
+测试布置及试验方法按照ISO7637-3:2016的要求进行。
+
+\section{5.6.2.4
+电波暗室法抗扰度试验}\label{ux7535ux6ce2ux6697ux5ba4ux6cd5ux6297ux6270ux5ea6ux8bd5ux9a8c}
+
+测试布置及试验方法按照ISO11452-2的要求进行。
+
+\section{5.6.2.5
+大电流注入（BCI)法抗扰度试验}\label{ux5927ux7535ux6d41ux6ce8ux5165bciux6cd5ux6297ux6270ux5ea6ux8bd5ux9a8c}
+
+测试布置及试验方法按照ISO11452-4的要求进行。
+
+\section{5.6.2.6
+磁场抗扰度试验}\label{ux78c1ux573aux6297ux6270ux5ea6ux8bd5ux9a8c}
+
+测试布置及试验方法按照ISO11452-8:2015的要求进行。
+
+\section{5.6.3
+电磁发射骚扰试验}\label{ux7535ux78c1ux53d1ux5c04ux9a9aux6270ux8bd5ux9a8c}
+
+\section{5.6.3.1
+传导发射骚扰试验}\label{ux4f20ux5bfcux53d1ux5c04ux9a9aux6270ux8bd5ux9a8c}
+
+测试布置及试验方法按照GB/T18655---2018的要求进行，在输入端口试验。
+
+电压法用于考核沿低压电源线和高压线束传播的骚扰信号的特性。
+
+电流探头法用于考核沿低压线束传播的骚扰信号的特性。
+
+\section{5.6.3.2
+辐射发射骚扰试验}\label{ux8f90ux5c04ux53d1ux5c04ux9a9aux6270ux8bd5ux9a8c}
+
+测试布置及试验方法按照GB/T18655---2018的要求进行。
+
+\section{5.6.3.3
+低压沿电源线的电瞬态传导骚扰试验}\label{ux4f4eux538bux6cbfux7535ux6e90ux7ebfux7684ux7535ux77acux6001ux4f20ux5bfcux9a9aux6270ux8bd5ux9a8c}
+
+测试布置及试验方法按照ISO7637-2:2011的要求进行。
+
+\section{5.7 电气安全试验}\label{ux7535ux6c14ux5b89ux5168ux8bd5ux9a8c}
+
+\section{5.7.1 绝缘电阻试验}\label{ux7eddux7f18ux7535ux963bux8bd5ux9a8c}
+
+在DC/DC未工作情况下，用绝缘电阻测试仪对DC/DC的绝缘电阻进行测量，施加直流试验电压
+\(500\mathrm{V}\) 并维持稳态值 \(60~\mathrm{s}\) 后确定绝缘电阻。
+
+\section{5.7.2
+耐电压性能试验}\label{ux8010ux7535ux538bux6027ux80fdux8bd5ux9a8c}
+
+试验过程中，DC/DC中同一独立电路回路的端子应短接。根据表6的耐压值，将试验电压加载于：
+
+a）接线端子和地（外壳)之间；
+
+b）无电气联系的各电路之间。
+
+加载过程中，施加的电压应在 \(5\mathrm{s}\) 或 \(5\mathrm{s}\)
+以内逐渐升高到规定值，使电压不出现明显的跳变。全值试验电压应持续
+\(1\mathrm{min}\) 。
+
+记录试验过程中漏电流的大小。
+
+注：对有些因电磁场感应等情况而导致高电压进入低压电路的部件(如脉冲变压器、互感器等)，可在实验前予以隔离或拔除。
+
+\section{5.7.3
+安全接地检查试验}\label{ux5b89ux5168ux63a5ux5730ux68c0ux67e5ux8bd5ux9a8c}
+
+用精度为 \(1 / 1000\Omega\)
+的万用表(或其他具有相同功能和精度等级的仪器)测量DC/DC中能触及的金属部件与外壳接地点处的电阻。
+
+\section{参考文献}\label{ux53c2ux8003ux6587ux732e}
+
+{[}1{]} GB/T 19826---2014 电力工程直流电源设备通用技术条件及安全要求
+
+\end{document}

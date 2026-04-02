@@ -1,0 +1,2905 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{SOTIF Error-and-Failure Model \& Analysis for AI-Enabled
+Driving
+Automation}\label{sotif-error-and-failure-model-analysis-for-ai-enabled-driving-automation}
+
+Krzysztof Czarnecki
+
+Waterloo Intelligent Systems Engineering (WISE) Lab, Dept. of Electrical
+and Computer Engineering, University of Waterloo,
+
+Waterloo, Canada
+
+Hiroshi Kuwajima
+
+DENSO CORPORATION, Tokyo, Japan
+
+\section{Abstract}\label{abstract}
+
+Driving Automation Systems (DAS) are subject to complex road
+environments and vehicle behaviors and increasingly rely on
+sophisticated sensors and Artificial Intelligence (AI). These properties
+give rise to unique safety faults stemming from specification
+insufficiencies and technological performance limitations, where sensors
+and AI introduce errors that vary in magnitude and temporal patterns,
+posing potential safety risks. The Safety of the Intended Functionality
+(SOTIF) standard emerges as a promising framework for addressing these
+concerns, focusing on scenario-based analysis to identify hazardous
+behaviors and their causes. Although the current standard provides a
+basic cause-and-effect model and high-level process guidance, it lacks
+concepts required to identify and evaluate hazardous errors, especially
+within the context of AI.
+
+This paper introduces two key contributions to bridge this gap. First,
+it defines the SOTIF Temporal Error and Failure Model (STEAM) as a
+refinement of the SOTIF cause-and-effect model, offering a comprehensive
+system-design perspective. STEAM refines error definitions, introduces
+error sequences, and classifies them as error sequence patterns,
+providing particular relevance to systems employing advanced sensors and
+AI. Second, this paper proposes the Model-based SOTIF Analysis of
+Failures and Errors (MoSAFE) method, which allows instantiating STEAM
+based on system-design models by deriving hazardous error sequence
+patterns at module level from hazardous behaviors at vehicle level via
+weakest precondition reasoning. Finally, the paper presents a case study
+centered on an automated speed-control feature, illustrating the
+practical applicability of the refined model and the MoSAFE method in
+addressing complex safety challenges in DAS.
+
+\section{Introduction}\label{introduction}
+
+With the rapid proliferation of DAS in vehicles, such as ADASs (Advanced
+Driver Assistance Systems) and ADSs (Automated Driving Systems),
+assuring their safety becomes paramount. This paper addresses the
+challenges of safety assurance of DAS that are subject to complex road
+environments and vehicle behaviors, exacerbated by the growing reliance
+on sophisticated sensors and AI. Such challenges give rise to unique
+safety faults stemming from specification insufficiencies and
+technological performance
+
+limitations, where sensors and AI introduce errors that vary in
+magnitude and temporal patterns, posing potential safety risks. For
+example, an AI-based object detector may experience a False Negative
+(FN) detection in a sensor frame. While a singular FN may not cause any
+safety risk, this error repeating multiple times while approaching an
+obstacle may cause a collision. The SOTIF standard ISO 21448:2022{[}1{]}
+emerges as a promising framework for addressing these concerns, focusing
+on scenario-based analysis to identify hazardous behaviors and their
+causes. Although the current standard provides a basic cause-and-effect
+model linking specification insufficiencies and technological
+performance limitations to hazardous behaviors, it lacks concepts
+required to adequately specify hazardous errors, especially within the
+context of AI, such as the sequences of FNs that may lead to a crash.
+Further, SOTIF suggests the analysis of system architecture to identify
+potential functional insufficiencies, but it does not provide any
+concrete method to do so. It also does not give detailed guidance on
+severity evaluation of the identified hazards.
+
+This paper introduces two key contributions to bridge this gap. First,
+it defines the SOTIF Temporal Error and Failure Model (STEAM), offering
+a comprehensive system-design perspective. STEAM refines error
+definitions, introduces error sequences, and classifies them as error
+sequence patterns, providing particular relevance to systems employing
+advanced sensors and AI. Furthermore, it categorizes scenario conditions
+based on their role in the causal chain, enabling a gradual refinement
+of scenario and system behavior models for safety analysis. Second, this
+paper proposes the Model-based SOTIF Analysis of Failures and Errors
+(MoSAFE) method, building upon the STEAM. MoSAFE leverages system design
+models, scenarios, and harmful events to derive scenario-specific causal
+error and failure models. This is achieved by adapting Fault Trees (FTs)
+to incorporate error sequence patterns as nodes. The approach enables
+the derivation of hazardous error sequence patterns from hazardous
+behaviors at vehicle level using weakest precondition analysis, allowing
+for probabilistic analysis of error occurrence, particularly in the
+context of sensors and AI. To enhance tractability, conservative
+approximation techniques are employed. Finally, the paper presents a
+case study centered on an automated braking feature, illustrating the
+practical applicability of the refined model and the MoSAFE method in
+addressing complex safety challenges in DAS.
+
+In summary, this paper makes the following contributions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  STEAM refines the SOTIF cause-and-effect model by adding the concept
+  of (i) hazardous error sequences to recognize the spatio-temporal
+  nature of hazardous errors; and (ii) Hazardous Behavior Patterns
+  (HBPs) at vehicle level and (iii) Hazardous Error Patterns (HEPs) at
+  element level as a means to specify classes of hazardous behaviors and
+  hazardous error sequences, respectively. It also categorizes scenario
+  conditions based on their role in linking hazardous behaviors to harm
+  and their effects on DAS inputs.
+\item
+  MoSAFE is a model-based method to identify HBPs and HEPs and evaluate
+  their severity and likelihood as part of SOTIF analyses in Clause 6
+  and Clause 7 of ISO 21448:2022 {[}1{]}. MoSAFE relies on building
+  scenario-specific models of the DAS and its road-and-vehicle
+  environment, which are instrumented to inject deviations from the
+  intended behavior. MoSAFE uses these models to identify HBPs and
+  derive HEPs from HBPs as weakest preconditions (or their
+  over-approximations). It additionally captures the causal links among
+  the HBPs and HEPs in a novel form of an FT with temporal patterns as
+  nodes. The FT can also express over-approximations using implication
+  arrows. Finally, MoSAFE allows deriving safety requirements on the
+  performance of AI-based components as upper bounds on HEP occurrence
+  rates, and MoSAFE results can be used as evidence in a safety case.
+\end{enumerate}
+
+\section{Background: SOTIF Cause-and-Effect Model and Assurance
+Process}\label{background-sotif-cause-and-effect-model-and-assurance-process}
+
+ISO 21448:2022 {[}1{]} is an international standard providing guidance
+on assuring the safety of the intended functionality (SOTIF) of E/E
+(electrical and/or electronic) systems (including software), especially
+emergency intervention systems and DAS at SAE levels 1 to 5 {[}2{]}.
+SOTIF is defined as the absence of unreasonable risk due to a hazard
+caused by functional insufficiencies, which are (i) insufficiencies of
+specification of the intended functionality or (ii) performance
+insufficiencies, both at the vehicle level or the level of the E/E
+elements implementing the DAS. SOTIF complements ISO 26262:2018 {[}3{]},
+which focuses on functional safety assurance (FuSA), that is, assuring
+the absence of unreasonable risk due to a hazard caused by deviating
+from the specified behavior. While assuring the absence of unreasonable
+risk due to a hazard caused by functional insufficiencies of components
+is the subject of both standards, functional insufficiencies of AI
+components are currently insufficiently covered by ISO 26262:2018
+{[}4{]}, but are explicitly in scope of SOTIF.
+
+Fig. 1 summarizes the cause-and-effect model that underlies SOTIF at
+element level (ignore the red elements for now). SOTIF focuses on
+hazards that result from functional insufficiencies of the DAS, which
+consist of insufficiencies of specification and performance
+insufficiencies at the vehicle and element level, where ``element''
+refers to one or more hardware parts and software units of the DAS. Fig.
+1 explicitly shows functional insufficiencies at the element level, but
+functional insufficiencies at the vehicle level are also considered in
+our analysis, as will be explained. An example of an insufficiency of
+specification at the vehicle level is an incorrectly specified vehicle
+behavior to be implemented by the DAS, such as an inadequate braking
+level in a given scenario. An example of an insufficiency of
+specification
+
+at the element level is the detection range of the object detector that
+is inadequately selected for the target ODD (Operational Design Domain).
+An example of a performance insufficiency at the element level is an
+insufficient obstacle detection rate by the object detector. These
+insufficiencies can cause Hazardous Behavior (HB) of the Subject Vehicle
+(SV), such as unintended lack of braking, which may lead to hazards,
+defined as potential sources of harm, such as the potential of colliding
+with an object. The realization of the hazard and its potential severity
+depend on the operational scenario in which the HB transpires. In
+particular, the scenario may contain scenario conditions in which the HB
+can lead to harm, such as the presence of an obstacle blocking the lane
+ahead of the SV. The occurrence of an HB under such conditions is
+referred to as a hazardous event. An example is the unintended lack of
+braking when approaching a stopped vehicle such that the lack of braking
+can cause a collision. The harm from a hazardous event may be avoided by
+proper reactions of the involved persons, including the SV driver (for a
+driver assistance system) or the drivers of the other involved vehicles.
+For example, the collision may be avoided by the front vehicle
+accelerating or changing lane. The functional insufficiencies that lead
+to an HB do so when activated by specific scenario conditions, which are
+referred to as triggering conditions. In particular, a functional
+insufficiency on element level is activated by a triggering condition,
+which is a combination of scenario conditions that results in an
+hazardously erroneous output of the element, which then contributes to
+an HB on vehicle level (see Fig. 1). An example of an output error from
+an object detector is an FN. The triggering condition for an FN would
+include the object that is missed, but also other scenario conditions
+that contribute to the object not being detected, such as adverse
+weather conditions or an unusual appearance of the object. Another SOTIF
+concept is as a reasonably foreseeable misuse, which a usage of the DAS
+in a way that was not intended by the manufacturer. It could itself be a
+triggering condition leading to an HB, or it could contribute to reduced
+controllability of an HB. Reasonably foreseeable misuse is outside the
+scope of this paper.
+
+The SOTIF standard defines a multi-activity assurance process to
+identify and eliminate hazards or reduce risks related to SOTIF,
+spanning multiple document clauses. The process starts with the system
+specification and design, which among others specify the ODD, use cases,
+the driving policy and the system design (Clause 5). The next activity
+is the identification and evaluation of SOTIF hazards (Clause 6), which
+has three objectives: (1) identification of hazards; (2) evaluation of
+severity, exposure, and controllability, and (3) specification of
+acceptance criteria. The latter are used to determine whether the risk
+estimated in subsequent activities is reasonable. If this activity
+establishes that the severity and controllability of the identified
+hazard is above the lowest classes, respectively, S0 and C0, the
+potential SOTIF causes of the hazard need to be analyzed (Clause 7),
+otherwise the risk is deemed reasonable for the system to be deployed.
+The identification and evaluation of functional insufficiencies and
+triggering conditions (Clause 7) has two objectives: (1) identification
+of functional insufficiencies (i.e., insufficiencies of specification
+and performance insufficiencies) and triggering conditions; and (2)
+evaluation of system response to the identified functional
+insufficiencies and triggering conditions. The latter objective requires
+estimating the likelihood of the hazards resulting from the identified
+functional insufficiencies and triggering conditions, so that their risk
+can be evaluated against the acceptance criteria from Clause 6. If the
+risk is deemed as reasonable, the system is subject to verification and
+validation (defined in Clause 9), which covers the known unsafe
+scenarios (Clause 10) and performs an exploration to uncover unknown
+unsafe scenarios (Clause 11). If at the end of any of these steps the
+risk does not meet the acceptance criteria,
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ffdc0646ec623228cc9249363f5a85db8a01e61740ec4d2bd768e7ba639ba3ed.jpg}}
+
+Figure 1: SOTIF cause-and-effect model (based on Figs. 3B and 4 in
+{[}1{]}), including new elements of SOTIF Temporal Error and Failure
+Model (STEAM) in red
+
+the system is modified to reduce the risk (Clause 8); otherwise, the
+residual risk is evaluated (Clause 12), and the system can be deployed.
+Additional SOTIF activities occur during operation in order to uncover
+any additional potential SOTIF issues (Clause 13), which then are cycled
+back into the SOTIF process.
+
+The focus of this paper is on Clauses 6 and 7. Clause 6 focuses on
+identifying and analyzing the effects of HBs, which can be seen as
+hazardous vehicle-level failures, without the regard for their causes
+(the part of the cause-and-effect model on the right of the vertical
+dashed line in Fig. 1). Clause 7 focuses on identifying and analyzing
+the causes of HBs, especially the functional insufficiencies and the
+errors they cause at the element level (the part on the left of the
+vertical dashed line in Fig. 1).
+
+\section{SOTIF Temporal Error and Failure Model
+(STEAM)}\label{sotif-temporal-error-and-failure-model-steam}
+
+This section introduces our proposed SOTIF Temporal Error and Failure
+Model (STEAM) as a refinement of the original SOTIF cause-and-effect
+model (see Fig. 1). STEAM makes three refinements.
+
+On the vehicle-level (Clause 6), STEAM introduces the concept of a
+hazardous behavior pattern (HBP), which a specification of the magnitude
+and temporal occurrence of the deviations of the SV behavior from its
+intended behavior that is hazardous under the given scenario conditions.
+Small deviations from the intended behavior may not be hazardous. For
+example, slightly reduced braking level when approaching a stopped
+vehicle may lead to a slight overshoot of the targeted stopping point,
+but it would not be hazardous if the SV still stops well before the
+stopped vehicle. Similarly, a temporary deviation from the intended
+braking level, even if large, may still not be hazardous if it can be
+compensated by subsequently harder braking.
+
+On the element-level (Clause 7), STEAM introduces the concept of a
+hazardous error sequence (Hazardous Error Sequence (HES)), which is a
+temporal sequence of errors that is caused by a functional insufficiency
+of an element, and it causes an HB. An error sequence is a temporal
+refinement of the concept of error from ISO 26262:2018, defined as a
+``discrepancy between a computed, observed, or measured value or
+condition, and the true, specified or theoretically correct value or
+condition.'' {[}3{]} The notion of the true or correct value depends on
+the DAS function. Typical functions in a DAS include perception,
+prediction, planning, and control {[}5{]}. For perception functions,
+error is defined wrt. ground truth. There is neither ground truth for
+prediction nor planning functions. Prediction should adequately reflect
+the distribution of possible futures. An example of a prediction error
+would be to miss a likely future, such as to exclude the possibility of
+another vehicle tuning when the turn is plausible. For planning, the
+planned actions can be assessed for their quality or level of deviation
+from a desired policy. For all three types of functions, a momentary
+error is not necessarily hazardous; it is typically a certain pattern of
+errors over time that becomes hazardous. For example, a single,
+momentary FN may cause a momentary lack of braking, but such lack of
+braking may be compensated by subsequent harder braking. However, a
+persistent FN or lack of braking for an obstacle ahead may become
+impossible to compensate and will cause a collision if not controlled
+for. A hazardous error pattern (HEP) is a specification of the pattern
+of errors in terms of their time and magnitude to cause an HB. As such,
+an HEP represents a set of concrete HESs (see Fig. 1), which may lead to
+a class of HBs; and the latter may itself be specified by an HBP. For
+example, an HEP for FNs could be specified as the total duration of
+missing detection of an obstacle during an approach scenario. This HEP
+would include error sequences where the missing detection is in one
+continuous period or spans multiple periods during the scenario, as long
+as the total duration meets the HEP specification. Whereas Fig. 1 shows
+a single HES (and a single HBP) causing an HB, there will normally be a
+chain of HESs through the system before they trigger an HB. For example,
+a perception HES may cause a prediction HES, and the latter may
+
+cause a planning HES leading to an HB. Thus, STEAM needs to be
+instantiated as error-and-failure causal chains across the DAS design,
+where HBs are considered as hazardous DAS failures, for specific
+combinations of DAS design, hazards, and scenarios, as part of
+assurance.
+
+As a third refinement, STEAM categorizes scenario conditions according
+to their role in the causal chain (see the four quadrants in Fig. 1).
+First, scenario conditions are categorizes whether they influence the
+translation of an HB into harm or whether they do not (see the
+horizontal dimension of the four quadrants in Fig. 1): HB-sensitive
+scenario conditions (HBSC) are those in which the HB leads to harm;
+conversely, HB-insensitive scenario conditions are those that do not
+influence the translation of HB into harm. An example of an HBSC for the
+HB ``lack of braking'' is the presence of an obstacle ahead of the SV;
+however, the color of the obstacle is an HB-insensitive scenario
+condition. Second, scenario conditions are classified whether they
+affect the input into the DAS or not (see the vertical dimension):
+input-relevant scenario conditions (IRC) are those affecting the DAS
+input, including sensor inputs, vehicle-to-vehicle and
+vehicle-to-infrastructure messages, and pre-recorded maps; otherwise,
+they are input-irrelevant. For example, assuming a DAS with a camera
+sensor, both the presence and the color of an obstacle are
+input-relevant, as they influence the image produced by the camera.
+Thus, the presence of the obstacle falls into quadrant 2, and its color
+falls into quadrant 1. Road friction is an example of an HBSC that is
+not affecting the camera and thus is input-irrelevant and falls into
+quadrant 3. Triggering conditions are necessarily input-relevant, but
+not all input-relevant scenario conditions are triggering conditions.
+For example, the color of an obstacle may or may not be responsible for
+a particular FN.
+
+The classification of scenario conditions enables a gradual refinement
+of scenario behavior models for safety analysis in Clause 6 and 7. The
+HBSCs (quadrants 2 and 3 in Fig. 1) and driving policy are relevant in
+the high-level scenario modeling that targets the severity assessment of
+hazardous behavior (Clause 6). IRCs (quadrants 1 and 2) are
+relevant---in addition to quadrant 3---in the detailed modeling and
+analysis of scenarios, including the DAS design, to uncover the causal
+chains through the system that trigger HBs (Clause 7). Quadrant 2
+impacts both the DAS input and the translation of HBs into harm.
+Quadrant 4 can be ignored during modeling and analysis.
+
+\section{Model-based SOTIF Analysis of Failures and Errors
+(MoSAFE)}\label{model-based-sotif-analysis-of-failures-and-errors-mosafe}
+
+We now describe our proposed Model-based SOTIF Analysis of Failures and
+Errors (MoSAFE) method, which allows instantiating STEAM based on
+scenarios; DAS, SV, and road environment models; and hazards. The method
+is divided into two activities, matching Clause 6 and 7, respectively.
+The first activity focuses on the identification and evaluation of
+Hazardous Behavior Patterns (HBPs), which corresponds to the right side
+of the STEAM in Fig. 1. The second activity focuses on the
+identification and evaluation of Hazardous Error Patterns (HEPs), which
+corresponds to the left side of the STEAM in Fig. 1. Both activities
+rely on modeling the DAS and its environment, targeting a level of
+abstraction that is appropriate for the given activity's objective. The
+first activity's objective is to identify the HEPs and evaluate their
+severity. For this purpose, it uses a high-level model of DAS, being the
+intended driving policy, and an environment model capturing the HBSCs.
+The second activity's objective is to identify the HEPs and evaluate
+their likelihood. Therefore, this activity uses a more detailed
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/dd9920bb31b93b03d2e376293fda25aa9816009b33199094e3c77cff5cd77e10.jpg}}
+
+Figure 2: High-level scenario model of the Road-and-Vehicle Environment
+(RVE), capturing the Hazardous-Behavior-Sensitive Scenario Condition
+(HBSC), and the DAS driving policy for ``braking for a stationary
+vehicle ahead'', with the HB injection logic for Unintended Braking
+Interruption (UBI) marked in red
+
+design model of the DAS and an environment model refined with the IRCs.
+Together, the two activities provide a risk evaluation of the identified
+hazards, consisting of their severity and likelihood.
+
+\section{Identification and Evaluation of Hazards (Clause
+6)}\label{identification-and-evaluation-of-hazards-clause-6}
+
+Clause 6 focuses on the identification and evaluation of SOTIF hazards
+(the right side of Fig. 1), and the main idea of its refinement as part
+of MoSAFE is to specify them as HBPs and evaluate their severity using
+high-level behavior models of the DAS and its environment (Fig. 2).
+
+\section{Hazard Identification}\label{hazard-identification}
+
+SOTIF hazards are potential sources of harm caused by the HBs at the
+vehicle level {[}1{]}, and thus their identification involves the
+identification of the HBs and the HBSCs (see the right side of Fig. 1).
+The identification of HBs involves both analyzing the safety of the
+specified behavior on vehicle level and the safety of deviations from
+the specified behavior. The deviations can be identified using Hazard
+and Operability Analysis (HAZOP) {[}6{]}, by instantiating guide words
+such as ``no'', ``more'', and ``less''. The HBSCs are identified by
+systematically eliciting the operational scenarios relevant to the ODD
+of the DAS (see {[}7{]} for additional guidance).
+
+Table 1 lists two sample intended behaviors and the corresponding HBs
+and hazards for an automated speed control feature. The feature could be
+part of an ADAS, such as a full-speed range adaptive cruise control, or
+it could represent the longitudinal behavior aspect of an ADS. The
+sample intended ``behaviors are braking for a stationary vehicle ahead''
+and ``maintaining a safe distance when following a vehicle.'' The second
+column lists HBs, which are hazardous deviations from the intended
+behavior, including Unintended Braking Interruption (UBI) (i.e., no
+braking when braking needed), Unintended Insufficient Braking (UIB)
+(i.e., less braking than needed), Unintended Hard Braking (i.e., more
+braking than needed), and Unintended Acceleration (UA) (i.e., more
+acceleration than needed). The third column lists the hazards resulting
+from the HBs: rear-ending another vehicle or being rear-ended by another
+vehicle. The hazards indicate the key HBSCs in which the given HB may
+lead to harm, such as the presence of a stationary or braking vehicle
+ahead. These initial HBSCs are then refined to cover the full range of
+operational scenarios and conditions within the ODD of the DAS, such as
+the
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Intended longitudinal behavior & Longitudinal HB & Hazard \\
+\multirow{3}{*}{Braking for a stationary vehicle ahead} & Unintended
+braking interruption (UBI) & Rear-end collision with the stationary
+vehicle \\
+& Unintended insufficient braking (UIB) & Rear-end collision with the
+stationary vehicle \\
+& Unintended hard braking (UHB) & Another vehicle hitting from behind \\
+\multirow{3}{*}{Maintaining a safe distance when following a vehicle} &
+Unintended braking interruption (UBI) & Rear-end collision with the
+front vehicle when it brakes \\
+& Unintended acceleration (UA) & Rear-end collision with the front
+vehicle \\
+& Unintended hard braking (UHB) & Another vehicle hitting from behind \\
+\end{longtable}
+}
+
+Table 1: Sample intended behaviors, HBs, and hazards related to
+longitudinal behavior of a DAS
+
+full ranges of speed, road friction, road grade, and road curvature
+occurring within the ODD.
+
+\section{Hazard Evaluation and Acceptance Criteria
+Specification}\label{hazard-evaluation-and-acceptance-criteria-specification}
+
+Hazard identification is followed by the evaluation of the severity,
+exposure, and controllability of the identified hazards. As recommended
+by the SOTIF standard, this step leverages concepts and methods from
+Part 3 of ISO 26262:2018 {[}3{]}, including the classification of
+severity (S0-S3), exposure (E0-E4), and controllability (C0-C3). For
+collisions, severity can be estimated using the Delta-V method {[}8{]},
+which maps the collision configuration and the change in velocity
+resulting from the collision to a range of injury severity based on
+crash statistics. Exposure is the estimated likelihood of the
+crash-relevant HBSCs during the operation of the DAS. Finally,
+controllability depends on the type of DAS and its level of automation.
+Whereas ADAS rely on the driver to intervene, an ADS-equipped vehicle
+may be driverless, and the ability of other road users to control the
+hazardous event is often limited.
+
+Acceptance criteria are qualitative or quantitative criteria
+representing the absence of an unreasonable level of risk. An example of
+quantitative acceptance criteria would be an upper bound on the crash
+rate for each severity class, possibly expressed as the mean distance
+travelled between crashes. Acceptance criteria may be allocated to
+different combinations of HBs and HBSCs. For example, for an HBSC set
+and its exposure \(P ( { \mathrm { H B S C } } )\) , acceptance criteria
+would put an upper bound on \(P ( \quad |\) HBSC), the conditional
+probability of HB under HBSC, and the probability of the hazardous
+scenario would be given as follows:
+
+\[
+P (\mathrm {H B}, \mathrm {H B S C}) = P (\mathrm {H B} \mid \mathrm {H B S C}) P (\mathrm {H B S C}) \tag {1}
+\]
+
+\section{Model-based Severity
+Evaluation}\label{model-based-severity-evaluation}
+
+The MoSAFE method leverages high-level behavior models to evaluate the
+severity of the different degrees of HB under the different HBSCs.
+Although Delta-V allows evaluating the
+
+severity of harm resulting from a collision, hazard evaluation also
+requires mapping different degrees of HB under different HBSCs to crash
+severity. For example, the duration and timing of a braking interruption
+or the level of insufficient braking when approaching a stationary or
+braking vehicle will influence the occurrence of a collision and its
+severity. As part of severity evaluation, MoSAFE uses a High-Level
+Scenario Model (HLSM), consisting of (i) the driving policy of the DAS
+as its specified intended behavior and (ii) a Road-and-Vehicle
+Environment (RVE) model that captures the HBSCs. HLSMs are specific to
+the intended behavior and the HBSCs being evaluated. In other words,
+``braking for a stationary vehicle ahead'' and ``maintaining a safe
+distance when following a vehicle'' would each lead to a different HLSM.
+Given an HLSM, the safety of the specified behavior of the DAS under the
+given HBSCs is first evaluated. This is followed by the evaluation of
+HBs, which are injected into the HLSM. Varying levels of HBs are then
+linked to crashes of different severity.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a202f52acc3c9ecc8ccfba8b4dcc627899121205f729299d524cf141281b1717.jpg}}
+
+Figure 3: The SV (left) experiences an unintended braking interruption
+(UBI) when braking for a POV (right) stopped ahead. The UBI transforms a
+safe situation (top) into an unsafe one (bottom).
+
+We illustrate the key ideas of severity evaluation in MoSAFE for the
+intended behavior of ``braking for a stationary vehicle ahead'', which
+we refer to as the Principle Other Vehicle (POV), and the HB of
+unintended braking interruption (UBI) (see Fig. 3). The intended
+behavior for the SV is to brake at a comfortable level
+\(a _ { \mathrm { b , m i n } }\) to stop at a required standstill
+distance \(\Delta s _ { \mathrm { s t a n d } }\) behind POV. An HB such
+as a UBI would cause the SV to approach the POV too fast, so that a
+higher level of braking would be necessary to stop at
+\(\Delta s _ { \mathrm { s t a n d } }\) behind the POV. If the required
+braking to stop behind the POV without colliding with it exceeds the
+maximum braking capacity \(a _ { \mathrm { m a x } }\) of the SV, the
+UBI becomes hazardous and will lead to a rear-end collision at a certain
+collision velocity \(v _ { \mathrm { i m p a c t } }\) , which then can
+be mapped to collision severity using the Delta-V method.
+
+Establishing high-level scenario models to determine
+\(v _ { \mathrm { i m p a c t } }\) . The first step in the severity
+evaluation is to establish the HLSM of the DAS and its environment for
+the given intended behavior (see Fig. 2). The environment of the DAS is
+represented by the RVE model, which consists of the relevant road
+environment elements and the SV dynamics. It takes the control input
+from the DAS and provides the DAS with observations \(y\) . The RVE
+model captures the HBSCs for our example, including the presence of the
+stationary POV, modeled by its position sPOV; and the SV kinematics,
+modeled by a double integrator
+\(\textstyle { \frac { 1 } { s ^ { 2 } } }\) , with the SV's
+acceleration \(a\) as control input and its speed \(\dot { s }\) s and
+position s as output. The initial position of SV is
+\(s _ { \mathrm { i n i t } } = 0\) , and its initial speed is
+\(v _ { \mathrm { i n i t } } = v _ { \mathrm { m a x } }\) , to allow
+for a full braking scenario from \(v _ { \mathrm { m a x } }\) of the
+DAS. The POV position is such that the SV
+
+needs to brake with constant \(a _ { \mathrm { b , m i n } }\) to stop
+at
+
+\(s _ { \mathrm { s t o p } } = s _ { \mathrm { P O V } } - \Delta s _ { \mathrm { s t a n d } }\)
+(see Fig. 4a); thus, we have:
+
+\[
+s _ {\mathrm {P O V}} = s _ {\text {s t o p}} + \Delta s _ {\text {s t a n d}} \quad s _ {\text {s t o p}} = \frac {v _ {\text {i n i t}} ^ {2}}{2 a _ {\mathrm {b} , \min }} \tag {2}
+\]
+
+The output \(_ y\) of the RVE model is the SV's speed s˙ and its
+distance \(d = s _ { \mathrm { P O V } } - s\) to the POV. The following
+
+time-continuous linear ODE gives the state-space representation of the
+model, where \(x\) is the system state and \(x ^ { [ 0 ] }\) is the
+initial state at \(t = 0\) :
+
+\[
+\begin{array}{l} x = \left[ \begin{array}{c} s \\ \dot {s} \end{array} \right] \qquad y = \left[ \begin{array}{c} d \\ \dot {s} \end{array} \right] \\ \dot {x} = \left[ \begin{array}{l l} 0 & 1 \\ 0 & 0 \end{array} \right] x + \left[ \begin{array}{l} 0 \\ 1 \end{array} \right] a \tag {3} \\ y = \left[ \begin{array}{c c} - 1 & 0 \\ 0 & 1 \end{array} \right] x + \left[ \begin{array}{c} s _ {\text {P O V}} \\ 0 \end{array} \right] \\ x ^ {[ 0 ]} = \left[ \begin{array}{c} 0 \\ v _ {\mathrm {i n i t}} \end{array} \right] \\ \end{array}
+\]
+
+The intended behavior of the SV for our example is represented by a
+driving policy \(\pi\) that applies the required braking
+\(a _ { \mathrm { b , r e q } }\) to stop at
+\(\Delta s _ { \mathrm { s t a n d } }\) behind the POV, when
+\(a _ { \mathrm { b , r e q } }\) is between
+\(a _ { \mathrm { b , m i n } }\) and \(a _ { \mathrm { b , m a x } }\)
+, where
+
+\[
+a _ {\mathrm {b}, \text {r e q}} = \frac {\dot {s} ^ {2}}{2 (d - \Delta s _ {\text {s t a n d}})} \tag {4}
+\]
+
+When \(a _ { \mathrm { b , r e q } }\) is less than
+\(a _ { \mathrm { b , m i n } }\) , the SV is free to accelerate to
+\(v _ { \mathrm { m a x } }\) and continue at that speed. If
+\(\boldsymbol { a } _ { \mathrm { b , r e q } }\) reaches or exceeds
+\(a _ { \mathrm { b , m a x } }\) , the SV will apply
+\(a _ { \mathrm { b , m a x } }\) . Also, the SV will apply
+\(a _ { \mathrm { b , m a x } }\) whenever it moves closer to the POV
+than \(\Delta s _ { \mathrm { s t a n d } }\) . These cases are captured
+by the following policy function:
+
+\[
+\begin{array}{l} a = \pi (d, \dot {s}) = \\ \left\{ \begin{array}{l l} 0, & \text {i f} d > \Delta s _ {\text {s t a n d}} \wedge a _ {\mathrm {b}, \operatorname {r e q}} <   a _ {\mathrm {b}, \min } \wedge \dot {s} \geq v _ {\max } \\ a _ {\max }, & \text {i f} d > \Delta s _ {\text {s t a n d}} \wedge a _ {\mathrm {b}, \operatorname {r e q}} <   a _ {\mathrm {b}, \min } \wedge \dot {s} <   v _ {\max } \\ - a _ {\mathrm {b}, \operatorname {r e q}}, & \text {i f} d > \Delta s _ {\text {s t a n d}} \wedge a _ {\mathrm {b}, \min } \leq a _ {\mathrm {b}, \operatorname {r e q}} <   a _ {\mathrm {b}, \max } \\ - a _ {\mathrm {b}, \max }, & \text {i f} d > \Delta s _ {\text {s t a n d}} \wedge a _ {\mathrm {b}, \operatorname {r e q}} > a _ {\mathrm {b}, \max } \\ 0, & \text {i f} d \leq \Delta s _ {\text {s t a n d}} \wedge \dot {s} = 0 \\ - a _ {\mathrm {b}, \max }, & \text {i f} d \leq \Delta s _ {\text {s t a n d}} \wedge \dot {s} > 0 \end{array} \right. \tag {5} \\ \end{array}
+\]
+
+Note that this policy has discrete transitions in acceleration to
+simplify the analysis, but these transitions would lead to jerky
+driving. An actually implemented policy would have smooth transitions,
+but its braking level would need to be close to
+\(a _ { \mathrm { b , r e q } }\) on average, and therefore the discrete
+policy is adequate for evaluating the safety of applying
+\(\boldsymbol { a } _ { \mathrm { b , r e q } }\) as an intended target
+and the safety of deviating from it. The adequacy of analyzing a smooth
+policy using a discrete approximation is confirmed by the model
+validation results using simulation testing on p.~14.
+
+Evaluation of the intended behavior. The intended behavior represented
+by this policy under the modeled HBSCs is safe, as the vehicle is
+guaranteed to stop at \(x _ { \mathrm { { s t o p } } }\) , i.e.,
+\(\Delta s _ { \mathrm { s t a n d } }\) behind the POV (Fig. 4a). The
+combination of the RVE model (3) and the policy (5) (i.e., the HLSM in
+Fig. 2 where the red part is ignored) results in the following
+non-linear ODE during braking:
+
+\[
+\ddot {s} = \frac {\dot {s} ^ {2}}{2 (s _ {\text {s t o p}} - s)} \tag {6}
+\]
+
+Assuming the initial condition \(s ^ { [ 0 ] } = 0\) and
+\(\dot { s } ^ { [ 0 ] } = v _ { \mathrm { i n i t } }\) , this ODE can
+be shown to have a solution that corresponds to the
+
+application of constant acceleration \(a _ { \mathrm { b , m i n } }\) ,
+resulting in the speed profile in Fig. 4a.
+
+Figure 2 also includes a crash check \(\phi ( y )\) , which has two
+components: \(\phi _ { 1 } ( y )\) checks whether the SV has collided
+with the POV, and \(\phi _ { 2 } ( y )\) keeps track of
+\(v _ { \mathrm { i m p a c t } }\) :
+
+\[
+\phi_ {1} (d, \dot {s}) = I _ {\exists t \in [ 0.. T ]: d ^ {[ t ]} \leq 0}
+\]
+
+\[
+v _ {\text {i m p a c t}} = \phi_ {2} (d, \dot {s}) = \dot {s} ^ {[ t _ {c} ]}, t _ {c} = \min  t \in [ 0.. T ], d ^ {[ t ]} \leq 0
+\]
+
+where \(I\) is the indicator function, and \(T\) is duration of the
+braking scenario. Note that safety properties such as
+\(\phi _ { 1 } ( y )\) could be expressed using a temporal logic, such
+as Signal Temporal Logic (STL) {[}9{]}, but we choose to use first-order
+logic for simplicity.
+
+Evaluation of the HBs. Having evaluated the intended behavior as safe,
+we turn to evaluating the severity of the HBs, which are hazardous
+deviations for the intended behavior. This is achieved by injecting the
+HBs into the intended behavior of the HLSM. For UBI, the injection is
+accomplished by adding the switch \(\iota\) in Fig. 2, which interrupts
+braking by injecting \(a _ { \mathrm { m a x } }\) when the SV's speed
+is below \(v _ { \mathrm { m a x } }\) or zero acceleration otherwise:
+
+\[
+\max  _ {\text {a c c}} (\dot {s}) = \left\{ \begin{array}{l l} a _ {\max }, & \text {i f} \dot {s} <   v _ {\max } \\ 0, & \text {i f} \dot {s} \geq v _ {\max } \end{array} \right. \tag {8}
+\]
+
+The switch \(\iota\) operates in discrete time and is controlled by the
+sequence \(\rho _ { a } \subseteq \mathbb { N }\) , which contains the
+time steps for which the switch should be in on-position, i.e.,
+connecting to \(h\) rather than \(h ^ { \prime }\) , and injecting a
+braking interruption. The current time step \(k\) is computed as the
+integer part, represented by the floor operator, of the current
+continuous time \(t\) divided by the time-step duration \(\Delta t\) .
+Formally, the switch is defined by the following function:
+
+\[
+\iota^ {[ t ]} \left(h, h ^ {\prime}, \rho_ {a}\right) = \left\{ \begin{array}{l l} h, & \text {i f} k (t) \in \rho_ {a} \\ h ^ {\prime}, & \text {i f} k (t) \notin \rho_ {a} \end{array} \quad k (t) = \left\lfloor \frac {t}{\Delta t} \right\rfloor \right. \tag {9}
+\]
+
+The switch allows injecting an arbitrary sequence of braking
+interruptions, up to the time resolution \(\Delta t\) , which can be set
+as finely as needed. Figure 4b shows an example speed profile resulting
+from injecting \(\rho _ { a } = \{ 2 6 . . 4 5 , 6 6 . . 8 7 \}\) with
+\(\Delta t = 0 . 1 { \mathrm { s } }\) . This sequence injects two
+braking interruption intervals, the first one with the duration
+\(\tau _ { 1 } = 1 . 9 \mathrm { s }\) and the second one with
+\(\tau _ { 2 } = 2 . 1 \mathrm { s }\) . The first interruption changes
+the approach situation of the SV, requiring it to apply
+\(a _ { \mathrm { b , r e q } } { \overline { { = } } } 2 \mathrm { m / s ^ { 2 } }\)
+, rather than the initial
+\(a _ { \mathrm { b , m i n } } \mathrm { \hat { = } } 1 \mathrm { m } / \mathrm { \bar { s } } ^ { 2 }\)
+. The second interruption puts the SV on a maximum braking trajectory
+with
+\(a _ { \mathrm { b , m a x } } \mathrm { \hat { = } } 8 \mathrm { m } / \mathrm { { \hat { s } } } ^ { 2 }\)
+to crash into the POV with
+\(v _ { \mathrm { i m p a c t } } = 6 \mathrm { m } / \mathrm { s }\) .
+
+Evaluating the severity of a multi-interval braking interruption is
+complex, as the number of the intervals, their start times, and their
+duration influence the resulting \(v _ { \mathrm { i m p a c t } }\) .
+This complexity likely arises for many other HBs, where a multitude of
+specific HB sequences need to be mapped to the resulting
+\(v _ { \mathrm { i m p a c t } }\) .
+
+A general solution strategy in MoSAFE is to employ a conservative
+over-approximation, where a class of sequences
+\(\mathbb { P } \subseteq 2 ^ { \mathbb { N } }\) , specified by an
+abstract pattern, is bounded by the maximum
+\(v _ { \mathrm { i m p a c t } }\) that any of the sequences in
+\(\mathbb { P }\) can result in. For UBI, we define the pattern
+\(\mathbb { P } _ { a , k _ { \operatorname* { m i n } } , k _ { \operatorname* { m a x } } }\)
+to denote all sequences \(\rho _ { a }\) with the total duration of
+braking interruption being at least \(k _ { \mathrm { m i n } }\) and at
+most \(k _ { \mathrm { m a x } }\) time steps. The lower bound helps
+eliminate UBI sequences that are guaranteed to be safe. Without any loss
+of generality, these sequences are also limited by the maximum duration
+\(T _ { \mathrm { m a x } }\) of an approach scenario. This maximum
+occurs in
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/bb0bbe106b56cde5cb2273dc3952b65b4a10c77107a1284076410c90b0b17e89.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/447008757b645ce550c89157beba0a249444135ec36c0566bb6c3edfb5409020.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d7e3017fc438201727c0508c888dcefd625bb8db3e5713f1a610ffb5143cb066.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/43b6901e7f1549e5f11641303689caaa5f2f0bb81c1e0c05477d6ec3f1ea7018.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  Reduced braking with 0.86ab,req
+\end{enumerate}
+
+Figure 4: Sample braking speed profiles for
+\(v _ { \mathrm { i n i t } } = 1 5 m / s\) and
+\(s _ { \mathrm { s t o p } } =\) 112.5 m
+
+the nominal case of braking with \(a _ { \mathrm { b , m i n } }\) (Fig.
+4a), since any UBI would lead to higher approach velocities and thus
+shorter approach time:
+
+\[
+T _ {\max } = \frac {v _ {\text {i n i t}}}{a _ {\min }} \tag {10}
+\]
+
+We also define the corresponding maximum duration
+\(n _ { \mathrm { m a x } }\) in discrete steps (the ceiling operator
+ensures that \(n _ { \mathrm { m a x } }\) covers
+\(T _ { \mathrm { m a x } }\) completely):
+
+\[
+n _ {\max } = \left\lceil \frac {T _ {\max }}{\Delta t} \right\rceil \tag {11}
+\]
+
+The UBI pattern
+\(\mathbb { P } _ { a , \tau _ { \operatorname* { m i n } } , \tau _ { \operatorname* { m a x } } }\)
+is formally specified as follows:
+
+\[
+\mathbb {P} _ {a, k _ {\min }, k _ {\max }} = \left\{\rho_ {a} \subseteq \mathbb {N} _ {n _ {\max }} \mid k _ {\min } \leq \left| \rho_ {a} \right| \leq k _ {\max } \right\} \tag {12}
+\]
+
+where \(\mathbb { N } _ { n } = \{ k \in \mathbb { N } | k \le n \}\)
+and \(| \rho _ { a } |\) denotes the size of \(\rho _ { a }\) and
+corresponds to the number of discrete time-steps where UBI is injected.
+
+Given an impact velocity \(v _ { \mathrm { i m p a c t } }\) , there
+exists the shortest total duration τmin,v
+\(\tau _ { \mathrm { m i n } , v _ { \mathrm { i m p a c t } } }\) of
+UBI that results in a crash with \(v _ { \mathrm { i m p a c t } }\) ,
+and this duration can be computed in closed form. The details of this
+statement are beyond the scope of this paper, but it relies on a theorem
+that multiple UBI intervals can always be replaced by a
+
+single one that results in a higher \(v _ { \mathrm { i m p a c t } }\)
+than the multiple ones. Thus, τmin,vimpact
+\(\tau _ { \mathrm { m i n } , v _ { \mathrm { i m p a c t } } }\) can
+be computed by minimizing the duration of a single UBI interval for a
+given \(v _ { \mathrm { i m p a c t } }\) . For example, Fig. 4c shows
+the shortest UBI interval
+\(\tau _ { \mathrm { m i n , } v _ { \mathrm { i m p a c t } } = 6 \mathrm { m } / \mathrm { s } } = 2 . 3 9 \mathrm { s }\)
+that results in the same
+\(v _ { \mathrm { i m p a c t } } = 6 \mathrm { m } / \mathrm { s }\) as
+the multiple UBI intervals with
+\(\tau _ { \mathrm { { t o t a l } } } = \tau _ { 1 } + \tau _ { 2 } = 4 \ s\)
+s in Fig. 4b.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Severityclass & \textbackslash( v\_\{impact\} \textbackslash)range (m/s)
+& \textbackslash( \textbackslash tau\_\{total\} \textbackslash) range
+(s) \\
+\hline
+S0 & \textbackslash( {[}v\_\{min\}\textbackslash ldots v\_\{S0\}{]} =
+{[}0..5.3{]} \textbackslash) & \textbackslash(
+{[}\textbackslash tau\_\{contact\}\textbackslash ldots
+\textbackslash tau\_\{S0\}{]} = {[}1.97\textbackslash ldots 2.29{]}
+\textbackslash) \\
+\hline
+S1 & \textbackslash( (v\_\{S0\}\textbackslash ldots v\_\{S1\}{]} =
+(5.3\textbackslash ldots 7.8{]} \textbackslash) & \textbackslash(
+(\textbackslash tau\_\{S0\}\textbackslash ldots
+\textbackslash tau\_\{S1\}{]} = (2.29\textbackslash ldots 2.76{]}
+\textbackslash) \\
+\hline
+S2 & \textbackslash( (v\_\{S1\}\textbackslash ldots v\_\{S2\}{]} =
+(7.8\textbackslash ldots 10.3{]} \textbackslash) & \textbackslash(
+(\textbackslash tau\_\{S1\}\textbackslash ldots
+\textbackslash tau\_\{S2\}{]} = (2.76\textbackslash ldots 3.57{]}
+\textbackslash) \\
+\hline
+S3 & \textbackslash( (v\_\{S2\}\textbackslash ldots v\_\{max\}{]} =
+(10.3\textbackslash ldots 15{]} \textbackslash) & \textbackslash(
+(\textbackslash tau\_\{S2\}\textbackslash ldots
+\textbackslash tau\_\{max\}{]} = (3.57\textbackslash ldots 7.83{]}
+\textbackslash) \\
+\hline
+\end{longtable}
+}
+
+Table 2: Range of UBI duration \(\tau _ { \mathrm { t o t a l } }\) that
+could result in a crash with a given maximum severity, assuming
+\(a _ { \mathrm { b , m i n } } \mathrm { = } 1 \mathrm { m } / \mathrm { s } ^ { 2 }\)
+,
+\(a _ { \mathbf { b } , \mathrm { m a x } } { = } 8 \mathrm { m } / \mathrm { s } ^ { 2 }\)
+, \(a _ { \mathrm { m a x } } { = } 1 \mathrm { m / s } ^ { 2 }\) ,
+\(v _ { \mathrm { i n i t } } { = } 1 5 \mathrm { m / s }\) ,
+\(s _ { \mathrm { P O V } } { = } 1 1 7 . 5 \mathrm { m }\) , and
+\(\Delta s _ { \mathrm { s t a n d } } { = } 5 \mathrm { m }\)
+
+Mapping collision configuration and vimpact to severity classes. The
+next step is to determine the range of
+\(v _ { \mathrm { i m p a c t } }\) for each of the S0-3 severity
+classes, which will allow us to determine the maximum severity class for
+a given total duration \(\tau _ { \mathrm { t o t a l } }\) of UBI (Tab.
+2). The HLSM gives us the crash configuration and
+\(v _ { \mathrm { i m p a c t } }\) due to the injected HB. For UBI, the
+configuration is a front-to-rear collision, and τtotal puts an upper
+bound on vimpact. The crash configuration and
+\(v _ { \mathrm { i m p a c t } }\) allow us to estimate the severity
+class based on statistical injury models according to the guidance in
+SAE J2980 {[}10{]}. As an example, Tab. 2 gives the severity class
+(first column) based on injury risk to belted front-row occupants of the
+SV during a front-to-rear collision at vimpact that falls into the
+ranges specified in the second column. For example, when
+\(v _ { \mathrm { i m p a c t } }\) falls into the range
+\([ v _ { \mathrm { m i n } } . . v _ { \mathrm { S 0 } } ] = [ 0 . . 5 . 3 ] \mathrm { m } / \mathrm { s }\)
+the corresponding injury is estimated as severity class S0, where
+\(v _ { \operatorname* { m i n } } = 0\) is the minimum
+\(v _ { \mathrm { i m p a c t } }\) (when the SV just touches the POV)
+and
+\(v _ { \mathrm { { S 0 } } } = 5 . 3 \mathrm { { m } / \mathrm { { s } } }\)
+is the maximum \(v _ { \mathrm { i m p a c t } }\) that still results in
+S0. Table 2 (in this paper) is based on an existing statistical model
+{[}11{]}; in particular, the severity classes are defined in Table 2
+there {[}11{]}, and the delta V values for each corresponding traffic
+domain are specified in Table 3 there {[}11{]}. Conservatively, delta V,
+which is the change of velocity of the bullet vehicle due to the
+collision, is equated with \(v _ { \mathrm { i m p a c t } }\) ; in
+reality, delta V is about half of \(v _ { \mathrm { i m p a c t } }\) if
+SV and POV have the same mass, and delta V approaches
+\(v _ { \mathrm { i m p a c t } }\) when SV strikes a heavy vehicle,
+such as a truck or a bus {[}12{]}. Table 2 is also consistent with
+another model of severe injury {[}8{]}, which estimates probability of
+MAIS (Maximum Abbreviated Injury Scale) \(^ { 3 + }\) injury as a
+function of \(v _ { \mathrm { i m p a c t } }\) (see Fig. 4 in {[}8{]}).
+For example, S2 corresponds to more than \(10 \%\) of MAIS \(^ { 3 + }\)
+(as defined in Table B.1 in {[}3{]}, Part 3), and the model {[}8{]}
+predicts this risk at a critical impact speed of about
+\(3 0 \mathrm { k m / h }\) \(( 8 . 3 \mathrm { m } / \mathrm { s } )\)
+).
+
+Given the ranges of \(v _ { \mathrm { i m p a c t } }\) for each
+severity class, we can map them to the corresponding ranges of the
+shortest total duration
+\(\tau _ { \mathrm { m i n } , v _ { \mathrm { i m p a c t } } }\)
+(third column in Tab. 2). For example,
+\([ v _ { \mathrm { m i n } } . . . v _ { \mathrm { S 0 } } ]\) in the
+first row is mapped to {[}τcontact..τS0{]}, where τcontact = τmin,v =0
+\(\left[ \tau _ { \mathrm { c o n t a c t } } . . . \tau _ { \mathrm { S 0 } } \right]\)
+\(\tau _ { \mathrm { c o n t a c t } } = \tau _ { \mathrm { m i n } , v _ { \mathrm { i m p a c t } } = 0 }\)
+represents the shortest duration of UBI for a crash at
+\(v _ { \mathrm { i m p a c t } } = 0\) , and
+\(\tau _ { \mathrm { S 0 } } = \tau _ { \mathrm { m i n , } v _ { \mathrm { i m p a c t } } = v _ { \mathrm { S 0 } } }\)
+represents the shortest duration of UBI for a crash that still results
+in S0. As preciously described, the shortest duration τmin,v
+\(\tau _ { \mathrm { m i n } , v _ { \mathrm { i m p a c t } } }\) for a
+given \(v _ { \mathrm { i m p a c t } }\) can be computed as an
+optimization solution in closed form. As another example, the interval
+\(\left( v _ { \mathrm { S } 2 } . . . v _ { \mathrm { m a x } } \right]\)
+of impact velocities that would likely result in S3 is mapped to
+(τS2..τmax{]}, where τS2 = τmin,v =v
+\(\left( \tau _ { \mathrm { S } 2 } . . . \tau _ { \mathrm { m a x } } \right]\)
+\(\tau _ {  { \mathrm { S } } 2 } = \tau _ { \mathrm { m i n } , v _ { \mathrm { i m p a c t } } = v _ {  { \mathrm { S } } 2 } }\)
+represents the shortest duration of UBI for a crash that may result in a
+crash with maximum severity of S2, and \(\tau _ { \mathrm { m a x } }\)
+is the maximum duration of UBI, which occurs when the SV continues at
+\(v _ { \mathrm { m a x } }\) without braking, i.e.,
+\(\tau _ { \mathrm { m a x } } = s _ { \mathrm { P O V } } / v _ { \mathrm { m a x } } \approx 7 . 8 3 s\)
+. Note
+
+that a bracket marks an interval bound that is included in the interval,
+and a parenthesis marks a bound that is excluded.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+UBI pattern & Definition & Description \\
+\hline
+Pα,nocrash & Pα,kmin=0,kmax=kcontact-1 & All UBI sequences guaranteeing
+no crash \\
+\hline
+Pα,S0..3 & Pα,kmin=kcontact,kmax=nmax & All UBI sequences that may lead
+to a crash \\
+\hline
+Pα,S1..3 & Pα,kmin=kS0+1,kmax=nmax & All UBI sequences that may lead to
+a crash at severity S1 or higher \\
+\hline
+Pα,S2..3 & Pα,kmin=kS1+1,kmax=nmax & All UBI sequences that may lead to
+a crash at severity S2 or higher \\
+\hline
+Pα,S3 & Pα,kmin=kS2+1,kmax=nmax & All UBI sequences that may lead to a
+crash at severity S3 \\
+\hline
+\end{longtable}
+}
+
+Table 3: UBI patterns by severity crash they can cause; note that
+\(k _ { \mathrm { c o n t a c t } } =\) k(τcontact),
+\(k _ { \mathrm { S 0 } } = k ( \tau _ { \mathrm { S 0 } } )\) ,
+\(k _ { \mathrm { S 1 } } = k ( \tau _ { \mathrm { S 1 } } )\) , and
+\(k _ {  { \mathrm { S } } 2 } = k ( \tau _ {  { \mathrm { S } } 2 } )\)
+
+Specification of HBPs. The \(\tau _ { \mathrm { t o t a l } }\) ranges
+in Tab. 2 allow defining UBI patterns that are bounded by severity (see
+Tab. 3). The first pattern in Tab. 3,
+\(\mathbb { P } _ { a , \mathrm { n o c r a s h } }\) , contains all UBI
+sequences guaranteeing no crash, i.e., those with
+\(\tau _ { \mathrm { t o t a l } }\) shorter than
+\(\tau _ { \mathrm { c o n t a c t } }\) . Thus, this UBI pattern
+summarizes all UBI sequences that are non-hazardous. The remaining
+patterns may lead to crashes and thus are hazardous, i.e., they are HBPs
+(Fig. 1). The first HBP (second row in Tab. 2),
+\(\mathbb { P } _ { a , { \mathrm { S } } 0 \ldots 3 }\) , contains all
+hazardous UBI sequences, i.e., all UBI sequences that may lead to a
+crash. The next HBP,
+\(\mathbb { P } _ { a , { \mathrm { S 1 } } \ldots 3 }\) , contains all
+UBI sequences that may lead to a crash at severity S1 or higher. The
+remaining two HBPs are defined analogously. Since we consider the
+probability occurrence of the pattern during the braking scenario and
+the scenario duration varies depending on the number of UBI time steps,
+we use the longest duration \(T _ { \mathrm { m a x } }\) and set
+\(k _ { \mathrm { m a x } }\) to \(n _ { \mathrm { m a x } }\) , instead
+of \(k ( \tau _ { \operatorname* { m a x } } )\) .
+
+Note that each of the hazardous UBI patterns in Tab. 3 contains all of
+the UBI sequences that lead to a crash within the pattern's severity
+range, but may also include UBI sequences of a lesser severity (see Fig.
+5). In fact, they are the tightest over-approximations wrt. their
+specified severity range, given the pattern form in eq. 12. For example,
+\(\mathbb { P } _ { a , S 2 . . 3 }\) contains all UBI sequences that
+lead to a crash at severity S2 or higher and so does
+\(\mathbb { P } _ { a , { \mathrm { S } } 1 \ldots 3 }\) . Further,
+while \(\mathbb { P } _ { a , { \mathrm { S } } 1 \ldots 3 }\) also
+includes all UBI sequences that lead to crashes at severity S1, some of
+these may also be in \(\mathbb { P } _ { a , S 2 . . 3 }\) , and both
+patterns may include UBI sequences of severity S0 or even non-hazardous
+ones. However, \(\mathbb { P } _ { a , S 2 . . 3 }\) is a tighter
+over-approximation of all UBI sequences that lead to a crash at severity
+S2 or higher than
+\(\mathbb { P } _ { a , { \mathrm { S 1 } } \ldots 3 }\) .
+
+In our sample scenario (Fig. 4a), assuming
+\(\Delta t = 0 . 1 { \mathrm { s } }\) , injecting
+\(\mathbb { P } _ { a , { \mathrm { S } } 0 \ldots 3 }\) corresponds to
+the occurrence of \(k _ { \mathrm { m i n } } { = } 1 9\) or more time
+steps with UBI within \(n _ { \mathrm { m a x } } { = } 1 5 0\) time
+steps of the maximum scenario duration. This is because the duration
+\(T _ { \mathrm { m a x } }\) of the nominal scenario in Fig. 4a is 15
+s, i.e., \(n _ { \mathrm { m a x } } { = } 1 5 0\) , and
+\(k _ { \mathrm { m i n } } = k _ { \mathrm { c o n t a c t } } = k ( 1 . 9 7 \mathrm { s } ) = 1 9\)
+(from the first row in Tab. 2 and the second row in Tab. 3). Thus, if
+UBI occurs in fewer than 19 out of 150 time steps, no collision will
+occur due to UBI. Similarly, \(\mathbb { P } _ { a , S 3 }\) tells us
+that no collision of severity S3 can occur in our scenario due to UBI if
+UBI occurs in fewer than \(k _ { \mathrm { S } 2 } = 3 5 + 1 = 3 6\) out
+of 150 time steps.
+
+Limiting the likelihood of occurrence of the hazardous UBI patterns in
+Tab. 3 allows limiting the safety risk of crashes due to
+
+UBI. These likelihood limits, after being multiplied by exposure, would
+be assigned based on acceptance criteria.
+
+\section{Identification and Evaluation of Functional Insufficiencies \&
+Triggering Conditions (Clause
+7)}\label{identification-and-evaluation-of-functional-insufficiencies-triggering-conditions-clause-7}
+
+Clause 7 focuses on the identification and evaluation of functional
+insufficiencies and triggering conditions (the left side of Fig. 1).
+Functional insufficiencies include (i) insufficiencies of specification
+and (ii) performance insufficiencies at the vehicle level and element
+level. For our example, functional insufficiencies at the vehicle level
+have already been addressed in the previous section: (i) the
+specification of the driving policy for our sample intended behavior has
+been shown to be safe and (ii) the target performance at the vehicle
+level is given by the acceptance criteria that assign an upper bound on
+the probability of a collision due to UBI. That probability would be
+further decomposed into upper bounds on the probability of UBI
+occurrence in different HBSCs (see {[}13{]} for more detail on this
+decomposition). Thus, this section will focus on the functional
+insufficiencies at the element level and their triggering conditions.
+
+\section{Model-based Identification and Evaluation of Functional
+Insufficiencies at the Element
+Level}\label{model-based-identification-and-evaluation-of-functional-insufficiencies-at-the-element-level}
+
+The MoSAFE method helps identify and evaluate functional insufficiencies
+using a Detailed Scenario Model (DSM), which is a refinement of the HLSM
+from the previous activity. The DSM is used to (i) evaluate the intended
+behavior of the DAS components in the given scenario and (ii) identify,
+specify, and evaluate hazardous deviations from the intended behavior at
+the element level as HEPs.
+
+Establishing detailed scenario models. The first step is to establish
+the detailed scenario model (DSM) for the intended behavior of the SV
+(see Fig. 6. To this end, the RVE model is refined to include all
+Input-Relevant Scenario Conditions (IRCs) (see quadrants 1 and 2 in Fig.
+1), not just those IRCs that are also HBSCs (quadrant 2) and thus
+already included in the HLSM. In our example, the kinematic model from
+Fig. 2 is augmented with three sample IRCs being the POV's appearance
+\(\alpha\) , the remaining scenery \(S c\) (such as the road
+appearance), and fog \(F g\) . These IRCs may be represented at
+different levels of abstraction, such as using high-level attributes
+(typically based on an ODD ontology, e.g., {[}14{]}) or detailed shape
+and appearance information. The DAS model is refined based on the system
+design, and it is denoted as DAS'. In our example, the model includes
+the original driving policy \(\pi\) (eq. 5) as the intended behavior of
+the planning components, and four additional perception components: a
+sensor \(S\) , such as a camera or lidar, an object detector \(D\) , a
+tracker T, and an odometry component Odo. For simplicity, we do not
+further decompose \(\pi\) into planning, control, and actuation
+elements. All outputs from the refined RVE model RVE' are bundled in
+\(y ^ { \prime }\) and input into the sensor \(S\) . They are all
+relevant to the sensor, potentially affecting its output frame \(F\) ,
+and are thus IRCs. The output frame \(F\) , such as a camera image or
+lidar scan, is fed into the object detector \(D\) , which normally
+relies on deep neural networks to produce detections. For the purpose of
+the scenario, the intended behavior of the composition of \(S\) and
+\(D\) is to estimate the distance \(d\) to the POV, limited by the
+maximum detection range \(r _ { \mathrm { m a x } }\) of the
+sensor-detector combination:
+
+\[
+\hat {d} = D \left(S \left(y ^ {\prime}\right)\right) \approx \bar {d}, \quad 0 \leq \hat {d} \leq r _ {\max } \tag {13}
+\]
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/88740b85b7995d6059d78e4e1a3f4c2f43ebc9ec7eb9fb9cbe3e136ec6044f02.jpg}}
+
+Figure 5: Illustration of the UBI patterns from Tab. 3 as sets of UBI
+sequences. Each glyph in the Venn diagram represents a particular UBI
+sequence \(\rho _ { a }\) and its color indicates the severity of a
+crash that it would cause in the analyzed scenario. Note that the
+hazardous patterns are tight over-approximations of their corresponding
+severity range; e.g., \(\mathbb { P } _ { a , S 3 }\) contains all S3
+sequences, but it also contains sequences of all other severities. The
+patterns are tight given their simple form as in eq. 12.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f053d2808defd104d9c8776f8cd2913eac6357889a716abbf43c1c4a49f4d01a.jpg}}
+
+Figure 6: Detailed scenario model for ``braking for a stationary vehicle
+ahead'', including the refined models RVE' and DAS' (refinements in red)
+
+where \(\hat { d }\) is an estimate of the the ground-truth
+range-limited distance \(\overline { { d } }\) , defined as
+
+\[
+\bar {d} = \left\{ \begin{array}{l l} d, & \text {i f} 0 \leq d <   r _ {\max } \\ r _ {\max }, & \text {o t h e r w i s e} \end{array} \right. \tag {14}
+\]
+
+Under these definitions,
+\(\hat { d } < r _ { \operatorname* { m a x } }\) means that an object
+is detected, and \(\hat { d } = r _ { \operatorname* { m a x } }\) means
+that no object is detected. If
+\(\hat { d } = r _ { \operatorname* { m a x } }\) even though
+\(\overline { { d } } < r _ { \operatorname* { m a x } }\) , we have a
+case of a False Negative (FN) detection. Conversely, if
+\(\hat { d } < r _ { \operatorname* { m a x } }\) even though
+\(\overline { { d } } = r _ { \operatorname* { m a x } }\) , we have a
+False Positive (FP) detection. Otherwise, we have a True Positive (TP)
+detection, with the estimate \(\hat { d }\) corrupted by a distance
+error \(\epsilon _ { d } = \hat { d } - \overline { { d } }\) . The
+sensor-detector combination is complex and has a stochastic nature. Even
+though faults in the detector model are systematic, its input \(F\) is
+stochastic and conditioned on (i) the sensor characteristics, including
+random hardware noise, such as camera shot noise, and (ii) the IRCs,
+many of which are specified with uncertainty (because of their
+high-dimensional nature, such as appearance and weather). Thus, the
+sensor-detector combination is modeled probabilistically, and its error
+distribution is estimated through testing:
+
+\[
+\hat {d} \sim p (\hat {d} | y ^ {\prime}) \tag {15}
+\]
+
+The tracker T takes a sequence of \(c\) latest distance estimates
+\(\hat { d } ^ { [ k ( t ) ] } , \ldots , \hat { d } ^ { [ k ( t ) - c ] }\)
+and produces the best estimate for the
+
+current time \(t\) . While an actual implementation would use use an
+estimator such as a Kalman filter, we abstract the tracker to focus on
+its track management logic, which affects how detection errors propagate
+through the tracker. For our example, the tracker model T expresses the
+typical ``keep alive'' logic, where a track is terminated (i.e.,
+returning \(r _ { \mathrm { m a x } }\) ) when there is no detection for
+\(c\) consecutive time steps (i.e., each of the latest \(c\) distance
+estimates is \(r _ { \operatorname* { m a x } , }\) ); otherwise, it
+returns the ground-truth range-limited distance \(\overline { { d } }\)
+(for simplicity, our example ignores distance estimate errors):
+
+\[
+\tilde {d} = \mathbb {T} (\hat {d} ^ {[ k (t) ]}, \dots , \hat {d} ^ {[ k (t) - c ]}, \bar {d}) =
+\]
+
+\[
+\left\{ \begin{array}{l l} r _ {\max }, & \text {i f} \hat {d} ^ {[ k (t) ]} = \dots = \hat {d} ^ {[ k (t) - c ]} = r _ {\max } \\ \bar {d}, & \text {o t h e r w i s e} \end{array} \right. \tag {16}
+\]
+
+Note that while T samples \(\hat { d }\) for \(c\) discrete time steps,
+it outputs \(\tilde { d }\) in continuous time, as expected by the DSM.
+Also, the range limiter block in Fig. 6 implements eq. 14. Further, we
+assume conservatively
+\(\hat { d } ^ { [ k ] } = r _ { \mathrm { m a x } } \bar { }\) for
+\(k < 0\) .
+
+Finally, the odometry Odo measures the SV speed. Internally, it consists
+of a sensor (e.g., a wheel encoder) and an estimator (e.g., a Kalman
+filter). Its intended behavior is an identity function, but, similarly
+to object detection, its actual behavior is modeled probabilistically as
+\(p ( \hat { \dot { s } } | \dot { s } )\) .
+
+It is easy to show that the intended behavior of the DAS in this refined
+model is safe. Assuming a sufficient detection range
+\(r _ { \mathrm { m a x } } >\) sPOV and the intended behavior of each
+block as specified, the policy \(\pi\) receives the ground-truth \(d\)
+and \(\dot { s }\) , and thus the resulting SV braking behavior is same
+as for the HLSM in Figs. 2 and 4a.
+
+Identification and Evaluation of HEPs. In the next step, the MoSAFE
+method helps to identify, specify, and evaluate hazardous deviations
+from the intended behavior as HEPs. The key idea is to determine error
+patterns on the input of each component in the DAS' that could lead to a
+given HBP identified in the previous activities (Clause 6). The analysis
+is performed in a backward direction starting from the HB at the output
+of the DAS' and identifying HEPs incrementally component by component
+towards the inputs \(y ^ { \prime }\) of the DAS'. In our example (Fig.
+6), the first step is to determine HEPs on the inputs into the policy
+\(\pi\) that would cause the policy to produce a UBI pattern of
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/baf4af02d62ea4b838adc2cb0a3f410dc977a2e96f6ce3bfeb702b59a58eabb5.jpg}}
+
+Figure 7: Detailed scenario model (DSM') for ``braking for a stationary
+vehicle ahead'' with element-level intended behavior and error injection
+(in red)
+
+a given severity (Tab. 3). The next step is to determine HEPs on the
+inputs of the components that feed into the policy, e.g., T, that would
+cause the HEPs on the policy inputs, and so on.
+
+In order to support this analysis, the DSM is instrumented to allow
+injecting intended behavior and error sequences at specific component
+inputs, resulting in the instrumented DSM' and DAS'' in Fig. 7. Intended
+behavior or error sequences are injected at a specific component input,
+e.g., \(\tilde { d }\) , by inputting specific sequences into the
+corresponding switches, i.e., \(\gamma _ { \tilde { d } }\) and
+\(\rho _ { \tilde { d } }\) . For example, no injection at
+\(\tilde { d }\) occurs when \(\gamma _ { \tilde { d } } = \emptyset\) ;
+alternatively, the intended behavior for \(\tilde { d }\) is injected
+when
+\(\gamma _ { \tilde { d } } = \mathbb { N } _ { n _ { \operatorname* { m a x } } } \wedge \rho _ { \tilde { d } } = \emptyset\)
+; and an error sequence from the pattern
+\(\mathbb { P } _ { \hat { d } }\) is injected at \(\tilde { d }\) when
+\(\gamma _ { \tilde { d } } = \mathbb { N } _ { n _ { \operatorname* { m a x } } } \wedge \rho _ { \tilde { d } } \in \mathbb { P } _ { \hat { d } }\)
+.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Name & Definition & Description \\
+\hline
+CDSM & γhat = γd = γd = ρa = ∅ & DSM (as in Fig. 6) \\
+\hline
+CPa & γhat = γd = NNmax ∧ ρd = ∅ ∧ ρa ∈ Ppa & DSM with injected Ppa and
+intended behavior for帽子 and d (equivalent to HLSM with injected Pa) \\
+\hline
+CPd & γhat = γd = NNmax ∧ ρa = ∅ ∧ ρd ∈ Pd & DSM with injected Pd and
+intended behavior for帽子 \\
+\hline
+CPd & γhat = γd = NNmax ∧ γd = ρa = ∅ ∧ ρd ∈ Pd & DSM with injected Pd
+and intended behavior for帽子 \\
+\hline
+\end{longtable}
+}
+
+Table 4: Configurations of the instrumented DSM' from Fig. 7
+
+Table 4 defines four configurations of the instrumented DSM' that are
+relevant to the identification of HEP. Configuring the instrumented DSM'
+with the first configuration \(C _ { \mathrm { D S M } }\) , which turns
+all injection switches off, results in the original DSM from
+
+Fig. 6. The remaining three configurations allow injecting deviations
+from the intended behavior specified by patterns. The first of the
+three, \(C _ { \mathbb { P } _ { a } }\) , allows injecting UBI
+according to \(\mathbb { P } _ { a }\) , while supplying \(\pi\) with
+ground-truth \(\dot { s }\) and \(\overline { { d } }\) ; this
+configuration is equivalent to the HLSM with UBI injection in Fig. 2.
+The remaining two configurations allow injecting
+\(r _ { \mathrm { m a x } }\) (see Fig. 7), which corresponds to an FN
+error, at the output of the tracker \(\tilde { d }\) and detector
+\(\hat { d }\) , respectively. These three configurations help
+investigate how FNs cause UBIs and ultimately define HEPs for the
+detector and the tracker as FN patterns.
+
+The first step in the HEP identification is to identify a tracker FN
+pattern \(\mathbb { P } _ { \tilde { d } }\) of all the FN sequences
+that would cause a particular UBI pattern \(\mathbb { P } _ { a }\) .
+This can be phrased as determining the weakest precondition {[}15{]} on
+a component input to observe a particular output behavior. More
+precisely, the step is to determine \(\mathbb { P } _ { \tilde { d } }\)
+such that the set of all behaviors of \(\tilde { d }\) under
+\(C _ { \mathbb { P } _ { \tilde { d } } }\) is the largest for which
+the output \(a\) of \(\pi\) behaves like under
+\(C _ { \mathbb { P } _ { a } }\) . In other words, we want to find all
+FN sequences
+\(\rho _ { \tilde { d } } \in \mathbb { P } _ { \tilde { d } }\) that if
+injected at \(\tilde { d }\) using configuration
+\(C _ { \mathbb { P } _ { \tilde { d } } }\) would result in the output
+\(a\) of \(\pi\) to d behave as if UBI sequences
+\(\mathbb { P } _ { a }\) were injected at \(a\) using
+\(C _ { \mathbb { P } _ { a } }\) . Formally, we will denote these
+sequences by the Weakest
+
+Precondition Pattern (WPP) on \(\tilde { d }\) for
+\(\mathbb { P } _ { a }\) , defined as follows:
+
+\[
+\operatorname {w p p} _ {\tilde {d}} \left(\mathbb {P} _ {a}\right) = \left\{\rho_ {\tilde {d}} \in \mathbb {N} _ {n _ {\max }} \mid \left(a \mid_ {C _ {\mathbb {P} _ {\tilde {d}}} = \left\{\rho_ {\tilde {d}} \right\}}\right) \subseteq \left(a \mid_ {C _ {\mathbb {P} _ {a}}}\right) \right\} \tag {17}
+\]
+
+where \(a | _ { C _ { \mathbb { P } _ { a } } }\) represents the set of
+\(a\) behaviors under configuration \(C _ { \mathbb { P } _ { a } }\) ,
+and
+\(a | _ { C _ { \mathbb { P } _ { \tilde { d } } = \{ \rho _ { \tilde { d } } \} } }\)
+represents \(a\) behaviors under configuration
+\(C _ { \mathbb { P } _ { \tilde { d } } }\) where
+\(\mathbb { P } _ { \tilde { d } } = \{ \rho _ { \tilde { d } } \}\) .
+
+The relationship between
+\(\operatorname { w p p } _ { \tilde { d } } ( \mathbb { P } _ { a } )\)
+and \(\mathbb { P } _ { a }\) can be seen as causal (see the right arrow
+in Fig. 8): the occurrence of an FN tracking error sequence from
+\(\operatorname { w p p } _ { \tilde { d } } ( \mathbb { P } _ { a } )\)
+causes the occurrence of a UBI sequence from \(\mathbb { P } _ { a }\) ,
+and there are no other FN sequences not
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/27a18acd88fdbb46b9cea00f6412dfde855ce8523fc4e555e8dfb3adc1c6672d.jpg}}
+
+Figure 8: Causal model for UBI pattern
+\(\mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } }\)
+Single-line arrows represent causality; double-line arrows represent
+logical implication (and no causality) and are used to model
+over-approximation. The bi-implication symbol \(\Leftrightarrow\)
+annotating each causal arrow indicates, by a slight abuse of notation,
+an identity function associated with each of them, meaning that the
+pattern on the right of a causal arrow annotated with the bi-implication
+occurs if and only if the pattern on the left of the arrow occurs.
+Because of the direction of causality, the pattern on the right of a
+causal arrow will occur with some delay relative to the occurrence of
+the pattern on the left.
+
+captured in
+\(\operatorname { w p p } _ { \tilde { d } } ( \mathbb { P } _ { a } )\)
+that could cause a UBI sequence in \(\mathbb { P } _ { a }\) . Given a
+UBI pattern
+\(\mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } }\)
+, specified by bounding the number of time steps when UBI occurs (eq.
+12), its weakest precondition at d˜is the same pattern, i.e., Pd,k˜
+=k1,kmax=k2 \(\tilde { d }\)
+\(\mathbb { P } _ { \tilde { d } , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } =\)
+\(\mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } = \mathbf { w p p } _ { \tilde { d } } ( \mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } )\)
+. This is easy to see from the policy definition (eq. 5), since
+injecting \(r _ { \mathrm { m a x } } \ >\) sPOV at \(\tilde { d }\)
+(which is used as the first argument into \(\pi ( d , \dot { s } ) ,\) )
+restricts the policy to its first two cases (i.e., \(a = 0\) or
+\(a _ { \mathrm { m a x } }\) , depending on speed; this is because
+\(d > \Delta s _ { \mathrm { s t a n d } } \wedge a _ { \mathsf { b , r e q } } < a _ { \mathsf { b , m i n } }\)
+is true under
+\(d = r _ { \operatorname* { m a x } } > s _ { \mathrm { P O V } } )\)
+and these are equivalent to injecting a UBI at \(a\) . In other words,
+injecting an FN error at \(\tilde { d }\) at step \(k\) causes a UBI at
+\(a\) at that step. Note that, for simplicity, this analysis assumes
+perfect distance \(\overline { { d } }\) and speed \(\dot { s }\)
+estimation, as modeled in DSM' under \(C _ { \Psi _ { \tilde { d } } }\)
+. The first one is based on the tracker taking \(\overline { { d } }\)
+as input (see eq. 16), and the latter, which is the intended behavior of
+Odo, is injected with
+\(\gamma _ { \dot { s } } = \mathbb { N } _ { n _ { \operatorname* { m a x } } }\)
+. We also ignore any perception-reaction delays. We will discuss how to
+relax these assumptions in the next section.
+
+The next step is to establish the cause of the FN tracking error pattern
+\(\mathbb { P } _ { \tilde { d } , k _ { \mathrm { m i n } } = k _ { 1 } , k _ { \mathrm { m a x } } = k _ { 2 } }\)
+, i.e.,
+\(\mathrm { w p p } _ { \hat { d } } ( \mathbb { P } _ { \tilde { d } , k _ { \mathrm { m i n } } = k _ { 1 } , k _ { \mathrm { m a x } } = k _ { 2 } } )\)
+, which is equivalent to
+\(\begin{array} { r } { \operatorname { w p p } _ { \hat { d } } ( \mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } ) } \end{array}\)
+(see the left causality arrow in Fig. 8). Computing it requires
+analyzing the tracker logic (eq. 16), which compensates for \(c\)
+consecutive FN detection errors. Specifying
+\(\begin{array} { r } { \operatorname { w p p } _ { \hat { d } } ( \mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } ) } \end{array}\)
+is difficult, but we can easily provide a conservative
+over-approximation by observing that the tracker may reduce the number
+of FN detection errors by its compensation logic but will never
+introduce additional ones. Also, if all FN detection errors occur as a
+continuous sequence starting at \(t = 0\) , there will be the same
+number of FN tracking errors in the output. Thus,
+\(\begin{array} { r } { \mathsf { w p p } _ { \hat { d } } ( \mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } ) } \end{array}\)
+contains sequences each with at least \(k _ { 1 }\) FN detection errors.
+Also, some sequences may have more than \(k _ { 2 }\) FN detection
+errors, because of possible compensation by the tracker. Thus, we can
+over-approximate
+\(\mathbf { w p p } _ { \hat { d } } ( \mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } } )\)
+by
+\(\mathbb { P } _ { \hat { d } , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = n _ { \operatorname* { m a x } } }\)
+, which is represented by the bottom node in Fig. 8.
+
+It is worth noting that the causal chain of the three events at the top
+of Fig. 8 can be understood as a Structural Causal Model (SCM) {[}16{]}.
+An SCM is a directed acyclic graph with nodes representing random
+variables, and arrows representing causal
+
+influence; the arrows incoming to a node are also associated with a
+function that maps the variables at the other end of the arrows to the
+node. In our case, the variables are Boolean and represent the
+occurrence of an error pattern, and the functions associated with the
+causal arrows are identity. The SCM can also be understood as an FT
+{[}17{]}, which is a causal model with nodes as Boolean events; causal
+arrows associated with Boolean functions; the sink node (aka top event)
+representing a system-level failure; and its ancestors (in the causal
+direction) being errors or faults or both. In our case, the top event is
+an UBI pattern and the other events represent error patterns. The fourth
+node at the bottom of the figure and the logical implication (which does
+not express causality) are not part of the SCM concept, but allow us to
+express over-approximation, which is useful when the exact cause is
+difficult to specify.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+UBI pattern & Tracker FN pattern (at d) being a WPP of UBI & Detector FN
+pattern (at d) being an over-approximation of WPP of UBI \\
+\hline
+Pa,S0..3 & Pd,S0..3 = Pa,S0..3 & Pd,S0..3 = Pd, kmin = kcontact, kmax =
+nmax \\
+\hline
+Pa,S1..3 & Pd,S1..3 = Pa,S1..3 & Pd,S1..3 = Pd, kmin = kS0, kmax =
+nmax \\
+\hline
+Pa,S2..3 & Pd,S2..3 = Pa,S2..3 & Pd,S2..3 = Pd, kmin = kS1, kmax =
+nmax \\
+\hline
+Pa,S3 & Pd,S3 = Pa,S3 & Pd,S3 = Pd, kmin = kS2, kmax = nmax \\
+\hline
+\end{longtable}
+}
+
+Table 5: Tracker FN patterns that cause and detector FN patterns that
+may cause UBI patterns of a given severity
+
+The causal model in Fig. 8 allows us to limit the occurrence probability
+of a UBI of at least a given severity by limiting the occurrence of the
+FN detection error pattern that represents the over-approximation of the
+cause of the UBI pattern. This is because P (Pd,kˆ min=k1,kmax=nmax )
+\(P ( \mathbb { P } _ { \hat { d } , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = n _ { \operatorname* { m a x } } } ) \geq \mathbb { P } _ { a , k _ { \operatorname* { m i n } } = k _ { 1 } , k _ { \operatorname* { m a x } } = k _ { 2 } }\)
+due to the over-approximation, and we can also set
+\(k _ { 2 } = n _ { \mathrm { m a x } }\) without affecting this
+inequality. Table 5 shows such HEPs at \(\tilde { d }\) and
+\(\hat { d }\) that cause or may cause, respectively, an UBI pattern of
+the corresponding severity range.
+
+In our sample scenario (Fig. 4a), injecting
+\(\mathbb { P } _ { \hat { d } , { \mathrm { S } } 0 \ldots 3 }\)
+corresponds to the occurrence of \(k _ { \mathrm { m i n } } { = } 1 9\)
+or more FN detection errors within 150 frames, which may cause 19 or
+more time steps with UBI within the 150 time steps, and thus a potential
+collision. Conversely, no collision due to UBI caused by FN detection
+errors is possible in our scenario if fewer than 19 FNs occur within 150
+frames. Similarly, no collision of severity S3 due to UBI caused by FN
+detection errors is possible in our scenario if fewer than 35 FNs occur
+within 150 frames.
+
+Limiting the occurrence probability of the patterns in the third column
+in Tab. 5 allows us to limit the occurrence probability of the UBI
+patterns with the corresponding severity in the first column, and thus
+limit the risk of harm due to UBI.
+
+\section{IRC Identification and HEP Likelihood Estimation for AI-based
+Components}\label{irc-identification-and-hep-likelihood-estimation-for-ai-based-components}
+
+The analysis in the previous subsection involved computing WPPs for the
+conventional components in our example, i.e., the driving policy and the
+tracker, whose scenario-specific behavior can be modeled precisely and
+whose implementation in conventional software can be verified against
+the model by the methods prescribed in ISO 26262:2018 {[}3{]}, including
+inspection. It is typically infeasible to produce such behavior
+specifications for AI-based components that rely on deep neural
+networks, such as the object detector, because they often implement very
+complex functions over highly dimensional inputs, such as
+
+images. Additionally, the logic implemented by neural networks cannot be
+inspected the way conventional programs can (for a comprehensive
+discussion of these issues in the context of safety assurance, see
+{[}4{]}). Therefore, AI-based components require a different approach.
+
+Rather than attempting to determine WPPs over inputs like images that
+would cause specific HEPs on the output of an AI-based component, the
+combination of sensor and detector is modeled probabilistically, that
+is, \(p ( \hat { d } | y ^ { \prime } )\) in our example, and the
+probability of HEPs is estimated via testing. Testing requires test data
+that adequately covers the input conditions fed into an AI-based
+component. For a perception component, these are the IRCs reflecting
+\(y ^ { \prime }\) in \(p ( \hat { d } | y ^ { \prime } )\) . While IRCs
+like object and scenery appearance and weather conditions are
+multidimensional and complex, existing road ontologies (e.g., {[}14,
+18{]}) can be used to express IRCs and partition the range of IRCs
+expected in operation. The test data, such as sensor recordings from
+drives in the target ODD, potentially augmented with synthetic data,
+would then be used to estimate the HEP probability in each partition. In
+our example, the IRCs would include different types of vehicles as POV,
+different poses, road configurations, and weather conditions. The test
+data would be used to estimate the probability of detector HEPs (from
+Tab. 5) under different IRCs. In our example, the modeled scenario would
+represent one of such partitions, and we would estimate
+\(P ( \mathbb { P } _ { a , \mathrm { S 1 } . . 3 } | y ^ { \prime } )\)
+. The HEP probabilities then need to be aggregated over the
+corresponding IRCs and HBSCs and their occurrence rates in operation to
+estimate the final safety risk due to UBI in operation. In our example,
+the occurrence rate of
+\(\mathbb { P } _ { a , \mathrm { S 1 } \ldots 3 }\) due to the analyzed
+scenario conditions in operation would be
+\(\lambda ( { \mathbb P } _ { a , \mathrm { S 1 . 3 } } , y ^ { \prime } ) = P ( { \mathbb P } _ { a , \mathrm { S 1 . 3 } } | y ^ { \prime } ) \lambda ( y ^ { \prime } )\)
+, where \(y ^ { \prime }\) covers the combination of IRCs and HBSCs, and
+\(\lambda ( { y } ^ { \prime } )\) denotes their occurrence rate (such
+as per kilometer driven; see {[}19, 10{]} for guidance on calculating
+exposure). The pattern occurrence rates would be then aggregated over
+the remaining scenario partitions (i.e., combinations of IRCs and
+HBSCs). This partitioning of HBSCs and IRCs and aggregation of
+probabilities and occurrence rates can be captured in a safety case, as
+described later.
+
+In contrast to the approach outlined above, the SOTIF standard asks for
+the identification of triggering conditions, which may neither be
+feasible nor necessary to assure safety. The standard defines triggering
+conditions as those scenario conditions that cause HBs; thus, they are
+the subset of IRCs that cause HEPs. Whereas knowing the causal link
+between IRCs and HEPs may benefit addressing the corresponding
+functional insufficiency and creating stronger safety cases,
+establishing this link may be difficult or even infeasible. For example,
+a misdetection of an object in an image may be triggered by the context
+of the object rather than the object itself; it may also be due to
+particular noise or general appearance of the scene that cannot be
+easily specified or described in words. Further, creating counterfactual
+images that change just the specific triggering condition while leaving
+all other conditions unchanged, which may be necessary to establish
+causality, may be infeasible. On the other hand, statistical causal
+influences may be more practical to establish, e.g., by injecting
+specific weather conditions into a data set and relating it to HEP rate,
+but this approach may not be feasible for all types of IRCs. It is worth
+noting that identifying triggering conditions for specific decision of
+an AI-based component is the subject of Explainable AI {[}20{]}, but
+existing research still lacks explanation methods that would benefit
+safety assurance of DAS in practice. Most importantly, establishing
+causal links between IRCs and HEPs does not seem required for assuring
+safety. Partitioning IRCs and estimating HEP rates in each partitions
+can provide a
+
+statistical assurance {[}13{]} without the need for establishing
+causality. Lists of known common triggering conditions may still be used
+to inform the partitioning of IRCs and test data selection.
+
+Guidance on assuring that AI-based components meet their safety-related
+performance requirements, such as HEP rates derived using MoSAFE, is
+subject to ISO/PAS 8800 {[}21{]}. The standard covers safety-related
+properties and risk factors impacting the insufficient performance and
+malfunctioning behavior of AI systems and components. Most related to
+IRC identification and HEP rate estimation, it provides guidance on the
+derivation of suitable safety requirements as well as data quality and
+completeness requirements. It also provides guidance on measures for the
+control and mitigation of failures in AI systems and components.
+
+When the estimated HEP occurrence rates for an AI-based component exceed
+the upper limits imposed by the acceptance criteria, the DAS needs to be
+modified to reduce the risk (Clause 8). The possible modifications
+include improving the performance of the AI-based component to reduce
+the HEP occurrence rates, robustifying the downstream components to be
+less sensitive to the error sequences in the HEPs, such as by increasing
+safety margins (e.g., see {[}22, 23{]}), and restricting the ODD to
+exclude the IRCs that cause the high HEP occurrence rates.
+
+\section{Additional Considerations and Future
+Work}\label{additional-considerations-and-future-work}
+
+The previous sections demonstrated MoSAFE on a necessarily simplified
+example. This section discusses how to handle more complex scenarios and
+models, including multiple types of HBs and multi-input errors, relaxing
+some of the assumptions made earlier. It also illustrates how to use
+MoSAFE results as part of a safety case. Finally, it discusses
+challenges, limitations, and suggestions for future work.
+
+\section{Designing Adequate Environment and System
+Models}\label{designing-adequate-environment-and-system-models}
+
+MoSAFE relies on models of the DAS and the road and vehicle environment
+to identify and evaluate HBPs (Clause 6) and HEPs (Clause 7), and the
+adequacy of these models determines the validity of the risk analysis
+results. The main choices relate to the level of abstraction, such as
+selection of the real-world phenomena and their approximations to be
+included. The HLSMs represent the HBSCs and driving policies thereunder
+and can be typically represented using simple kinematic models and
+rule-based policies, as in our example of braking for a stationary
+vehicle ahead. Existing safety frameworks provide examples of such
+kinematic and rule-based models for a wide range of scenarios {[}24,
+25{]}. The selection of HBSCs can rely on existing road environment
+ontologies {[}14, 18{]}. The DSMs need to refine the input space into
+the DAS by adding IRCs. The refinement of this input space can again
+rely on the existing road environment ontologies, which provide standard
+classifications of road users and other objects, road structures, and
+weather and visibility conditions. The refined DAS model includes the
+decision logic relevant to the scenario, which can be extracted from the
+detailed DAS design. While our DAS model ignored time delays, perception
+and reaction time delays should be included. In our example, this would
+be done by starting the scenario before the braking needs to occur,
+extending the UBIs by reaction delay, and also including velocity and
+distance prediction logic in the model. The models should be verified
+against the DAS, for example, using simulation testing.
+
+\section{Misbehavior Injection}\label{misbehavior-injection}
+
+The UBI used in our example is applicable to a large range of scenarios
+that require braking as intended behavior. To evaluate a wider
+applicability of our approach, we have modeled UBIs occurring in braking
+for a stationary object ahead, braking for a slower vehicle merging in
+front, and braking for a hard-stopping front vehicle. We have also
+modeled Unintended Acceleration (UA) when waiting behind a stopped
+vehicle and steady following of a front vehicle, and Failure to Yield
+(FTY) at a stop-controlled intersection. We were able to model these
+scenarios and HBs using the same approach as in the presented example.
+In these scenarios, in addition to HBPs of the form
+\(k _ { \mathrm { m i n } } . . k _ { \mathrm { m a x } }\) HB
+occurrences within \(n _ { \mathrm { m a x } }\) time steps, we have
+also identified two more useful forms:
+\(k _ { \mathrm { m i n } } . . k _ { \mathrm { m a x } }\) consecutive
+HB occurrences within \(n _ { \mathrm { m a x } }\) time steps, and
+\(k _ { \mathrm { m i n } } . . k _ { \mathrm { m a x } }\) consecutive
+HB occurrences at the beginning of a scenario. Future research should
+explore HBs representing deviations from intended lateral behavior.
+
+Another type of HB applicable to our example is unintended insufficient
+braking (UIB), which is braking with a lower level than intended (Tab.
+1). In our example, we can define it as a reduction of the required
+braking \({ a } _ { b , \mathrm { r e q } }\) by the factor
+\(( 1 - \eta _ { a _ { b , \mathrm { r e q } } } )\) where is
+\(\eta _ { a _ { b , \mathrm { r e q } } } : [ 0 . . T _ { \mathrm { m a x } } ] \to [ 0 . . 1 ]\)
+is an error signal representing the relative reduction of
+\(^ { a _ { b , \mathrm { r e q } } }\) over time. Note that an error
+signal is the continuous analogue of an error sequence. Similar as for
+UBI, we can define a UIB pattern by bounding the magnitude of the
+reduction by some maximum \(0 < \hat { \eta } \le 1\) :
+
+\[
+\mathbb {P} _ {a _ {b, \text {r e q}}, \hat {\eta}} = \left\{\eta_ {a _ {b, \text {r e q}}}: [ 0.. T _ {\max } ] \rightarrow [ 0.. \hat {\eta} ] \right\} \tag {18}
+\]
+
+Given a signal error
+\(\eta _ { a _ { b , \mathrm { r e q } } } \in \mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } }\)
+, it can be injected into HLSM and DSM by multiplying the the right-hand
+side of eq. 4 by \(( 1 - \eta _ { a _ { b , \mathrm { r e q } } } )\) .
+
+We can analyze the worst-case effect of ηab,req
+\(\eta _ { a _ { b , \mathrm { r e q } } } \in \mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } }\)
+with the constant error signal with value \(\hat { \eta }\) . For
+example, Fig. 4d shows the speed and acceleration profile assuming a
+reduction \(\eta = 0 . 1 4\) of the required braking
+\(a _ { \mathrm { b , r e q } }\) throughout the scenario. For
+comparison, the dashed curves show the intended behavior of braking with
+\(a _ { \mathrm { b , r e q } }\) . As a result of the reduced braking,
+the SV does not brake until \(0 . 8 6 a _ { \mathrm { b , r e q } }\)
+reaches \(a _ { \mathrm { b , m i n } }\) at
+\(s _ { \mathrm { b , s t a r t } }\) ; subsequently, the driving policy
+applying \(0 . 8 6 a _ { \mathrm { b , r e q } }\) compensates the
+initial lack of braking in order to stop for \$ \{ s \} \_ \{
+\mathrm { s t o p } \}\$ , requiring a high-level of deceleration before
+reaching it. For example, \(0 . 8 6 a _ { \mathrm { b , r e q } }\)
+reaches the maximum braking of \(8 \mathrm { m / s ^ { 2 } }\) about 2
+ms before stopping, but its speed is just \(0 . 2 \mathrm { m / s }\) .
+As a result, the SV will overshoot \$ \{ s \} \_ \{ \mathrm { s t o p }
+\}\$ , but only by less than \(2 . 5 \mathrm { c m }\) , which is safe.
+Even a \(50 \%\) reduction of \(a _ { \mathrm { b , r e q } }\) would
+lead to less than \(2 \mathrm { m }\) overshoot, which would be safe
+assuming \(\Delta s _ { \mathrm { s t a n d } } = 5 \mathrm { m }\) .
+
+The approach to represent and inject misbehaviors using binary or
+continuous patterns is quite general and flexible. Although our examples
+inject only constants and simple functions of the ground truth, more
+complex misbehaviors can also be injected.
+
+\section{Fault Tree Derivation Under Multi-Input
+Failures}\label{fault-tree-derivation-under-multi-input-failures}
+
+The example in Fig. 7 considered a single input into an element being
+erroneous at a time, such as a FN track detection at \(\tilde { d }\)
+into the policy and the FN object detection at \(\hat { d }\) into the
+tracker. This resulted in the fault tree at the top of Fig. 8 being a
+sequence of three nodes. In practice, an element may receive more than
+one erroneous input at the same time. For example, the policy \(\pi\)
+could receive both a pattern of FN tracking errors at \(\tilde { d }\)
+and a pattern of erroneous speed estimates \(\hat { \dot { s } }\) at
+the same time. One
+
+way to deal with this more general case is to partition the input error
+cases into single-input failure and multi-input failure, which will
+cause the fault tree to be a general tree rather than a sequence, and
+even more generally a directed acyclic graph if inputs are shared among
+multiple elements.
+
+As an example, consider Hazardous Braking (HBB) as a combination of
+hazardous UBI and UIB, ignoring Unintended Hard Braking (UHB) for
+simplicity. HBB constitutes the top event of the fault tree in Fig. 9.
+This event is partitioned into three cases:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  UBI ∧ ¬UIB: a hazardous UBI with an otherwise nominal required braking
+  level (¬UIB), i.e., one that is not reduced by more than some nominal
+  maximum \(\hat { \eta } _ { a , \mathrm { m a x } }\) when braking is
+  not interrupted; this case is formalized as a combination of
+  \(\mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } }\)
+  representing ¬UIB (eq. 18) and
+  \(\mathbb { P } _ { a , \mathrm { S } 0 . . 3 | \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } }\)
+  representing UBI, with the latter defined same as
+  \(\mathbb { P } _ { a , S 0 . . 5 1 }\) in Tab. 3, but with
+  \(k _ { \mathrm { c o n t a c t } }\) determined under
+  \(^ { a _ { b , \mathrm { r e q } } }\) reduced according to
+  \(\mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } }\)
+  . Thus, the severity bounds for \(\tau _ { \mathrm { t o t a l } }\)
+  in Tab. 2 would need to be recomputed assuming the worst-case but
+  still nominal reduction of \(^ { a b , \mathrm { r e q } }\) by
+  \(\hat { \eta } _ { a , \mathrm { m a x } }\) ; this corresponds to
+  UBIs on a braking profile like in Fig. 4d.
+\item
+  ¬UBI \(\wedge\) UIB: a (potentially) hazardous UIB that exceeds the
+  nominal level \(\hat { \eta } _ { a , \mathrm { m a x } }\) , denoted
+  by
+  \(\mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } > \hat { \eta } _ { a , \mathrm { m a x } } }\)
+  , while UBI is bounded to a level that would be safe under nominal
+  braking reduction levels
+  \(\mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } }\)
+  , denoted by Pa,nocrash\textbar ηˆ≤ηˆa,max ;
+  \(\mathbb { P } _ { a , \mathrm { n o c r a s h } | \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } }\)
+\item
+  UBI ∧ UIB: a combination of hazardous UBI and UIB, i.e.,
+  Pa,S0..3\textbar ηˆ≤ηˆa,ma
+  \(\mathbb { P } _ { a , \mathrm { S } 0 . . 3 | \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } } \times \mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } > \hat { \eta } _ { a , \mathrm { m a x } } } .\)
+  x × Pab,req,η\textgreater ˆ ηˆa,max .
+\end{enumerate}
+
+Formally, each of the three composite patterns is a cross-product.
+
+Looking at eq. 4, a UIB can be caused by an underestimate of
+\(\dot { s }\) or an overestimate of \(d\) or both. For simplicity, we
+only consider underestimates of s˙. Based on eq. 4, injecting Ps, ˆ˙
+ηˆ≤ηˆˆ \(\dot { s }\)
+\(\mathbb { P } _ { \hat { \hat { s } } , \hat { \eta } \leq \hat { \eta } _ { \hat { \hat { s } } , \operatorname* { m a x } } }\)
+with ηˆs,ˆ˙ max
+\(\hat { \eta } _ { \hat { \dot { s } } , \operatorname* { m a x } } = 1 - \sqrt { 1 - \hat { \eta } _ { a , \operatorname* { m a x } } }\)
+\(\mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } \le \hat { \eta } _ { a , \mathrm { m a x } } }\)
+; similarly, injecting is equivalent to injecting
+\(\mathbb { P } _ { \hat { s } , \hat { \eta } > \hat { \eta } _ { \hat { s } , \operatorname* { m a x } } }\)
+is equivalent to injecting
+\(\mathbb { P } _ { a _ { b , \mathrm { r e q } } , \hat { \eta } > \hat { \eta } _ { a , \mathrm { m a x } } }\)
+. The patterns for \(\hat { \dot { s } }\) are defined similarly to eq.
+18 and injected by multiplying \(\dot { s }\) in eq. 4 by
+\(( 1 - \eta _ { \hat { s } } )\) .
+
+Each of the three cases under the top event are then decomposed using
+and-gates (Fig. 9). The patterns on \(\tilde { d }\) are defined as in
+the second column of Tab. 3, but with severity bounds determined by
+assuming nominal speed underestimates Ps, ˆ˙ ηˆ≤ηˆs,ˆ˙ max .
+\(\mathbb { P } _ { \hat { s } , \hat { \eta } \leq \hat { \eta } _ { \hat { s } , \operatorname* { m a x } } }\)
+The first two cases are examples of single-input failures, where one of
+the two inputs \(\tilde { d }\) and \(\hat { \dot { s } }\) exceeds its
+threshold while the other does not, and the third case is a multi-input
+failure where both inputs exceed their thresholds.
+
+The fault tree (Fig. 9) allows computing the probability of the top
+event given the probability of the leaves (we use the descriptive names
+of the nodes rather then the patterns for readability):
+
+\[
+P (\mathrm {H B B}) =
+\]
+
+\[
+\begin{array}{l} P (\text {H a z a r d o u s - t r a c k i n g - F N s} \wedge \text {N o m i n a l - s p e e d - e s t i m a t e}) + \\ P (\text {S a f e - t r a c k i n g - F N s} \wedge \text {O f f - n o m i n a l - s p e e d - e s t a t e}) + \\ P (\text {H a z a r d o u s - t r a c k i n g - F N s} \wedge \text {O f f - n o m i n a l - s p e e d - e s t i m a t e}) \tag {19} \\ \end{array}
+\]
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/bda6dfa5b7c02d83db9e72d4168fd8a7907a02778ce6db003e7f03feec24f06c.jpg}}
+
+Figure 9: Sample fault tree considering multiple inputs into an element
+being erroneous: hazardous braking behavior caused by FN tracking errors
+or SV speed underestimates or both
+
+Since FNs and SV speed estimation errors are independent in our system,
+we have
+
+\[
+P (\mathrm {H B B}) =
+\]
+
+\(\begin{array} { r } { P ( \mathrm { H a z a r d o u s - t r a c k i n g - F N s } ) P ( \mathrm { N o m i n a l - s p e e d - e s t i m a t e } ) + } \\ { P ( \mathrm { S a f e - t r a c k i n g - F N s } ) P ( \mathrm { O f f - n o m i n a l - s p e e d - e s t i m a t e } ) + } \\ { P ( \mathrm { H a z a r d o u s - t r a c k i n g - F N s } ) P ( \mathrm { O f f - n o m i n a l - s p e e d - e s t i m a t e } ) } \end{array}\)
+\(^ +\) (20)
+
+Finally, since both P(Hazardous-tracking-FNs) and
+P(Off-nominal-speed-estimate) are small, and thus the probabilities of
+their complements, P(Safe-tracking-FNs) and P(Nominal-speed-estimate),
+respectively, are close to one, we have
+
+\[
+P (\mathrm {H B B}) \approx
+\]
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\setcounter{enumi}{20}
+\tightlist
+\item
+\end{enumerate}
+
+This modeling and probability-calculation approach, allowing to
+eliminate the multiple-failure branch marked in red in Fig. 9, is
+standard in Fault Tree Analysis (FTA) {[}17, 26{]}. Further, the
+approach of combining error patterns on multiple inputs can be easily
+extended to more than two erroneous inputs, which would allow us to also
+include a hazardous over-estimate of \(\tilde { d }\) , Pd,˜
+η\textgreater ˆ ηˆd,˜
+\(\mathbb { P } _ { \tilde { d } , \hat { \eta } > \hat { \eta } _ { \tilde { d } , \operatorname* { m a x } } }\)
+, as another cause of UIB, and a ``nominal'' over-estimate of d˜, Pd,˜
+ηˆ≤ηˆ˜ , \(\tilde { d }\)
+\(\mathbb { P } _ { \tilde { d } , \hat { \eta } \leq \hat { \eta } _ { \tilde { d } , \operatorname* { m a x } } }\)
+for ¬UIB.
+
+In some cases, such as when modeling fault-tolerance of redundant
+elements, we want to define an HEP over two or more inputs rather than
+freely composing HEPs over individual inputs. Such HEPs over multiple
+inputs would be useful to model simultaneous FN detection errors in
+multiple sensor modalities, e.g., camera and lidar.
+
+\section{WPP Derivation}\label{wpp-derivation}
+
+The computation of WPPs with FN tracking error sequences causing
+hazardous UBI patterns in our example was particularly simple due to the
+simple driving policy logic, but even the relatively simple tracker
+logic required us to resort to an over-approximation to express WPPs
+with FN detection error sequences that cause hazardous UBI patterns. The
+
+scenario-specific decision logic of an element captured by the element
+model, although simplified compared to the full decision logic of the
+element, may still cause the WPP computation to be challenging. The
+computation should be supported by reasoning tools, which should be
+explored in future work. In particular, the tooling should allow
+engineers to strike a balance between the complexity of a WPP and its
+precision.
+
+A causal model may contain multiple over-approximation nodes and
+implication arrows. WPP computation may be applied to an
+over-approximation, and the WPP itself might need to be
+over-approximated again. Thus, the ability to mix causal arrows and
+implications in causal models is important.
+
+\section{Model Validation Using Simulation
+Testing}\label{model-validation-using-simulation-testing}
+
+Testing is also necessary to validate the DAS and SV models used in
+MoSAFE, that is, assuring that they reflect the actual behavior of the
+DAS and the SV with sufficient accuracy. This approach of targeted
+testing to validate assumptions follows the layered residual-risk
+framework to ADS testing {[}27{]}. One of the basic ideas of this
+framework is to ``use higher-fidelity simulation and tests to reduce
+residual risks due to assumptions and gaps in lower fidelity simulations
+and tests.'' {[}27{]} Similarly, closed-course tests can be used to
+reduce residual risks due to assumptions and gaps in simulation testing.
+Finally, field testing is used primarily to discover new scenarios and
+requirements, including gaps in scenario catalogs, and to collect field
+data for testing AI-based components and for estimating exposure, i.e.,
+occurrence rates of scenario conditions.
+
+For our sample braking scenario, we have compared the analytical results
+of MoSAFE from the HLSM and DSM with the test results of injecting HEPs
+into WISE-ADS, a real ADS software stack running in a high-fidelity
+simulator {[}28{]}. The ADS uses a lidar-based object detector using a
+deep neural network, a multi-object tracker based on a Kalman filter, a
+rule-based behavior planner, an optimization-based trajectory planner, a
+PID speed controller and a geometric steering controller, implemented on
+top of the Robot Operating System. In particular, the testing involved
+injecting a single sequence of consecutive FN detection errors of
+various lengths and at
+
+different points in time during the braking scenario by intercepting the
+communication between the object detector and the tracker. Based on the
+dynamics represented by the HLSM, we know that only consecutive FNs
+provide the largest risk effect, i.e., the smallest slowdown, for a
+given number of FNs, and thus patterns of intermittent FNs do not need
+to be simulated for this scenario. The simulation environment includes a
+high-fidelity 14-DOF vehicle dynamics model of the physical SV {[}29,
+30{]}. The braking behavior of the ADS and the resulting velocity
+profiles in simulation were experimentally confirmed to closely resemble
+the behavior of the SV, 2015 Lincoln MKZ, controlled by the ADS on a
+test track {[}28{]}.
+
+The DAS model in Fig. 6 reflects the main components of the ADS that are
+involved in the braking scenario. The model was updated to account for
+perception-reaction time, including the transition from maximum
+acceleration the maximum braking (such as at the end of the second UBI
+interval in Fig. 4b), effectively extending the duration of the UBI with
+\(a _ { \mathrm { m a x } }\) before \(a _ { \mathrm { b , m a x } }\)
+is applied. The DSM parameters (i.e., \(a _ { \mathrm { b , m i n } }\)
+, \(a _ { \mathrm { b , m a x } }\) , \(a _ { \mathrm { m a x } }\) ,
+\(v _ { \mathrm { m a x } }\) , \(\Delta s _ { \mathrm { s t a n d } }\)
+, \(\Delta t\) , and \(c\) in Fig. 6 and the perception-reaction delays)
+were calibrated with parameter values matching those of the ADS and SV
+combination, based on simulation experiments. Given these parameter
+values, WPP analysis as presented earlier predicts that injecting 7 or
+fewer frames with an FN detection error for the stationary POV during
+the scenario should be safe (this injection corresponds to
+\(C _ { \mathbb { P } _ { \hat { d } } }\) in the last row in Tab. 4).
+If the POV has been detected at the beginning of the scenario, then this
+number increases by \(c = 9\) frames, which are compensated by the
+tracker. Since our DSM predicts that injecting 7 or fewer frames with an
+FN detection error for the POV at the beginning of the scenario is safe,
+we determine that injecting \(k { = } 7 { + } 9 { = } 1 6\) or fewer
+frames with an FN detection error for the POV is safe.
+
+To assess the result from MoSAFE, we run a simulation experiment of
+injecting \(k { = } 2 3\) , 24, 25, 26, 27 consecutive frames with FN
+detection error for the POV into the tracker in the actual ADS running
+in the high-fidelity simulator, with the injection occurring at the
+optimal point during the scenario as determined by the calibrated DSM,
+and repeating the simulation 100 times for each \(k\) . We observed that
+\(k { = } 2 3\) or less was safe: \(k { = } 2 3\) resulted in 0
+collisions, whereas \(k { = } 2 4\) resulted in \(17 \%\) of the runs,
+and \(k { = } 2 7\) resulted in \(100 \%\) of the runs experiencing a
+collision. The estimate from the DSM of \(k { = } 1 6\) or less being
+safe is lower than \(k { = } 2 3\) from simulation. This is mainly
+because the DSM makes the conservative assumption that the SV
+accelerates with \(a _ { \mathrm { m a x } }\) during the UBI, but the
+SV accelerated at lower rates than the maximum in the actual simulation
+runs. Given that the SV with no UBI stops within
+\(n _ { \mathrm { m a x } } { = } 5 6\) frames, the crash risk from UBI
+in this scenario can be limited by limiting the probability of
+\(k { = } 2 4\) or more frames with FN detection error for the POV
+occurring anywhere (including intermittently) within
+\(n _ { \mathrm { m a x } } { = } 5 6\) consecutive frames.
+
+Whereas simulation testing is still required to validate the DSM, the
+validation is much less costly than exploring the effect of injecting
+error sequences without a model. The analytical model states that
+multi-interval UBI can always be replaced by a single UBI interval with
+the same duration and a more severe effect, and thus the main
+uncertainty to be addressed by targeted simulation is about the system
+transition dynamics, the actual acceleration and deceleration profiles,
+and the SV-speed and distance-to-POV estimation errors. Running the 500
+simulations in our validation experiment (i.e., 100 runs for each of the
+five values of \(k\) ) took \(7 . 5 \mathrm { h }\) on a single modern
+desktop computer. Exploration of the effects of injecting FN detection
+error sequences would have likely required orders of magnitude more
+
+simulation runs with random error sequences injected to arrive at
+similar results, which would have been prohibitively expensive.
+
+\section{Trade-offs Between Model-Based Verification and Simulation
+Testing}\label{trade-offs-between-model-based-verification-and-simulation-testing}
+
+MoSAFE can be viewed as model-based, modular verification, and an
+alternative to this approach is to perform automated black-box testing
+in simulation {[}31{]}. Such testing samples inputs automatically and
+executes the system under test as a black-box in a simulation
+environment. To be effective, it needs to use some form of optimization
+during input sampling in order to focus on finding and exploring
+hazardous inputs efficiently. These automated approaches can be divided
+into three categories: (i) falsification, which finds inputs that
+violate a safety property, i.e., cause an HB; (ii) most-likely failure
+analysis, which tries to find maximum-likelihood failures, i.e.,
+most-likely HB occurrences; and (iii) failure probability estimation,
+which estimates the probability of HB occurrence {[}31{]}. Approaches in
+the third category are most relevant to risk estimation.
+
+Black-box testing can be applied to a whole DAS or parts of it. For
+example, it could be used to test and evaluate risk by generating
+perception inputs into a DAS, either by generating them using computer
+graphics or synthesizing them using neural rendering (e.g., neural
+radial fields {[}32{]}), or synthetically perturbing real or synthetic
+inputs, e.g., by adding weather effects. Alternatively, it can be
+applied to the prediction and planning portion by using simulated
+perception results as input. Black-box testing can also be applied in a
+gray-box setting by injecting error sequences into internal interfaces
+of the DAS, for example, to understand how prediction errors might
+propagate through the system (e.g., {[}33{]}), and to leverage the test
+optimization capability to find component inputs that cause HBs.
+
+There are important trade-offs between model-based verification and
+simulation-based black-box testing. The key advantage of black-box
+testing methods is that it can be performed on the actual system
+software implementation and does not require a model of the system. On
+the other hand, while model-based verification requires the additional
+effort to create models, it can provide stronger guarantees than
+black-box testing, because it performs an exhaustive analysis of the
+models. In particular, an HLSM represents an exponentially large class
+of concrete scenarios, because it is parameterized, and MoSAFE analyzes
+it exhaustively. Further, the assume-guarantee reasoning over a DSM, as
+in the WPP derivation, establishes the full causal links between errors
+and system failures, which can be leveraged in a safety case. Black-box
+testing may require large number of samples to generate insights
+comparable to verification, and it does not provide guarantees. Also,
+having these WPPs as part of interface contracts allows modular
+verification, including modular testing. For example, AI components can
+be subjected to unit testing against an interface specifying HEP
+occurrence rate limits, which enables independent development, as in the
+case of automotive supply chains, and it also can improve test depth
+given the same amount of test budget {[}34{]}.
+
+Ultimately, it may be best to combine both approaches in practice. At
+the vehicle level, kinematic models of the road-and-vehicle environment
+and simple rule-based driving policies often allow for closed-form
+specification of HB patterns, as in our example. More complex scenarios
+and policies may require black-box test simulation, with a potentially
+significant computational cost and loss of guarantees. Similarly,
+element-level models of DAS may include complex logic
+
+necessitating black-box testing, possibly by injecting error sequences
+at element level. One may also combine black-box testing with
+specification mining to approximate WPPs {[}35{]}. Finally, simulation
+testing is required to validate DAS and RVE models, as already
+discussed.
+
+\section{Using MoSAFE Results in a Safety
+Case}\label{using-mosafe-results-in-a-safety-case}
+
+MoSAFE results can be used as evidence in a DAS safety case. A DAS
+safety case is a claim supported by a structured argument founded on
+evidence that justifies the DAS is considered to be safe in its
+operation {[}36{]}. We illustrate the use of MoSAFE results in a safety
+case template for an ADS. A safety case template provides a reusable
+argument structure, and our example is based on ISCaP {[}13{]}. Whereas
+ISCaP focuses on assuring perception components, the template in this
+paper generalizes to any type of components and it also includes vehicle
+and system-level arguments.
+
+The safety case template is organized into modules, reflecting the
+different levels of system decomposition (Fig. 10). The top module,
+M-Vehicle, represents the vehicle level. The subsequent level focuses on
+the vehicle systems; although Fig. 10 only displays M-ADS-System for the
+ADS, other modules at this level would encompass the remaining vehicle
+systems, including power train, braking, and electrical-power supply.
+The following level addresses the integration of components into their
+respective systems, exemplified by M- \(. D\) -integration, which
+pertains to the integration of the object detector \(D\) into the ADS.
+Lastly, the component-level deals with the safety requirements at the
+component level, such as M- \(D\) -component for the object detector.
+The vehicle level is governed by the SOTIF Clause 6 and the HLSM
+analysis in MoSAFE. The system and integration levels are covered by the
+SOTIF Clause 7 and the DSM analysis in MoSAFE. Finally, the
+component-level for AI components is addressed by ISO/PAS 8800 {[}21{]}.
+
+The contents of the modules in the scope of MoSAFE are detailed in Figs.
+11-13. This template adopts a deductive reasoning approach for
+deconstructing the top-level claim, while confining any inductive
+reasoning processes, such as extrapolating from test results, to
+terminal claims that are substantiated directly by evidence {[}37{]}.
+The structure of the argument is represented using Goal Structuring
+Notation (GSN) {[}38{]} (see the legend in Fig. 11 for a summary). In
+this notation, each goal node symbolizes a claim, and the strategy nodes
+elucidate how a higher-level goal is derived from its underlying
+supportive goals. Assumptions and justifications are articulated through
+oval-shaped nodes. Context nodes supply relevant contextual information,
+which includes additional documents and specifications necessary for
+interpreting the goals or strategies. Lastly, solution nodes cite
+references to the supporting evidence.
+
+The content of the vehicle-level module, as illustrated in Fig. 11,
+centers on the top-level goal (G-V-vehicle), which claims that the
+overall crash rate attributable to the SV behavior within the ODD
+adheres to the upper limit \(\lambda _ { v }\) as a SOTIF acceptance
+criterion. This criterion, \(\lambda _ { v }\) , is established using
+principles such as GAMAB, ALARP, and MEM as per {[}1{]} and {[}39{]}. It
+is then distributed across the individual HBSCs constituting the ODD:
+\(\begin{array} { r } { \lambda _ { \mathrm { H B S C , r e s } } + \sum _ { i } \lambda _ { i } \leq \lambda _ { v } } \end{array}\)
+. The black dot on the `is-supported-by' arrow denotes a multiplicity of
+\({ \mathrm { H B C S } } _ { i }\) . Assuming these
+\(\mathrm { H B C S } _ { i }\) are mutually exclusive, this strategy
+can be understood mathematically as an application of the law of total
+probability:
+\(\begin{array} { r } { P ( \mathrm { C r a s h } ) = \bar { P } ( \mathrm { C r a s h } \bar { \wedge } \bar { \cdot } \vee _ { i } { \mathrm { H B C S } } _ { i } ) + \sum _ { i } P ( \mathrm { C r a s h } \wedge { \mathrm { H B C } } \bar { \mathrm { S } } _ { i } ) } \end{array}\)
+. The residual risk, \(\lambda _ { \mathrm { H B S C , r e s } }\) ,
+accounts for any overlooked
+
+crash-relevant HBSCs, and established scenario catalogs (e.g., {[}40,
+41{]}) can be used to estimate this residual risk, as indicated by the
+solution node Sn-HBSC-Res. The crash rate for a specific
+\(\mathrm { H B S C } _ { i }\) , i.e.,
+\(P ( \mathbf { C r a s h } \land \mathbf { H B C S } _ { i } )\) , is
+then estimated via its corresponding \(\mathrm { H B P } _ { i }\) ,
+which fully encapsulates the hazardous behavior of the SV under
+\(\mathrm { H B S C } _ { i }\) . Thus, we require that, under
+\(\mathrm { H B S C } _ { i }\) , \(\mathrm { H B P } _ { i }\) is
+necessary for a crash:
+
+\(\mathrm { H B S C } _ { i } \Rightarrow \left( \mathrm { C r a s h } \Rightarrow \mathrm { H B P } _ { i } \right)\)
+). This necessity claim, G-HBPi-N, can be established using the HLSM
+analysis in MoSAFE, indicated by
+\(\mathbf { S n { \mathrm { - } } H B P } _ { i }\) -N. In our running
+example, the RVE in Fig. 2 and
+\(\mathbb { P } _ { a , { \mathrm { S } } 0 \ldots 3 }\) in Table 3
+represent sample \(\mathrm { H B S C } _ { i }\) and
+\(\mathrm { H B P } _ { i }\) , respectively, assuming UBI as the only
+HB for this scenario. This necessity claim can be equivalently stated as
+\(P ( { \mathrm { C r a s h } } \land { \mathrm { H B S C } } _ { i } ) = P ( { \mathrm { C r a s h } } \land { \mathrm { H B P } } _ { i } \land { \mathrm { H B S C } } _ { i } )\)
+.
+
+Consequently, the goal
+\(\mathbf { G } \mathrm { - } \mathbf { H } \mathbf { B } \mathbf { S } \mathbf { C } _ { i }\)
+can be restated as
+\(\mathbf { G } { \mathrm { - H } } \mathbf { S } _ { i }\) (see Fig.
+11), where \(\mathrm { H S } _ { i }\) refers to the hazardous scenario
+combining \(\mathrm { H B P } _ { i }\) and
+\(\mathrm { H B S C } _ { i }\) :
+\(P ( \mathbf { C r a s h } \land \mathbf { H B P } _ { i } \land \mathbf { H B S C } _ { i } ) \leq \lambda _ { i }\)
+. This joint probability is then decomposed using the chain rule:
+\(\bar { P } ( \mathrm { C r a s h } \land \mathrm { H B P } _ { i } \land \mathrm { H B S } \bar { \mathbf { C } } _ { i } ) =\)
+
+\(P ( \mathrm { C r a s h } | \mathrm { H B P } _ { i } , \mathrm { H B S C } _ { i } ) P ( \mathrm { H B P } _ { i } | \mathrm { H B S C } _ { i } ) P ( \mathrm { H B S C } _ { i } )\)
+. Establishing a tight bound on
+\(P ( \mathrm { C r a s h } | \mathrm { H B P } _ { i }\) , HBSCi) is
+difficult, but it can be conservatively bounded by
+\(\lambda _ { C R , i } = 1\) . The occurrence rate of
+\(\mathrm { H B S C } _ { i }\) , i.e.,
+\(P ( { \mathrm { H B S C } } _ { i } )\) , can be estimated from field
+data. Lastly, the \(\mathrm { H B P } _ { i }\) occurrence rate under
+\(\mathrm { H B S C } _ { i }\) is distributed over the vehicle systems,
+resulting in a set of \(\lambda _ { \mathrm { H B P } , i , S }\) in
+\(\mathbf { G } \mathrm { - } \mathrm { H B P } _ { i , S }\) -R, with
+each \(\lambda _ { \mathrm { H B P } , i , S }\) defining an
+\(\mathrm { H } \mathbf { S } _ { i }\) -specific acceptance criterion
+for a given system \(S\) . The latter goal is then further decomposed in
+the module M-S-system over the components \(C\) of \(S\) , as
+illustrated in Fig. 12.
+
+Figure 13 shows the content of the integration module for the object
+detector \(D\) as a component of the ADS. As a first step,
+\(P ( \mathrm { H B P } _ { i , \mathrm { A D S } , D } | \mathrm { H B S C } _ { i } )\)
+, which is the \(\mathrm { H B P } _ { i }\) rate due to \(D\) as part
+of the ADS under \(\mathrm { H B S C } _ { i }\) , is over-approximated
+by
+\(P ( \mathrm { H E P } _ { i , \mathrm { A D S } , D } | \mathrm { H B S C } _ { i } )\)
+, i.e., the rate of
+\(\mathrm { H E P } _ { i , \mathrm { A D S } , D }\) under
+\(\mathrm { H B S C } _ { i }\) . This is done by showing
+\(\mathrm { H E P } _ { i , \mathrm { A D S } , D }\) to be necessary
+for the \(\mathrm { H B P } _ { i , \mathrm { A D S } , D }\) under
+\(\mathrm { H B S C } _ { i }\) using the WPP analysis of the DSM for
+the \(\mathrm { H } \mathbf { S } _ { i }\) and assuming
+\(\lambda _ { \mathrm { H B P / H E P } , i , \mathrm { A D S } , D } = 1\)
+. In our running example, the
+\(\mathrm { H E P } _ { i , \mathrm { A D S } , D }\) for causing
+\(\mathbb { P } _ { a , { \mathrm { S } } 0 . . 3 }\) as
+\(\mathrm { H B P } _ { i , \mathrm { A D S } , D }\) under our sample
+scenario ``approach to a stationary POV'' is P ˆ
+\(\mathbb { P } _ { \hat { d } , { \mathrm { S } } 0 . . 3 }\) from Tab.
+5. Thus, the goal of limiting
+\(P ( \mathrm { H B P } _ { i , \mathrm { A D S } , D } | \mathrm { H B S C } _ { i } )\)
+is realized by limiting
+\(P ( \mathrm { H E P } _ { i , \mathrm { A D S } , D } | \mathrm { H B S C } _ { i } )\)
+. This is supported by the WPP analysis of the DSM in Figs. 6 and 8 and
+the validation test results in simulation, as described earlier, and
+indicated by
+\(\mathbf { S n } \mathrm { - H E P } _ { i , \mathrm { A D S } , D ^ { - } \mathrm { N } }\)
+. For our sample approach scenario and the experimental SV equipped with
+WISE-ADS, the analysis and simulations discussed earlier show that
+bounding the probability of \(k _ { \mathrm { c o n t a c t } } = 2 4\)
+or more FNs occurring within \(n _ { \mathrm { m a x } } = 5 6\)
+consecutive frames will bound the probability of a collisions due to
+UBI. This probability
+\(P ( \mathrm { H E P } _ { i , \mathrm { A D S } , D } | \mathrm { H B S C } _ { i } )\)
+is then distributed in
+\(\mathbf { S } \mathrm { - } \mathrm { H E P } _ { i , \mathrm { A D S } , D }\)
+-IRC over \(\mathrm { I R C } _ { i , j }\) , which are the IRCs
+identified based on sensor-relevant condition catalogs, such as CV-HAZOP
+{[}42{]}. The \(\mathrm { I R C } _ { i , j }\) occurrence rate under a
+given \(\mathrm { H B S C } _ { i }\) is estimated from field data.
+Thus, the leaf goal for \(D\) ,
+\(\mathbf { G } \mathrm { - } \mathrm { H E P } _ { i , \mathrm { A D S } , D ^ { - } } \mathrm { I R } \mathbf { C } _ { i , j }\)
+, is to limit the \(\mathrm { H E P } _ { i , \mathrm { A D S } , D }\)
+rate in each \(\mathrm { H B S C } _ { i }\) and
+\(\mathrm { I R C } _ { i , j }\) , which could be achieved using
+appropriate test data and other AI-component-level measures, as governed
+by ISO/PAS 8800 {[}21{]}.
+
+The presented template makes several simplifying assumptions, which can
+be relaxed in a practical application. First, the top-level acceptance
+criterion does not consider crash severity; this can be addressed by
+repeating the decomposition for different severities, e.g., λv,S1..3,
+\(\lambda _ { v , S 2 \ldots 3 }\) , and \(\lambda _ { v , S 3 }\) .
+Further, the template assumes operation within the ODD; however, an ADS
+needs to properly recognize and react to out-of-ODD situations,
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3fd1ccec116c5f7d01613770a26c31d4e2dd80ec41944dc3feae8c665191d400.jpg}}
+
+Figure 10: Safety case modules structured by the system decomposition.
+MoSAFE addresses vehicle-level, system-level, and integration safety
+arguments.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/693d0a3638cc780d3a355d9908fa8cf39fc7cef6fa9b198a0336cc6dc22a0811.jpg}}
+
+Figure 11: Vehicle-level safety argument template (i.e., content of the
+module M-Vehicle from Figure 10) expressed in GSN
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/be5d766c05950381ec864e434039c6c3df2acadbcd953f795d0b20b3a325d454.jpg}}
+
+Figure 12: System-level safety argument template for system \(S\) (i.e.,
+content of the module M-ADS-system from Figure 10, where S=ADS)
+expressed in GSN
+
+such as through a fallback. A complete safety case would also analyse
+these scenarios. Next, the template assumes
+\(\mathrm { H B S C } _ { i }\) being mutually exclusive. This is not a
+limitations, since HBSCs can always be made disjoint, simply by
+designating overlaps as separate HBSCs. Further, the template assumes a
+complete \(\mathrm { H B P } _ { i }\) for each
+\(\mathrm { H B S C } _ { i }\) ; however, in practice, there would be a
+decomposition of HBPs per \(\mathrm { H B S C } _ { i }\) , such as UBI
+and UIB for the sample scenario ``approach to a stationary POV.'' This
+
+decomposition would be based on scenario catalogs, and it would also
+require a residual risk estimate due to potentially missed HBs. Further,
+the template states occurrence rates of HBSCs and IRCs as probabilities
+without specifying the meaning of a ``trial.'' In practice, these rates
+would be given as (i) frequencies per hour or kilometer driven for
+event-based conditions, such as approaches to a stopped vehicle or a
+stop sign; and (ii) percentages of hour or kilometer driven for
+conditions that can last arbitrarily long, such as vehicle following
+{[}10{]}. Ultimately, crash rates are given as frequencies per hour or
+kilometer driven or, equivalently, as a mean number of hours or
+kilometers driven between crashes. Additionally, the system
+decomposition in the vehicle- and system-level modules of the template
+assume mutually exclusive safety-relevant failures of systems and
+components, respectively, which is sufficient if their rate is kept low
+to satisfy the acceptance criteria. However, if the criteria
+satisfaction relies on redundant systems or components, their
+simultaneous failures need to be modeled explicitly in the
+decomposition. Lastly, the template is designed for an ADS and thus does
+not deal with human driver behavior. For an ADAS, the interaction
+between the human driver of the SV and the system would need to be also
+considered.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/373f5e7e91c00bd64f42ad98588651b5c103458b089776fabc52f9fda75735a7.jpg}}
+
+Figure 13: Integration safety argument template for the object detector
+\(D\) (i.e., content of the module M-D-integration from Fig. 10)
+expressed in GSN
+
+\section{MoSAFE Limitations}\label{mosafe-limitations}
+
+The HLSM analysis to derive HBPs at the vehicle level (Clause 6) is
+applicable to any DAS architecture and technology, but the WPP analysis
+of the DAS' in the DSM at the element level (Clause 7) mainly targets
+systems that mix conventional software components with AI-based
+components. In particular, the analysis progresses backwards starting
+from an HBP at the DAS output and through the models of the conventional
+components up to the AI-based components. It stops at these components,
+deriving safety-related performance specifications on them as HEP
+occurrence rate limits. The analysis is still applicable to end-to-end
+optimizable systems that mix neural networks and differentiable variants
+of classical algorithms. However, the assume-guarantee reasoning
+espoused by the WPP derivation is not applicable to systems that contain
+mainly neural networks, even recently proposed architectures that strive
+to achieve modularity {[}43{]}. This is because some or all of the
+interfaces in such architectures are latent representations, which are
+not human-interpretable, and thus it is difficult to impose
+specifications on them. Whereas some intepretable information can be be
+extracted from them using suitable decoders, this decoding is incomplete
+and thus the flow of information and causality among the modules cannot
+be fully modeled. Future works should explore the development of
+effective modular reasoning approaches for such end-to-end AI systems.
+
+Finally, MoSAFE analysis may face limitations in the context of complex
+scenarios and components, as already discussed. Both in our work and in
+related works, such as on RSS {[}24, 25{]}, simple kinematic models and
+rule-based policies seem to be sufficient to produce adequate HLSMs for
+a wide variety of driving scenarios; however, complex road-user
+behaviors and complex vehilcle dynamics, especially for high-performance
+collision avoidance, are likely to defy closed-form solutions and thus
+require sampling-based approaches in simulation. Similarly,
+
+complex component logic may make WPP analysis over a DSM intractable, in
+which case the assurance may need to be supplemented by automated
+black-box testing. Again, our work has demonstrated the feasibility of
+WPP analysis for a sample real-world system, but the limits of such
+analyses need to be explored in future work.
+
+\section{Related Work}\label{related-work}
+
+Probably the most related work targeting SOTIF is by Vaicenavicius et
+al.~{[}44{]}, who present an analysis of an automated emergency braking
+scenario. Although the sample scenario is similar to ours, their work
+focuses on the statistical analysis of object detection errors that
+might cause a crash. However, it does not derive temporal specifications
+of error sequences, and it also acknowledges the toy nature of their
+illustrative example. In contrast, we have applied MoSAFE to four types
+of HBs (i.e., UBI, UIB, UA, and Failure to Yield (FTY)) and six
+different scenarios, and also validated our UBI model against the
+behavior of a real ADS in high-fidelity simulator.
+
+Several behavioral safety frameworks, such as Responsibility-Sensitive
+Safety (RSS) {[}24{]}, goal-oriented RSS {[}25{]}, and Safety-Force
+Field {[}45{]}, define safe behavior of an SV while formalizing
+reasonable behavior of other road users that capture common traffic
+rules as behavioral contracts and use them as assumptions. In
+particular, goal-oriented RSS formalizes intended SV behaviors (aka
+``proper responses'') in a range of traffic situations using Hoare
+quadruples {[}46{]} to allow sequential composition of behavioral
+contracts in traffic. These quadruples consist of behavior models with
+pre- and post-condition and invariant specifications, expressed using
+dFHL (differential Floyd-Hoare logic). MoSAFE has a different objective
+from these frameworks, namely to identify and evaluate HBPs, i.e.,
+
+specifications of hazardous deviations from intended behavior (i.e.,
+hazardous deviations from proper response), and then use the identified
+HBPs to identify the corresponding HEPs in the DAS design. However, the
+frameworks provide the intended behavior as a starting point for HBP
+identification. Further, dFHL could potentially be used to represent the
+HLSMs, DSMs, HBPs, and HEPs and provide a formal basis to develop WPP
+derivation tools based on these models and specifications.
+
+A related family of works applies automated black-box testing in
+simulation to identify hazardous behaviors of DAS (see {[}31{]} for a
+survey). These approaches use optimization methods, such as genetic
+algorithms {[}47{]}, importance sampling {[}48, 49{]}, and reinforcement
+learning {[}50{]}, to find DAS inputs that cause HBs, or even estimate
+their probability (e.g., {[}48, 49{]}). As an example, Dreossi et
+al.~{[}51{]} proposed to analyze the AI-based components and the
+conventional ones separately. They run the conventional part of the
+system with AI-based perception replaced by their intended behavior to
+determine range of low-dimensional inputs \(_ y\) for a given scenario,
+and then generate images that are consistent with \(y\) but cause
+misperceptions. Finally, they run a falsification tool to search among
+these images for a sequence to cause a crash. MoSAFE is fundamentally
+different from all these methods. It is model-based, rather than
+executing the DAS as a black-box. It focuses on establishing explicit
+human-interpretable specifications of hazardous error sequences on a
+module by module basis. Further, it aligns with the SOTIF standard
+requirements by separating vehicle-level analyses from element-level
+ones, to allow for reusable HBPs that are unaffected by DAS
+implementation. Finally, it establishes a detailed causal model of how
+hazardous error sequences propagate through the DAS in the form of a
+fault tree with temporal specifications as nodes. The use of models and
+specifications aids engineers in a deeper understanding of the system
+that what would be possible with a black-box technique.
+
+The derivation of FTs from software using weakest-precondition reasoning
+has been explored before {[}52{]}. This related work proposes the use of
+a weakest-precondition calculus for the programming language at hand to
+derive software fault trees {[}53{]}, where the faults could be
+defective program lines or random hardware errors corrupting program
+memory. In contrast to the usual approach of using weakest preconditions
+to characterize safe states or inputs, they are used to specify states
+or inputs that will result in a given fault. While this related work
+considers only singular faults as FT nodes, our FTs use temporal
+specifications as nodes. There are several temporal extensions of fault
+trees to capture temporal dependencies among events (see {[}17{]} for a
+comprehensive survey). They include dynamic {[}54{]} and temporal fault
+trees {[}55{]}, which add different types of temporal gates. None of
+them consider nodes as temporal specifications, however. We are also not
+aware of the prior use of implications to represent over-approximation
+in fault trees.
+
+Finally, in our prior work {[}13{]}, we introduced the concept of
+hazardous misperception patterns, which can be viewed as HEPs applied to
+perceptual components, and used them along with HBSCs and
+perception-only (PO) conditions (which correspond to quadrant 1 in Fig.
+1) to propose a safety case template for assuring AI-based perception as
+part of a DAS. The template, expressed in the goal structuring notation,
+targets the development of an Integration Safety Case for Perception
+(ISCaP), which focuses on integrating safety requirements at the system
+level with perception-component performance requirements at the unit
+level. STEAM generalizes the concepts of misperceptions to AI errors and
+hazardous misperception
+
+patterns to hazardous error patterns. Further, MoSAFE is complementary
+to ISCaP. In particular, a template similar to ISCaP could be used
+organize the results of MoSAFE into an integration safety argument.
+
+\section{Conclusion}\label{conclusion}
+
+The paper presented STEAM, a refinement of the SOTIF cause-and-effect
+model. STEAM adds the concept of hazardous error sequences, recognizing
+the fact that singular errors are often safe, and also adds HBPs and
+HEPs as a means to specify classes of hazardous behaviors and hazardous
+error sequences, respectively. Further, STEAM classifies scenario
+condition as HB-sensitive or insensitive and input-relevant or
+irrelevant, which aids the gradual refinement of scenario models for
+safety analysis, from HLSMs to DSMs.
+
+Leveraging STEAM, MoSAFE helps identify HBPs and HEPs and evaluate their
+severity and likelihood. As part of Clause 6 analysis, an HLSM, which
+captures the HBSCs and the intended driving policy for the modeled
+scenario is developed and instrumented to inject HB sequences. The
+instrumented HLSM is then used to identify HBPs of different severities.
+The SOTIF acceptance targets can then be expressed as upper bounds on
+the occurrence rate of HBPs of different severities.
+
+As part of Clause 7 analysis, a DSM and the HBPs are used to identify
+and evaluate HEPs. The DSM is developed by refining the HLSM with IRCs
+and the scenario-relevant DAS design and instrumenting it for injecting
+error sequences. The instrumented DSM is then used to identify HEPs that
+cause HBPs. The HEPs are derived from the HBPs as WPPs, and the causal
+links among them are captured in an FT with patterns as nodes.
+Conservative over-approximations of WPPs are applied as needed to
+simplify the analysis and captured in the FT as implication arrows.
+Using the FT, the SOTIF acceptance targets are then translated into
+upper bounds on the occurrence rate of the corresponding HBPs. This way,
+safety requirements on the performance of AI-based components are
+established as the upper bounds on the HEP occurrence rates.
+
+The key benefit of MoSAFE is its modular and rigorous nature,
+establishing HEPs for each scenario-relevant element in the design and
+their causal links to HBPs in a systematic way. The WPP derivation is an
+instance of a formal assume-guarantee reasoning and thus provides
+guarantees---under the assumptions made---that are not achievable with
+simulation testing. Although simulation testing is still needed to
+validate the models used in WPP derivation, it can be more targeted and
+thus more efficient than without model guidance. Safety engineers are
+already comfortable with the use of FTs, and the FTs capturing the
+causal links among the HBPs and HEPs can be used as part of a safety
+case. Finally, the use of models and specifications aids the engineers
+to acquire a deeper understanding of the system and its potentially
+hazardous behaviors than what would be possible with black-box testing
+in simulation.
+
+MoSAFE is subject to several challenges and limitations, which point to
+exciting directions for future research. First, MoSAFE is subject to the
+same challenges of model creation and maintenance as any other
+model-based approach. There is an additional effort required to create
+and maintain models and the quality of the MoSAFE results is limited by
+the adequacy of models. This challenge creates opportunities to research
+and develop abstraction and slicing tools to help derive
+scenario-specific models from complete system designs or
+
+implementations or both. Additionally, the models need to be validated
+against implementations, which can be aided by automated black-box
+testing in simulation, including falsification tools to find
+counterexamples. Such tools, in combination with adversarial testing of
+AI-based components, could also be used to reduce the residual risk as
+part of SOTIF Clause 11. Second, WPP derivation can be challenging in
+the face of complex decision logic, and the WPPs themselves may become
+complex. Again, this creates an opportunity to research and develop
+tools to support WPP derivation. These could be adaptations of theorem
+provers as used in proving program correctness, especially for hybrid
+systems specifications, such as dFHL {[}25{]}. Another direction is to
+combine automated black-box testing, such as falsification, with
+temporal specification mining {[}35{]}. The WPP derivation should
+support over-approximation to balance complexity and precision.
+Furthermore, the tooling should also support WPP-based derivation of
+FTs. In particular, multi-failure analyses can be complex and will
+require adequate tool support. Further refinements of temporal FT
+notations may also be needed. Another opportunities for future research
+is to model and analyze a wider set of scenarios and HBs at the vehicle
+level, potentially building on other safety frameworks such as
+goal-oriented RSS {[}25{]}, which could lead to standard HLSMs and HBPs
+that are reusable across the DAS industry.
+
+Finally, whereas MoSAFE currently targets DAS designs that mix
+conventional and AI-based components, future work should address the
+emerging ``modular'' end-to-end AI architectures (e.g., {[}43{]}). This
+means both improving the modularity of these architectures and
+developing effective assume-guarantee reasoning techniques for them.
+These techniques will likely be probabilistic and may include causal
+model learning.
+
+\section{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  International Organization for Standardization, ISO 21448: Road
+  Vehicles -- Safety of the Intended Functionality, 2021.
+\item
+  SAE, Taxonomy and Definitions for Terms Related to Driving Automation
+  Systems for On-Road Motor Vehicles, 2021. J3016 202104.
+\item
+  International Organization for Standardization, ISO 26262: Road
+  Vehicles -- Functional Safety, 2018. \(2 ^ { \mathrm { n d } }\)
+  edition.
+\item
+  R. Salay and K. Czarnecki, ``Using machine learning safely in
+  automotive software: An assessment and adaption of software process
+  requirements in ISO 26262,'' arXiv preprint arXiv:1808.01614, 2018.
+\item
+  SAE, Definitions for Terms Related to Automated Driving Systems
+  Reference Architecture, 2022. J3131 202203.
+\item
+  Ministry of Defence, Defence Standard 00-58 HAZOP Studies on Items
+  Containing Programmable Electronics, 2000.
+\item
+  International Organization for Standardization, ISO 34502: Road
+  Vehicles -- Engineering framework and process of scenario-based safety
+  evaluation, 2022.
+\item
+  C. Jurewicz, A. Sobhani, J. Woolley, J. Dutschke, and B. Corben,
+  ``Exploration of vehicle impact speed---injury severity relationships
+  for application in safer road design,'' Transportation Research
+  Procedia, vol.~14, pp.~4247--4256, 2016.
+\item
+  O. Maler and D. Nickovic, ``Monitoring temporal properties of
+  continuous signals,'' in Formal Techniques, Modelling and Analysis of
+  Timed and Fault-Tolerant Systems (Y. Lakhnech and S. Yovine, eds.),
+  (Berlin, Heidelberg), pp.~152--166, Springer Berlin Heidelberg, 2004.
+\item
+  SAE, Considerations for ISO 26262 ASIL Hazard Classification, 2018.
+  J2980 201804.
+\item
+  J. Krampe and M. Junge, ``Injury severity for hazard \& risk analyses:
+  Calculation of ISO 26262 S-parameter values from real-world crash
+  data,'' Accident Analysis \& Prevention, vol.~138, 2020.
+\item
+  G. M. Bonnett, ``Stiffness coefficients---energy and damage,'' tech.
+  rep., REC-TEC LLC., 2001. http:
+  //www.rec-tec.com/Energy\%20and\%20Damage.html.
+\item
+  R. Salay, K. Czarnecki, H. Kuwajima, H. Yasuoka, V. Abdelzad, C.
+  Huang, M. Kahn, V. D. Nguyen, and T. Nakae, ``The missing link:
+  Developing a safety case for perception components in automated
+  driving,'' SAE International Journal of Advances and Current Practices
+  in Mobility, vol.~5, pp.~567--579, mar 2022.
+\item
+  International Organization for Standardization, ISO 34503: Road
+  Vehicles -- Test scenarios for automated driving systems --
+  Specification for operational design domain, 2023.
+\item
+  E. W. Dijkstra, ``Guarded commands, nondeterminacy and formal
+  derivation of programs,'' Commun. ACM, vol.~18, p.~453--457, aug 1975.
+\item
+  J. Pearl, Causality: Models, Reasoning and Inference. USA: Cambridge
+  University Press, 2nd ed., 2009.
+\item
+  E. Ruijters and M. Stoelinga, ``Fault tree analysis: A survey of the
+  state-of-the-art in modeling, analysis and tools,'' Computer science
+  review, vol.~15-16, pp.~29--62, May 2015. This is the journal
+  published version of technical report
+  http://eprints.eemcs.utwente.nl/25404/.
+\item
+  K. Czarnecki, ``Operational World Model Ontology for Automated Driving
+  Systems (Part 1 and 2),'' 2018. Waterloo Intelligent Systems
+  Engineering (WISE) Lab, Part 1:
+  http://dx.doi.org/10.13140/RG.2.2.15521.30568, Part 2:
+  http://dx.doi.org/10.13140/RG.2.2.11327.00165.
+\item
+  E. de Gelder, A. K. Saberi, and H. Elrofai, ``A method for scenario
+  risk quantification for automated driving systems,'' in 26th
+  International Technical Conference on the Enhanced Safety of Vehicles
+  (ESV), 2019.
+\item
+  S. Atakishiyev, M. Salameh, H. Yao, and R. Goebel, ``Explainable
+  artificial intelligence for autonomous driving: A comprehensive
+  overview and field guide for future research directions,'' CoRR,
+  vol.~abs/2112.11561, 2021.
+\item
+  International Organization for Standardization, ISO/AWI PAS 8800: Road
+  Vehicles -- Safety and Artificial Intelligence, 2024.
+\item
+  R. Salay, K. Czarnecki, I. Alvarez, M. S. Elli, S. Sedwards, and J.
+  Weast, ``PURSS: Towards perceptual uncertainty aware responsibility
+  sensitive safety with ML,'' in AAAI Workshop on Artificial
+  Intelligence Safety (SafeAI), (New York), CEUR, CEUR, 2020.
+\item
+  T. Kobayashi, R. Salay, I. Hasuo, K. Czarnecki, F. Ishikawa, and S.-y.
+  Katsumata, ``Robustifying controller specifications of cyber-physical
+  systems against perceptual uncertainty,'' in NASA Formal Methods: 13th
+  International Symposium, NFM 2021, Virtual Event, May 24--28, 2021,
+  Proceedings, (Berlin, Heidelberg), p.~198--213, Springer-Verlag, 2021.
+\item
+  S. Shalev-Shwartz, S. Shammah, and A. Shashua, ``On a formal model of
+  safe and scalable self-driving cars,'' 2018. arXiv preprint:
+  1708.06374.
+\item
+  I. Hasuo, C. Eberhart, J. Haydon, J. Dubut, R. Bohrer, T. Kobayashi,
+  S. Pruekprasert, X.-Y. Zhang, E. A. Pallas, A. Yamada, K. Suenaga, F.
+  Ishikawa, K. Kamijo, Y. Shinya, and T. Suetomi, ``Goal-aware RSS for
+  complex scenarios via program logic,'' IEEE Transactions on
+  Intelligent Vehicles, vol.~8, no. 4, pp.~3040--3072, 2023.
+\item
+  NASA, Fault Tree Handbook with Aerospace Fault Tree Handbook with
+  Aerospace Applications Applications, 2002. version 1.1.
+\item
+  P. Koopman and M. Wagner, ``Toward a framework for highly automated
+  vehicle safety validation,'' 2018.
+\item
+  M. Antkiewicz, M. Kahn, M. Ala, K. Czarnecki, P. Wells, A. Acharya,
+  and S. Beiker, ``Modes of automated driving system scenario testing:
+  Experience report and recommendations,'' SAE International Journal of
+  Advances and Current Practices in Mobility, vol.~2, pp.~2248--2266,
+  apr 2020.
+\item
+  Van Gennip, Matthew, ``Vehicle dynamic modelling and parameter
+  identification for an autonomous vehicle,'' Master's thesis,
+  University of Waterloo, 2018. http://hdl.handle.net/10012/14260.
+\item
+  Hosking, Bryce Antony, ``Modelling and model predictive control of
+  power-split hybrid powertrains for self-driving vehicles,'' Master's
+  thesis, University of Waterloo, 2018.
+  http://hdl.handle.net/10012/14094.
+\item
+  A. Corso, R. Moss, M. Koren, R. Lee, and M. Kochenderfer, ``A survey
+  of algorithms for black-box safety validation of cyber-physical
+  systems,'' J. Artif. Int. Res., vol.~72, p.~377--428, jan 2022.
+\item
+  J. Ost, F. Mannan, N. Thuerey, J. Knodt, and F. Heide, ``Neural scene
+  graphs for dynamic scenes,'' in 2021 IEEE/CVF Conference on Computer
+  Vision and Pattern Recognition (CVPR), pp.~2855--2864, 2021.
+\item
+  S. Jha, S. Banerjee, T. Tsai, S. K. S. Hari, M. B. Sullivan, Z. T.
+  Kalbarczyk, S. W. Keckler, and R. K. Iyer, ``ML-based fault injection
+  for autonomous vehicles: A case for bayesian fault injection,'' in
+  2019 49th Annual IEEE/IFIP International Conference on Dependable
+  Systems and Networks (DSN), pp.~112--124, 2019.
+\item
+  S. Shalev-Shwartz and A. Shashua, ``On the sample complexity of
+  end-to-end training vs.~semantic abstraction training,'' arXiv
+  preprint arXiv:1604.06915, 2016.
+\item
+  E. Bartocci, C. Mateis, E. Nesterini, and D. Nickovic, ``Survey on
+  mining signal temporal logic specifications,'' Information and
+  Computation, vol.~289, p.~104957, 2022.
+\item
+  International Organization for Standardization, ISO/AWI TS 5083: Road
+  vehicles -- Safety for automated driving systems -- Design,
+  verification and validation, 2024.
+\item
+  J. Rushby, ``The interpretation and evaluation of assurance cases,''
+  Comp. Science Laboratory, SRI International, Tech. Rep.~SRI-CSL-15-01,
+  2015.
+\item
+  SCSC Assurance Case Working Group, ``Goal structuring notation
+  community standard version 3,'' GSN Community Standard SCSC-141C,
+  Safety-Critical Systems Club, CA, USA, 2021.
+\item
+  European Committee for Electrotechnical Standardization (CENELEC), EN
+  50126: Railway Applications. The Specification and Demonstration of
+  Reliability, Availability, Maintainability and Safety (RAMS) Generic
+  RAMS Process, Part 1, 2017.
+\item
+  W. G. Najm, J. D. Smith, M. Yanagisawa, et al., ``Pre-crash scenario
+  typology for crash avoidance research,'' tech. rep., United States.
+  National Highway Traffic Safety Administration, 2007.
+\item
+  Deepen AI and WMG University of Warwick, ``Safety pool.''
+  https://www.safetypool.ai. Accessed: Jan.~6, 2024 {[}Online{]}.
+\item
+  O. Zendel, M. Murschitz, M. Humenberger, and W. Herzner, ``CV-HAZOP:
+  Introducing test data validation for computer vision,'' in Proceedings
+  of the IEEE International Conference on Computer Vision,
+  pp.~2066--2074, 2015.
+\item
+  Y. Hu, J. Yang, L. Chen, K. Li, C. Sima, X. Zhu, S. Chai, S. Du, T.
+  Lin, W. Wang, L. Lu, X. Jia, Q. Liu, J. Dai, Y. Qiao, and H. Li,
+  ``Planning-oriented autonomous driving,'' in Proceedings of the
+  IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023.
+\item
+  J. Vaicenavicius, T. Wiklund, A. Grigaite, A. Kalkauskas, I.
+  Vysniauskas, and S. D. Keen, ``Self-driving car safety quantification
+  via component-level analysis,'' SAE International Journal of Connected
+  and Automated Vehicles, vol.~4, pp.~35--45, mar 2021.
+\item
+  D. Nister, H.-L. Lee, J. Ng, and Y. Wang, ``The safety force ´
+  field,'' tech. rep., NVIDIA, 2019.
+\item
+  F. S. de Boer, U. Hannemann, and W. P. de Roever, ``Hoare-style
+  compositional proof systems for reactive shared variable
+  concurrency,'' in Foundations of Software Technology and Theoretical
+  Computer Science (S. Ramesh and G. Sivakumar, eds.), (Berlin,
+  Heidelberg), pp.~267--283, Springer Berlin Heidelberg, 1997.
+\item
+  R. Ben Abdessalem, S. Nejati, L. C. Briand, and T. Stifter, ``Testing
+  vision-based control systems using learnable evolutionary
+  algorithms,'' in 2018 IEEE/ACM 40th International Conference on
+  Software Engineering (ICSE), pp.~1016--1026, 2018.
+\item
+  D. Zhao, H. Lam, H. Peng, S. Bao, D. J. LeBlanc, K. Nobukawa, and C.
+  S. Pan, ``Accelerated evaluation of automated vehicles safety in
+  lane-change scenarios based on importance sampling techniques,'' IEEE
+  Transactions on Intelligent Transportation Systems, vol.~18, no. 3,
+  pp.~595--607, 2017.
+\item
+  A. Sarkar and K. Czamecki, ``A behavior driven approach for sampling
+  rare event situations for autonomous vehicles,'' in 2019 IEEE/RSJ
+  International Conference on Intelligent Robots and Systems (IROS),
+  pp.~6407--6414, 2019.
+\item
+  M. Koren, S. Alsaif, R. Lee, and M. J. Kochenderfer, ``Adaptive stress
+  testing for autonomous vehicles,'' in 2018 IEEE Intelligent Vehicles
+  Symposium (IV), pp.~1--7, 2018.
+\item
+  T. Dreossi, A. Donze, and S. A. Seshia, ``Compositional ´
+  falsification of cyber-physical systems with machine learning
+  components,'' J. Autom. Reason., vol.~63, no. 4, pp.~1031--1053, 2019.
+\item
+  S. J. Clarke and J. A. McDermid, ``Software fault-trees and weakest
+  preconditions - a comparison and analysis,'' Software Engineering
+  Journal, vol.~8, pp.~225--236, July 1993.
+\item
+  N. G. Leveson and P. R. Harvey, ``Software fault tree analysis,''
+  Journal of Systems and Software, vol.~3, no. 2, pp.~173--181, 1983.
+\item
+  J. Dugan, S. Bavuso, and M. Boyd, ``Dynamic fault-tree models for
+  fault-tolerant computer systems,'' IEEE Transactions on Reliability,
+  vol.~41, no. 3, pp.~363--377, 1992.
+\item
+  G. K. Palshikar, ``Temporal fault trees,'' Information and Software
+  Technology, vol.~44, no. 3, pp.~137--150, 2002.
+\end{enumerate}
+
+\section{Acknowledgments}\label{acknowledgments}
+
+We acknowledge Dr.~Rick Salay for his valuable discussions and fruitful
+feedback during the research development phase. Our thanks go to
+Maximilian Khan and Glen Tipold for their critical role in conducting
+the simulation experiments that validated the UBI model for the WISE
+ADS. We also extend our gratitude to Dr.~Andrzej Wasowski and the
+anonymous reviewers for their constructive comments on an earlier draft
+of this manuscript.
+
+\section{Acronyms}\label{acronyms}
+
+ADAS Advanced Driver Assistance System. 1, 4, 5, 18
+
+ADS Automated Driving System. 1, 4, 5, 14--18
+
+AI Artificial Intelligence. 1, 2, 11, 12, 14--16, 18--20
+
+ALARP As Low as Reasonably Practicable. 16
+
+DAS Driving Automation System. 1--5, 8, 9, 12--16, 18--20
+
+dFHL differential Floyd-Hoare logic. 19, 20
+
+DOF Degrees of Freedom. 15
+
+DSM Detailed Scenario Model. 8--10, 12--16, 18, 19, Glossary: DSM
+
+E/E electrical and/or electronic. 2
+
+FN False Negative. 1--4, 9--11, 13--16, Glossary: FN
+
+FP False Positive. 9, Glossary: FP
+
+FT Fault Tree. 1, 2, 11, 19, 20
+
+FTA Fault Tree Analysis. 14
+
+FTY Failure to Yield. 13, 18, Glossary: FTY
+
+GAMAB Globalement Au Moins Aussi Bon. 16
+
+GSN Goal Structuring Notation. 16--18
+
+HB Hazardous Behavior. 2--7, 10, 12, 13, 15--20, Glossary: HB
+
+HBB Hazardous Braking. 13, 14, Glossary: HBB
+
+HBP Hazardous Behavior Pattern. 2--4, 8, 9, 12, 13, 17--20, Glossary:
+HBP
+
+HBSC Hazardous-Behavior-Sensitive Scenario Condition. 4--6, 8, 12, 16,
+17, 19, Glossary: HBSC
+
+HEP Hazardous Error Pattern. 2--4, 8--12, 14, 15, 18, 19, Glossary: HEP
+
+HES Hazardous Error Sequence. 3, 4, Glossary: HES
+
+HLSM High-Level Scenario Model. 5--10, 12--16, 18--20, Glossary: HLSM
+
+IRC Input-Relevant Scenario Condition. 4, 8, 9, 11, 12, 16, 17, 19,
+Glossary: IRC
+
+ISCaP Integration Safety Case for Perception. 16, 19
+
+MAIS Maximum Abbreviated Injury Scale. 7
+
+MEM Minimal Endogenous Mortality. 16
+
+MoSAFE Model-based SOTIF Analysis of Failures and Errors. 1, 2, 4--6, 8,
+9, 12, 14--20, Glossary: MoSAFE
+
+ODD Operational Design Domain. 2, 4, 5, 8, 12, 16, 17
+
+ODE Ordinary Differential Equation. 6
+
+POV Principle Other Vehicle. 5--8, 12, 15--17, Glossary: POV
+
+RSS Responsibility-Sensitive Safety. 18, 20
+
+RVE Road-and-Vehicle Environment. 4--6, 8, 16, Glossary: RVE
+
+SCM Structural Causal Model. 11
+
+SOTIF Safety of the Intended Functionality. 1--5, 12, 16, 18--20
+
+STEAM SOTIF Temporal Error and Failure Model. 1--4, 19, Glossary: STEAM
+
+SV Subject Vehicle. 2--9, 13--16, 18, Glossary: SV
+
+TP True Positive. 9, Glossary: TP
+
+UA Unintended Acceleration. 4, 5, 13, 18, Glossary: UA
+
+UBI Unintended Braking Interruption. 4--18, Glossary: UBI
+
+UHB Unintended Hard Braking. 5, 13, Glossary: UHB
+
+UIB Unintended Insufficient Braking. 4, 5, 13, 14, 17, 18, Glossary: UIB
+
+WPP Weakest Precondition Pattern. 10--12, 14--16, 18--20, Glossary: WPP
+
+\section{Glossary}\label{glossary}
+
+DSM refinement of the HLSM to include IRCs and DAS elements for HEP
+identification. 8,
+
+FN a foreground object misclassified as background. 1, 9,
+
+FP background misclassified as a foreground object. 9
+
+FTY an HB representing failure to yield when required otherwise. 13, 18,
+
+HB DAS behavior at the vehicle-level that may lead to harm. 2,
+
+HBB UBI or UIB or UHB. 13,
+
+HBP a class of HBs. 2, 4,
+
+HBSC a scenario condition that links HB to harm. 4,
+
+HEP a class of hazardous error sequences (or its over-approximation). 2,
+4,
+
+HES a sequence of errors that causes an HB. 3,
+
+HLSM model of the driving policy and the RVE with HBSCs for HBP
+identification and evaluation. 5,
+
+IRC scenario conditions that affect DAS inputs. 8,
+
+MoSAFE a model-based method for identification and evaluation of HBPs
+and HEPs. 1,
+
+POV the main other vehicle interacting with the SV in a scenario. 5,
+
+RVE environment of the DAS, consisting of the SV and its road
+environment. 4, 5,
+
+STEAM a refinement of SOTIF cause-and-effect model with error patterns
+and scenario-condition categories. 1,
+
+SV a vehicle controlled by the DAS under analysis. 2,
+
+TP correct detection. 9
+
+UA acceleration by the SV when the intended behavior is to maintain
+speed. 4, 13,
+
+UBI lack of braking when the intended behavior is to brake. 4,
+
+UHB hard braking when the intended behavior is no braking or braking at
+lower intensity. 13,
+
+UIB braking at lower intensity than intended. 4,
+
+WPP HEP consisting of all HESs causing another HEP or HBP. 10,
+
+\end{document}

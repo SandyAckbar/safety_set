@@ -1,0 +1,886 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{STPA-Guided SOTIF Analysis of Adaptive Cruise Control with
+Scenario-Based Validation on
+CARLA}\label{stpa-guided-sotif-analysis-of-adaptive-cruise-control-with-scenario-based-validation-on-carla}
+
+Okan Özçetin
+
+FEV Türkiye
+
+Istanbul, Türkiye
+
+https://orcid.org/0000-0002-8075-830X
+
+Cansu Baştabak
+
+FEV Türkiye
+
+Istanbul, Türkiye
+
+https://orcid.org/0009-0006-8262-3122
+
+Sıla Eylül Tüfekçi
+
+FEV Türkiye
+
+Istanbul, Türkiye
+
+https://orcid.org/0009-0008-6159-8903
+
+Engin Subaşı
+
+FEV Türkiye
+
+Ankara, Türkiye
+
+https://orcid.org/0000-0001-8221-7446
+
+Abdülbaki Enes Begecarslan
+
+FEV Türkiye
+
+Istanbul, Türkiye
+
+https://orcid.org/0009-0006-5130-2756
+
+Murat Kaplan
+
+FEV Türkiye
+
+Istanbul, Türkiye
+
+https://orcid.org/0009-0001-3828-6740
+
+Onur Evirgen
+
+FEV Türkiye
+
+Istanbul, Türkiye
+
+https://orcid.org/0009-0006-9675-1926
+
+Abstract---The rapid evolution of automotive technologies has
+considerably increased system complexity, especially within Advanced
+driver-assistance systems (ADAS) and Automated Driving System (ADS).
+This complexity brings not only enhanced functionality but also new
+safety challenges. While ISO 26262:2018 addresses hazards from
+systematic faults and random hardware failures in E/E systems, it does
+not cover risks arising from functional insufficiencies or misuse. To
+complement it, ISO 21448:2022 (Safety of the Intended Functionality,
+SOTIF) was introduced, targeting unreasonable risks due to performance
+limitations, functional insufficiencies, and foreseeable misuse
+especially in perception and decisionmaking processes. A thorough
+analysis of the hazards and determine the triggering conditions that led
+to the risks is essential. However, identifying hazards in complex,
+interdependent systems is challenging. System Theoretic Process Analysis
+(STPA), a structured method tailored for complex systems, aligns well
+with the requirements of ISO 21448:2022. This paper presents a
+SOTIF-oriented hazard analysis of the Adaptive Cruise Control (ACC)
+system using STPA. A total of 33 Unsafe Control Actions (UCAs) were
+identified, leading to the definition of vehicle-level safety
+constraints. Additionally, 22 triggering conditions related to
+functional insufficiency and driver misuse were analyzed. These
+scenarios were evaluated based on severity and controllability to
+determine their relevance to SOTIF. To validate the insufficiencies, the
+identified scenarios were modeled in the CARLA simulation environment.
+This enabled the systematic testing of ACC behavior under realistic
+triggering conditions. This study demonstrates a rigorous,
+scenario-driven approach to validating the intended functionality of ACC
+systems and contributes to the development of more reliable automated
+driving technologies.
+
+\section{Keywords---ACC, ADAS, ADS, CARLA, SOTIF,
+STPA}\label{keywordsacc-adas-ads-carla-sotif-stpa}
+
+\section{I. INTRODUCTION}\label{i.-introduction}
+
+The advancement in automated driving technologies has led to increased
+deployment of Automated Driving Systems (ADSs) and Advanced Driver
+Assistance Systems (ADASs) {[}1{]}. Safety is crucial in ADS due to its
+reliance on perception sensors and complex algorithms for situational
+awareness. Malfunctions or failures in these systems can have hazardous
+consequences for vehicle occupants and other road users {[}2{]}.
+
+However, operating an ADS can also lead to a reduction in driving
+accidents and fatalities, and when doing so, the safety of ADS becomes
+extremely important {[}3{]}.
+
+ADSs or ADASs have significantly improved driving safety and comfort,
+yet their increasing complexity and automation levels have introduced
+new safety challenges that traditional safety standards, such as ISO
+26262:2018 {[}4{]}, may not fully address. In response, the ISO
+21448:2022 {[}5{]} standard has emerged, focusing on the Safety of the
+Intended Functionality (SOTIF). SOTIF addresses that the safe operation
+must be guaranteed even in the absence of malfunctions, as emphasized in
+ISO 21448:2022 {[}5{]}, which defines the SOTIF framework. SOTIF
+assessments in practice focus on evaluating how a system behaves in
+unusual or complex scenarios, and whether such responses may introduce
+safety concerns. Therefore, detecting these behaviors in realtime while
+driving becomes both a challenging and essential task to ensure hazard
+prevention and maintain SOTIF {[}6{]}, {[}7{]}. The utilization of
+appropriate safety analysis tools is of paramount importance in order to
+ensure that SOTIF issues are analyzed in a comprehensive and logical
+manner {[}8{]}. STPA is a proactive analysis method that analyzes the
+potential cause of accidents during development so that hazards can be
+eliminated or controlled {[}9{]}. In particular, STPA has been utilized
+not only for failure-based hazard analysis but also to examine unsafe
+interactions in the presence of performance degradation or environmental
+uncertainties.
+
+Ensuring the safety of ADAS, such as ACC, remains a critical challenge
+in the development of automated driving systems. The goal of ACC is a
+partial automation of the longitudinal vehicle control and the reduction
+of the workload of the driver with the aim of supporting and relieving
+the driver in a convenient manner {[}10{]}. ACC systems are designed to
+automatically adjust vehicle speed to maintain a safe following distance
+from preceding vehicles. Particularly in ACC applications, unsafe
+scenarios may arise due to limitations in the Operational Design Domain
+(ODD), such as unmodeled traffic behaviours, poor weather conditions, or
+ambiguous road markings. The processing of information entails several
+inherent risks, largely due to functional
+
+insufficiencies and performance limitations {[}11{]}. Virtual simulation
+environments such as CARLA have been increasingly adopted for the
+evaluation and validation of such scenarios due to their flexibility and
+ability to represent complex and dynamic driving situations.
+
+The remainder of this paper is structured as follows: Section II
+outlines the application of the STPA methodology to the ACC system,
+including the definition of the analysis purpose, control structure
+modeling, identification of unsafe control actions, derivation of safety
+constraints, and specification of causal scenarios. Section III presents
+the safety validation of the analysis using the CARLA simulation
+environment. This includes the modeling of the ACC system within CARLA,
+scenario generation based on identified triggering conditions, and a
+discussion of the obtained results.
+
+\section{II. STPA METHODOLOGY}\label{ii.-stpa-methodology}
+
+\section{A. Defining the Purpose of the
+Analysis}\label{a.-defining-the-purpose-of-the-analysis}
+
+The initial step in the STPA method is to define the purpose of the
+analysis. This involves identifying the types of losses the analysis
+intended to prevent, clearly defining the system under analysis along
+with its boundaries and determining the vehicle-level hazards. The
+definition of the purpose of the analysis is comprised of three parts.
+
+• Identifying losses
+
+• Identifying vehicle-level hazards
+
+• Identifying vehicle-level safety constraints
+
+A loss signifies the dissipation of value to stakeholders {[}9{]}. In
+this paper, a systematic approach is employed to determine and
+prioritize the following losses for the ACC system. The determination of
+losses associated with the ACC system is outlined in Table I.
+
+TABLE I. POTENTIAL LOSSES
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Loss ID & Potential Loss \\
+\hline
+L01 & Loss of life or injury to people \\
+\hline
+L02 & Loss of or damage to vehicle \\
+\hline
+L03 & Loss of customer satisfaction \\
+\hline
+L04 & Loss of driver comfort \\
+\hline
+\end{longtable}
+}
+
+The subsequent step is to define the system/vehicle-level hazards that
+will lead to a loss in worst-case environmental conditions. The
+potential for losses to be incurred can be identified by examining the
+combination of system/vehicle and the associated unsafe condition. A
+concise segment of a HARA, as delineated in ISO 21448:2022 Clause 6,
+adapted for utilization in the STPA framework, is exhibited in Table II.
+
+TABLE II. VEHICLE-LEVEL HAZARDS
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Vehicle-Level Hazard & Scenario \\
+\multirow{2}{*}{H02: The ego vehicle fails to maintain safe distance due
+to excessive acceleration} & Driving at constant speed - countryroad
+(60kph-100kph) \\
+& Driving at constant speed - 130kph, Curve (2m/s2lateral acceleration),
+low friction (μ\textless0,5) \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{H08: The ego vehicle fails to maintain safe distance due
+to unintended acceleration} & Driving at constant speed - highway (100+
+kph) \\
+& Driving at constant speed - 130kph, Curve (2m/s2 lateral
+acceleration), low friction (μ \textless{} 0,5) \\
+\end{longtable}
+}
+
+According to STPA handbook {[}9{]}, there are two distinct definitions
+for vehicle safety constraints. The first definition is about how we can
+prevent hazards, and the other definition is about how we can minimize
+losses when a hazard occurs. Vehicle level safety constraints (SCs) that
+are linked with hazards are shown in Table III.
+
+TABLE III. VEHICLE-LEVEL CONSTRAINT
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+SC ID & Vehicle-level constraint (How the system minimize losses in case
+the hazards do occur?) & Vehicle-level constraint (System conditions
+that need to be satisfied to prevent hazards) \\
+\hline
+SC02 & In the event of high acceleration is detected, the vehicle is
+required to exit Adaptive Cruise Control mode and provide visual and
+audible warnings to the driver. & The vehicle shall adjust the speed to
+ensure the safe distance with front vehicle in accordance with lead
+vehicle speed in the convoy. {[}H02{]} \\
+\hline
+SC08 & In the event of unintended acceleration is detected, the vehicle
+is required to exit Adaptive Cruise Control mode and provide visual and
+audible warnings to the driver. & The vehicle shall adjust the speed to
+ensure the safe distance with front vehicle in accordance with lead
+vehicle speed in the convoy. {[}H08{]} \\
+\hline
+\end{longtable}
+}
+
+\section{B. Modelling of the Control
+Structure}\label{b.-modelling-of-the-control-structure}
+
+The process of control structure modeling commences with an abstract
+control structure, subsequently incorporating incremental details
+through successive iterations {[}9{]}. A multitude of control actions
+can be derived from control structures. The present study focuses on the
+``Providing Acceleration command''. As illustrated in Fig. 1, the
+control structure employed in the STPA is designed to demonstrate the
+ACC system, along with the interfacing systems and components.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/adbe1171a410ae6780c6ef0bda645faacbb2ca7a30f85fb308a5e7f1c90c0251.jpg}}
+
+Fig. 1. ACC Control Structure
+
+\section{C. Defining the Unsafe Control
+Actions}\label{c.-defining-the-unsafe-control-actions}
+
+The Unsafe Control Action (UCA) is defined as a control action that, in
+a specific context and under the worst-case environment, will lead to a
+hazard {[}9{]}. In this paper, the two unsafe control actions that
+derived from hazards are represented in Table IV.
+
+TABLE IV. UNSAFE CONTROL ACTION
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+UCA ID & Unsafe Control Action \\
+\hline
+UCA05 & ACC system provides acceleration command unintendedly when the
+lead vehicle is not accelerating which leads to closing the distance
+{[}H02{]}. \\
+\hline
+UCA15 & ACC system provides acceleration command when the lead vehicle
+is decelerating which leads to closing the distance {[}H08{]}. \\
+\hline
+\end{longtable}
+}
+
+\section{D. Safety Constraints}\label{d.-safety-constraints}
+
+Safety constraints have been defined to ensure the prevention of the
+UCAs. A controller safety constraint is defined as a specification of
+assertions or invariants on the controller behaviors that must be
+satisfied to prevent UCAs from occurring {[}5{]}. Two safety constraints
+that are linked with UCAs are represented in Table V.
+
+TABLE V. SAFETY CONSTRAINTS
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+SAC ID & Safety Constraints \\
+\hline
+SAC05 & When required, ACC system shall provide
+deceleration/acceleration command {[}UCA05{]}. \\
+\hline
+SAC15 & The ACC shall provide a brake command in time before a forward
+collision is imminent {[}UCA15{]}. \\
+\hline
+\end{longtable}
+}
+
+\section{E. Defining the Causal Scenarios(Triggering
+Conditions)}\label{e.-defining-the-causal-scenariostriggering-conditions}
+
+The identification of triggering conditions (TCs) may result in UCAs. It
+is possible that these conditions are due to deficiencies in other
+elements or in the elements of the system controller itself. The
+triggering of conditions is determined by a series of interrelated
+factors, including the parameters established by the planning algorithm,
+the functionality of sensors and actuators, and the potential for
+indirect or direct misuse that is deemed to be reasonably foreseeable.
+The represented triggering conditions in Table VI have been evaluated as
+SOTIF related according to the severity and controllability parameters.
+
+TABLE VI. TRIGGERING CONDITIONS
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+UCA & Functional Insufficiencies or Misuse & Triggering Conditions \\
+\hline
+UCA05: ACC system provides acceleration command unintendedly when the
+lead vehicle does not accelerate which leads to closing the distance. &
+The ACC provides acceleration command unintendedly due to road
+condition. & TC02: The camera may not be able to detect the lead vehicle
+in the curve, causing unintended acceleration. \\
+\hline
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+UCA05: ACC system provides acceleration command unintendedly when the
+lead vehicle does not accelerate which leads to closing the distance. &
+The ACC provides acceleration command unintendedly due to deficient
+AI/control algorithm. & TC04: The ACC system may incorrectly combine
+sensor data, resulting in an incorrect or incomplete understanding of
+the surrounding environment (i.e., sensor fusion). \\
+\multirow{2}{*}{UCA015: ACC system provides acceleration command when
+the lead vehicle decelerates which leads to closing the distance.} & The
+ACC provides reverse acceleration command due to not detecting lead
+vehicle & TC09: Lead vehicle is a motorcycle or trailer leading to
+incorrect sizing of bounding boxes and the ACC assumes the lane is
+clear. \\
+& The ACC provides reverse acceleration command due to poor weather
+conditions affecting sensor accuracy. & TC11: Heavy rain or fog reduces
+camera performance, resulting in no detection of the lead
+vehicle\textquotesingle s deceleration. \\
+\end{longtable}
+}
+
+\section{III. IMPLEMENTATION AND SAFETY VALIDATION OF ACC ON
+CARLA}\label{iii.-implementation-and-safety-validation-of-acc-on-carla}
+
+\section{A. ACC Modelling}\label{a.-acc-modelling}
+
+In this study, the ACC function was developed using a model-based design
+methodology, adhering to the requirements and design principles outlined
+in both SAE J2399 and ISO 15622 standards. The function architecture is
+composed of three main subsystems: sensor fusion, decisionmaking, and
+longitudinal control. The sensor fusion module plays a critical role in
+combining inputs from radar and camera sensors to generate a coherent
+and reliable representation of the surrounding environment. This fused
+perception provides the basis for identifying the lead vehicle and
+estimating its distance, speed, and acceleration, which are essential
+parameters for safe and effective longitudinal control.
+
+Utilizing this perception data, the decision-making module continuously
+evaluates the dynamic relationship between the ego and lead vehicle to
+determine the appropriate vehicle behavior. The Improved Intelligent
+Driver Model (IIDM) introduced to define appropriate vehicle behavior
+and derived from assumptions about real driving behavior such as keeping
+a ``safe distance'' from the leading vehicle, driving at a desired
+speed, or preferring accelerations to be within a comfortable range.
+
+\[
+\begin{array}{l} a _ {f r e e} (v) = \left\{ \begin{array}{l} a \left[ 1 - \left(\frac {v}{v _ {c r}}\right) ^ {\delta} \right] i f v \leq v _ {c r}, \\ - b \left[ 1 - \left(\frac {v _ {c r}}{v}\right) ^ {\frac {a \delta}{b}} \right] i f v > v _ {c r} \end{array} \right. (1) \\ \left. \frac {d v}{d t} \right| _ {v > v _ {c r},} = \left\{ \begin{array}{c c} a _ {f r e e} + a [ 1 - z ^ {2} ] & i f z \geq 1 \\ a _ {f r e e} & o t h e r w i s e \end{array} \right. (2) \\ \left. \frac {d v}{d t} \right| _ {v \leq v _ {c r},} = \left\{ \begin{array}{l l} a [ 1 - z ^ {2} ] i f z \geq 1 \\ a _ {f r e e} [ 1 - (z) ^ {2 a / a _ {f r e e}} ] & o t h e r w i s e \end{array} \right. (3) \\ z = \frac {s _ {0} + m a x (0 , v T + \frac {v \Delta v}{2 \sqrt {a b}})}{s} (4) \\ \end{array}
+\]
+
+In previous studies, there are numerous driver models available to
+determine the required acceleration for ACC. In this study, IIDM is used
+to define ACC's behavior. The IIDM consists of the model which are
+defined in equations (1),(2),(3) and (4). Where safe distance the
+\(s _ { 0 } ~ { + \nu T }\) , \(s _ { 0 }\) the minimum
+(bumper-to-bumper) gap, \(T\) the (bumper-tobumper) time gap to the
+leading vehicle, s the current distance to leading vehicle, current
+speed v, desired speed \(v _ { c r }\) , maximum acceleration a,
+aggressivity coefficient \(\delta\) and desired minimum deceleration b.
+{[}12{]}
+
+The driver model determines the acceleration demand to save required
+distance or set speed. The models introduced in this chapter are derived
+from assumptions about actual driving behaviors such as keeping a
+``required distance'' from the target vehicle, driving at a desired set
+speed, or preferring accelerations/decelerations to be within a
+comfortable range. Additionally, kinematical aspects are considered,
+such as the quadratic relation between braking distance and velocity.
+Intelligent driver models use the same input variables as the sensors of
+ACC systems and produce a similar driving behavior with human {[}13{]}.
+
+The ACC function maintains a safe following distance, adapts to lead
+vehicle speed changes, and handles cut-in/cutout events. Its
+longitudinal control module translates highlevel decisions into throttle
+or brake commands. Designed to operate within a defined ODD, the system
+includes logic for activation, driver override, fallback in degraded
+conditions, and fault detection.
+
+For SOTIF analysis, the ACC was examined using the STPA method to
+identify UCAs arising without hardware faults. This involved modeling
+its control structure and revealing unsafe behaviors due to perception
+limits, sensor misinterpretations, or algorithmic shortcomings. Unsafe
+scenarios were traced to causes such as misclassification by sensor
+fusion, lead vehicle loss on curves, sensor occlusion, or decision logic
+weaknesses. These cases were validated in a co-simulation environment
+combining CARLA and MATLAB, enabling scenario-based testing of system
+behavior in edge cases and uncertain conditions in line with SOTIF
+principles.
+
+\section{B. CARLA Simulation}\label{b.-carla-simulation}
+
+To examine triggering conditions for ACC in line with SOTIF, a flexible
+and realistic simulation environment was needed. CARLA, an open-source
+simulator built on Unreal Engine, was selected for its ability to
+replicate complex driving scenarios with high fidelity. It offers
+detailed urban environments, dynamic traffic, configurable weather, and
+support for various vehicles, pedestrians, and virtual sensors.
+
+Key reasons for choosing CARLA include its customization capabilities,
+sensor simulation support (camera, radar, lidar), ability to model
+complex interactions, and strong research community backing. In this
+study, CARLA was used to simulate both typical and edge-case scenarios
+that could induce unsafe ACC behaviors. These included:
+
+• Sudden speed changes of the lead vehicle,
+
+• Lane cut-ins at different speeds and distances,
+
+• Adverse weather affecting sensor performance,
+
+• Unexpected static or moving obstacles.
+
+CARLA provided a controlled and repeatable platform to test these
+scenarios safely, with real-time logging of sensor data and vehicle
+telemetry to support SOTIF-focused analysis and validation.
+
+\section{C. Scenario Generation based on Triggering
+Condition}\label{c.-scenario-generation-based-on-triggering-condition}
+
+As illustrated in Fig. 2; this study explores four scenarios impacting
+ACC performance, including sensor loss on curves, sensor fusion errors,
+motorcycle detection issues, and sensor degradation in adverse weather,
+all simulated in the CARLA environment to assess their effects on system
+safety.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/828867a89d33a9c1f57dfb878c991971262ea763a61e66ddcdabf6cbdfae6bc3.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/65621d5b1eb94c6a8ee6d93528dd973a10f209df4aaa5a91b9fe848e1b9d5f37.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ed06fe460d60324387d736f94068610fb9cb6c1919f42e6c78c5a6d6f2591f08.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/78a688c399a2e0efea9326035e75fc53e931281d629325c48b9b8ee140ae16db.jpg}}
+
+Fig. 2. Scenarios Visualized in CARLA Environment
+
+\section{Scenario 1 - Sensor Loss in Sharp
+Curve}\label{scenario-1---sensor-loss-in-sharp-curve}
+
+In this scenario, which is related to TC02 in Table VI, the ACC system
+of the ego vehicle encounters a sensor loss as it navigates a sharp
+curve. The curvature of the road causes the camera and other sensors to
+lose sight of the lead vehicle, either by moving it out of the field of
+view or by distorting its position due to the road's geometry. As a
+result, the ACC system incorrectly assumes the lead vehicle is
+accelerating and commands the ego vehicle to accelerate as well. This
+leads to a reduction in the following distance, increasing the risk of a
+potential collision. The scenario was replicated in CARLA, where both
+the ego and lead vehicles traveled through the sharp curve at a constant
+speed, and the ego vehicle's sensors struggled to track the lead vehicle
+correctly.
+
+\section{Scenario 2 - Sensor Fusion
+Error}\label{scenario-2---sensor-fusion-error}
+
+In this scenario, which is related to TC04 in Table VI, errors in the
+sensor fusion process lead to an unintended acceleration by the ACC
+system. The system integrates data from multiple sensors, including
+radar, cameras, and LIDAR, to understand the surrounding environment.
+However, inconsistencies in the fusion process cause the system to
+incorrectly detect acceleration in the lead vehicle, even though the
+vehicle is maintaining a constant speed. As a result, the ACC system
+commands unnecessary acceleration, causing the following distance to
+shrink. The simulation in CARLA showed that the lead vehicle maintained
+a constant speed while the ACC system misinterpreted the data, causing
+the ego vehicle to accelerate despite no need for it.
+
+\section{Scenario 3 - Sensor Degradation Due to Adverse
+Weather}\label{scenario-3---sensor-degradation-due-to-adverse-weather}
+
+In this scenario, which is related to TC11 in Table VI, the ACC system's
+sensors are degraded due to poor weather conditions such as heavy rain
+or fog. These adverse conditions reduce visibility and significantly
+narrow the sensors' field of view (FoV), further impairing the system's
+ability to detect changes in the lead vehicle's behavior. As a result,
+the ACC system fails to properly recognize the lead vehicle's
+deceleration, leading to delayed or incorrect responses. The simulation,
+conducted in CARLA under
+
+adverse weather conditions, showed that the ego vehicle's ACC system
+reacted too slowly or incorrectly to the lead vehicle's changes in
+speed, causing the following distance to become unsafe.
+
+\section{• Scenario 4 - Incorrect Detection of
+Motorcycle}\label{scenario-4---incorrect-detection-of-motorcycle}
+
+In this scenario, which is related to TC09 in Table VI, the ACC system
+fails to properly detect a motorcycle traveling ahead of the ego
+vehicle. Due to the motorcycle's smaller size and different profile
+compared to standard vehicles, the system either underestimates its size
+or loses track of it entirely. As a result, the ACC system assumes the
+lane is clear and commands the ego vehicle to accelerate, even though
+the motorcycle is actually decelerating. The simulation in CARLA
+demonstrated that the ACC system responded with unintended acceleration,
+which led to a dangerous reduction in the following distance between the
+ego vehicle and the motorcycle.
+
+\section{D. Results}\label{d.-results}
+
+The simulations from the four scenarios related to four triggering
+conditions were analyzed based on key parameters, including vehicle
+speed, set speed, vehicle acceleration, ACC acceleration demand,
+relative distance, and ground truth distance to the lead vehicle. The
+results highlight critical system flaws that led to collisions due to
+sensor misinterpretation or degradation. Below is a summary of the
+results from each scenario:
+
+\section{• Scenario 1-Sensor Loss in Sharp
+Curve}\label{scenario-1-sensor-loss-in-sharp-curve}
+
+In this scenario, which is illustrated in Fig. 3, the ACC system loses
+track of the lead vehicle due to road curvature, causing the system to
+incorrectly assume the lead vehicle is accelerating. The ACC then
+commands unnecessary acceleration, reducing the following distance. A
+collision occurred at around 4.4 seconds as the ego vehicle closed the
+gap too quickly. The graphs show a sharp decrease in relative distance
+and an increase in acceleration demand. This result aligns with related
+works {[}14{]}, where it noted that sensor loss in sharp curves can
+result in misinterpretations, leading to unsafe vehicle behavior.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e56aab166ace3d5e779c6b2c9e4df11d3078790800ecef85700a93f686a218ff.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/00a761e52d9b4c555b6ce875465a0f8e6259212acc8f7e512388d09596d7e6d5.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a40f9f2ca5fb940ff9d692e95628069f083b4f8162e2923df92c55c5aa6d0a47.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/0caea523fbe74ddc3cb9fa00aca52c1e22d310691212167748636f7b2f8d36c2.jpg}}
+
+Fig. 3. Results of Scenario 1
+
+\section{• Scenario 2-Sensor Fusion
+Error}\label{scenario-2-sensor-fusion-error}
+
+In this scenario which is illustrated in Fig. 4, faulty sensor fusion
+caused the ACC to misinterpret the lead vehicle's constant speed as
+acceleration. The system incorrectly commanded acceleration, reducing
+the following distance. A collision occurred at around 3 seconds, as
+seen in the graphs where relative distance decreases significantly due
+to unintended acceleration. This result aligns with related
+
+study {[}15{]}, who found that sensor fusion errors often lead to
+incorrect environmental perceptions, increasing the risk of unsafe
+actions like this.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/be71eef6b82627780e250d044fbb7db05d280f560db787d3909ce885da2b516d.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/598ad651bccdccb3697cedf94993e84582d68ea4911650e9e66a31b82aa4ed22.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2941fadbf2d4944735cbb2246c5b2ebba7cbda7ad6ac85c4f8cc80c6730f2328.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/10541d3e94e6b485f81e3456b3ccf2b92acfb0819ca8460edc30e7a25d733ac3.jpg}}
+
+Fig. 4. Results of Scenario 2
+
+\section{Scenario 3-Sensor Degradation Due to Adverse
+Weather}\label{scenario-3-sensor-degradation-due-to-adverse-weather}
+
+In this scenario, which is illustrated in Fig. 5, poor weather
+conditions, such as heavy rain and fog, impaired sensor performance. The
+ACC system failed to detect the lead vehicle's deceleration accurately,
+issuing incorrect acceleration commands. A collision occurred at around
+3.2 seconds due to delayed reactions. This aligns with related
+publishment {[}16{]}, who highlighted that degraded sensor performance
+in poor weather conditions could result in hazardous driving behavior
+due to delayed system responses.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/257413d3376fc4e298eda41fa74d5844ee89fac9915a056c0eca2b78ad523c9e.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8b14f36f5ce4e405381487d4bd1da1e8b75a37cf31be3ef6e07ea2332bef11e2.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8fe65d2f6039464b143b216c6e6bf6406187c2313c48a33b8d490dc803dfab57.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e0d17cd2ce46bc52c97522a5ab0ac59ff523011bc9805e6226b9105d67febfd3.jpg}}
+
+Fig. 5. Results of Scenario 3
+
+\section{• Scenario 4-Incorrect Detection of
+Motorcycle}\label{scenario-4-incorrect-detection-of-motorcycle}
+
+In this scenario which is illustrated in Fig. 6, the ACC system failed
+to detect a motorcycle due to its smaller profile, assuming the lane was
+clear and accelerating. A collision occurred at around 2.5 seconds, with
+a rapid decrease in relative distance as the ACC system failed to
+respond correctly to the motorcycle's deceleration {[}17{]} observed
+that ACC systems struggle with detecting smaller vehicles like
+motorcycles, leading to unsafe acceleration when not properly detected.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ab9fb6c457a6fb3b9f9afe2f1774bea3c1f5b62acea6423463907c4fe641afa5.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2be905f0d4e1c67438d7149930b2b837a8142ca0a6aad8cd9fbd4605ed6b9a6d.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/505cb0c6abada88f78f416cabc908d4ce6fc51354f688190b3968463368c183b.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/12b7fdc9bb1a932cf143053d8f2d59c236e45df8910ee7458324d9a02d6129fb.jpg}}
+
+Fig. 6. Results of Scenario 4
+
+The results from all four scenarios demonstrate that sensor limitations,
+whether due to sensor loss, fusion errors, object size detection issues,
+or weather conditions, severely affect ACC performance. In all cases,
+the system's misinterpretation of the environment led to unnecessary
+acceleration and a dangerous reduction in following distance,
+culminating in collisions. These findings underscore the need for
+improved sensor fusion, redundancy, and algorithms to handle realworld
+complexities.
+
+\section{IV. CONCLUSION}\label{iv.-conclusion}
+
+This paper presents a hazard analysis of the ACC system using the STPA
+methodology. The analysis identified potential safety-critical
+scenarios, which were subsequently simulated within the CARLA
+environment. The simulation results were consistent with the anticipated
+system behaviors, thereby validating the applicability of the STPA
+method for safety assessment in automated driving systems.
+
+In the future, the focus will shift towards the development and
+implementation of SOTIF measures to mitigate the identified risks. These
+measures will be rigorously verified through additional simulations to
+ensure their effectiveness in addressing the identified hazards and
+enhancing the overall safety and reliability of the ACC system.
+
+\section{REFERENCES}\label{references}
+
+{[}1{]} P. Irvine, X. Zhang, S. Khastgir, E. Schwalb, and P. Jennings,
+``A Two-Level Abstraction ODD Definition Language: Part I,'' Proc. 2021
+IEEE Int. Conf. Systems, Man, and Cybernetics (SMC), Melbourne,
+Australia, Oct.~17--20, 2021, pp.~2614--2619, doi:
+10.1109/SMC52423.2021.9658751.
+
+{[}2{]} M. Patel and R. Jung, Simulation-based application of Safety of
+The Intended Functionality to mitigate foreseeable misuse in automated
+driving systems, unpublished manuscript, Kempten Univ. of Applied
+Sciences, Germany, 2023.
+
+{[}3{]} F. Khan, M. Falco, H. Anwar, and D. Pfahl, ``Safety testing of
+automated driving systems: A literature review,'' IEEE Access, vol.~11,
+pp.~120049--120066, Nov.~2023, doi: 10.1109/ACCESS.2023.3327918.
+
+{[}4{]} Road Vehicles - Functional Safety, ISO 26262, 2nd ed., 2018.
+
+{[}5{]} ISO 21448:2022 -- Road Vehicles -- Safety of the intended
+functionality
+
+{[}6{]} Z. Hou, Y. Fu, S. Wang, D. Liu, H. Liu, and Y. Yang,
+``Driver-TRN: An approach to driver behavior detection enhanced SOTIF in
+automated vehicles,'' in Proc. 2023 IEEE 98th Vehicular Technology
+
+Conf. (VTC2023-Fall), Hong Kong, China, 2023, pp.~1--5, doi:
+10.1109/VTC2023-Fall60731.2023.10333638.
+
+{[}7{]} M. D. Menekşe, O. Özçetin, T. E. Ercan, and K. F. Doğan,
+``Safety of the Intended Functionality (SOTIF) based on System Theoretic
+Process Analysis (STPA): Study for specific control action in blind spot
+detection (BSD),'' in Proc. 2024 8th Int. Symp. Innovative Approaches in
+Smart Technol. (ISAS), Istanbul, Türkiye, 2024, pp.~1--6, doi:
+10.1109/ISAS64331.2024.10845230.
+
+{[}8{]} O.Ozcetin and M.T Emirler, ``Safety of the Intended
+Functionality based on System Theoretic Process Analysis for Automated
+Lane Centering'', 11th International Automotive Technologies Congress,
+pp.~783-796, 2024
+
+{[}9{]} N.G.Leveson and J.P.Thomas, ``STPA Handbook'', Cambridge, MA,
+USA, 2018.
+
+{[}10{]} ISO 15622:2018, Intelligent transport systems --- Adaptive
+cruise control systems --- Performance requirements and test procedures,
+International Organization for Standardization, Geneva, Switzerland,
+2018.
+
+{[}11{]} O. Özçetin and Brudke, Pascal, ``Comparison of System Theoretic
+Process Anaylsis and Cause Tree Analysis Applied on an Autonomous
+Parking System,'' in Proc. 2024 8th Int. Symp. Innovative Approaches in
+Smart Technol. (ISAS), Istanbul, Türkiye, 2024, pp.~1--6, doi:
+10.1109/ISAS64331.2024.10845677.
+
+{[}12{]} M. Treiber \& A. Kesting, ``Car-Following Models based on
+Driving Strategies'' in Traffic Flow Dynamics, Berlin, Heidelberg,
+Germany, Springer, 2013, ch.11, pp.~181-204.
+
+{[}13{]} O. Evirgen, İ. Üstoğlu, ``Enerji Tasarrufu Saglayan Değişken
+Zaman Açıklıklı Uyarlanabilir Hız Sabitleyici'' presented at Otomatik
+Kontrol Ulusal Toplantısı, Muğla, Türkiye, September 11-14, 2019.
+
+{[}14{]} J. Moeckli, T. Brown, B. Dow, L. N. Boyle, C. Schwarz, and H.
+Xiong, ``Evaluation of adaptive cruise control interface requirements on
+the National Advanced Driving Simulator,'' Nat. Highway Traffic Safety
+Admin., Washington, DC, USA, Rep.~DOT HS 812 172, Aug.~2015.
+
+{[}15{]} Z. Zhong, Z. Hu, S. Guo, X. Zhang, Z. Zhong, and B. Ray,
+``Detecting multi-sensor fusion errors in advanced driver-assistance
+systems,'' arXiv preprint arXiv:2109.06404, 2021.
+
+{[}16{]} Li, Hexuan \& Bamminger, Nadine \& Magosi, Zoltan \&
+Feichtinger, Christoph \& Zhao, Yongqi \& Mihalj, Tomislav \& Orucevic,
+Faris \& Eichberger, Arno. (2023). The Effect of Rainfall and
+Illumination on Automotive Sensors Detection Performance.
+10.20944/preprints202304.0524.v1.
+
+{[}17{]} RDW, ``Adaptive cruise control \& motorcycle recognition,''
+RDW, The Netherlands, 2018. {[}Online{]}. Available:
+https://www.femamotorcycling.eu/wpcontent/uploads/Final\%20Report\_motorcycle\_ADAS\_RDW.pdf
+
+\end{document}

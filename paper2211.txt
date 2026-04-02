@@ -1,0 +1,1670 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{SOTIF Entropy: Online SOTIF Risk Quantification and Mitigation
+for Autonomous
+Driving}\label{sotif-entropy-online-sotif-risk-quantification-and-mitigation-for-autonomous-driving}
+
+Liang Peng, Boqi Li, Wenhao Yu, Kai Yang, Wenbo Shao, and Hong Wang☒,
+Member, IEEE
+
+Abstract---Autonomous driving confronts great challenges in complex
+traffic scenarios, where the risk of Safety of the Intended
+Functionality (SOTIF) can be triggered by the dynamic operational
+environment and system insufficiencies. The SOTIF risk is reflected not
+only intuitively in the collision risk with objects outside the
+autonomous vehicles (AVs), but also inherently in the performance
+limitation risk of the implemented algorithms themselves. How to
+minimize the SOTIF risk for autonomous driving is currently a critical,
+difficult, and unresolved issue. Therefore, this paper proposes the
+``Self-Surveillance and Self-Adaption System'' as a systematic approach
+to online minimize the SOTIF risk, which aims to provide a systematic
+solution for monitoring, quantification, and mitigation of inherent and
+external risks. The core of this system is the risk monitoring of the
+implemented artificial intelligence algorithms within the AV. As a
+demonstration of the Self-Surveillance and Self-Adaption System, the
+risk monitoring of the perception algorithm, i.e., YOLOv5 is
+highlighted. Moreover, the inherent perception algorithm risk and
+external collision risk are jointly quantified via SOTIF entropy, which
+is then propagated downstream to the decision-making module and
+mitigated. Finally, several challenging scenarios are demonstrated, and
+the Hardware-in-the-Loop experiments are conducted to verify the
+efficiency and effectiveness of the system. The results demonstrate that
+the Self-Surveillance and Self-Adaption System enables dependable online
+monitoring, quantification, and mitigation of SOTIF risk in real-time
+critical traffic environments.
+
+Index Terms---Autonomous driving, SOTIF, inherent risk, artificial
+intelligence, perception uncertainty, entropy
+
+\section{I. INTRODUCTION}\label{i.-introduction}
+
+RTIFICIAL intelligence (AI) algorithms are widely adopted in autonomous
+driving systems to improve performance. However, AI algorithms typically
+provide black box solutions, and the randomness and unpredictability of
+those solutions will create inherent risk for autonomous vehicles (AVs).
+In addition, the risk of autonomous driving will also be triggered by
+complex external operational scenarios, such as extreme weather
+conditions and the stochastic behavior of road users. These types of
+risks fall
+
+This paragraph of the first footnote will contain the date on which you
+submitted your paper for review, which is populated by IEEE. The authors
+would like to appreciate the contributions of the perception task group
+of the CAICV-SOTIF technical alliance in China. This work was supported
+in part by the National Natural Science Foundation of China Project
+U1964203 and Project 52072215; and in part by the National Key Research
+and Development Program of China under Grant 2020YFB1600303.
+(Corresponding author: Hong Wang).
+
+within the scope of Safety of the Intended Functionality (SOTIF), which
+refers to the absence of unreasonable risk due to a hazard caused by a
+performance limitation, functional insufficiency, or reasonably
+foreseeable misuse {[}1{]}.
+
+SOTIF is relatively a new concept, but not a new issue; it is derived
+from Functional Safety (FuSa) {[}2{]}. Despite the application of AI
+algorithms in the autonomous driving system, FuSa was unable to address
+multiple critical issues, such as algorithm limitations and functional
+insufficiency. According to the reports of 3695 takeovers collected by
+the California Department of Motor Vehicles for the 2020 road test of
+BMW, Toyota, etc., \(9 0 . 3 1 \%\) of the disengagements were due to
+software system SOTIF issues {[}3{]}. Among them, problems associated
+with perception, prediction, and planning accounted for \(1 3 . 9 4 \%\)
+, \(3 . 3 0 \%\) , and \(3 5 . 2 3 \%\) , respectively of the SOTIF
+issues.
+
+SOTIF issues have had severe repercussions. One typical SOTIF case is
+that the perceptual system of one intelligent vehicle failed to
+distinguish a white truck from the sky on a sunny day in the year 2016,
+resulted in a fatal collision {[}4{]}. Similarly, this kind of
+intelligent vehicles hit three more white trucks in Florida, Taiwan, and
+Detroit due to the perceptual system's performance limitations. One
+intelligent vehicle failed to prevent a cyclist from crossing the street
+illegally at night, which is another example of a fatal SOTIF case in
+the year 2018 {[}5{]}. This case was triggered by the functional
+insufficiency of its decision-making system, which failed to account for
+jaywalking pedestrians and respond to fluctuating perception results.
+
+To sum up, the SOTIF issue necessitates two conditions: trigger
+conditions and system performance limitations or functional
+insufficiencies. Taking the perceptual subsystem as an instance, the
+first factor, which includes weather conditions and road conditions, is
+highly relevant to the operational design domain (ODD). Weather
+conditions, such as rainy, foggy, and snowy weather, as well as direct
+sunlight, will significantly degrade the performance of the perception
+system, leading to
+
+Liang Peng, Wenhao Yu, Wenbo Shao and Hong Wang are with Sate Key
+Laboratory of Automotive Safety and Energy, School of Vehicle and
+Mobility in Tsinghua University, Beijing 100084, China (e-mail: peng-
+\(. 1 2 0 @\) mails.tsing hua.edu.cn; wenhaoyu@mail.tsinghua.edu.cn;
+swb19@mails.tsinghua.edu.cn; hong\_wang@mail.tsinghua.edu.cn).
+
+Boqi Li is with the Department of Mechanical Engineering, University of
+Michigan, Ann Arbor, MI 48109, USA (e-mail: boqili@umich.edu).
+
+Kai Yang is with the College of Automotive Engineering, Chongqing
+University, Chongqing, China (e-mail: kaiyang0401@gmail.com).
+
+Digital Object Identifier.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f372838fe15a92ebaaa5d08726b4560cd26c477b45fb1ebf2db777daf7fa34a7.jpg}}
+
+Fig. 1 Composition of the overall SOTIF risks of the autonomous
+vehicles, including external risks and inherent risks.
+
+SOTIF issues. In addition, road conditions, such as ropes, drawbars,
+falling objects from surrounding vehicles (SVs), and other unanticipated
+occurrences, will pose significant obstacles for the autonomous driving
+system. The second necessary factor for SOTIF issues is related to the
+amount of data used to train the algorithms. Typically, the system's
+performance degrades when exposed to long-tail and out-of-distribution
+scenarios.
+
+In the dynamic operational environment of autonomous driving, many
+sources can trigger SOTIF threats. Especially, several of them can
+directly cause the perception system to misinterpret traffic scenarios,
+affecting the subsequent modules. Based on the theoretical examination
+of the physical and algorithmic principles of perception systems, Wu et
+al.~formed a comprehensive list of factors and generated edge cases at
+the semantic level {[}6{]}. Further, Xing et al.~proposed an analysis
+framework of perception system trigger conditions based on the chain of
+events model and another framework based on trigger conditions to
+support the safety analysis and verification of AVs {[}7{]}.
+
+Regarding the whole system of AVs, extreme weather, poor lighting, road
+defects, temporary obstacles, unexpected target object behavior, and
+disturbing objects like animals and falling objects are all considered
+as trigger sources. As shown in Fig. 1, SOTIF risks triggered by these
+trigger sources can be divided into external and inherent risks. The
+external risk is the explicit possibility of colliding with entities on
+the road, such as target objects, obstacles, and road edges. The risk
+modeling of an external entity is often carried out based on its
+category, position, and velocity relative to the ego vehicle. The
+inherent
+
+risk is the implicit risk of algorithm performance degradation within
+the autonomous driving system, which is associated with the dynamic
+operational environment and the limitations of sensors and algorithms.
+
+Most existing autonomous driving systems only take external risk into
+account, ignoring the inherent risk modeling of AI algorithms. In
+practice, the entity category, relative position, relative velocity, and
+other information required for external risk modeling depend on upstream
+AI algorithms, whose unpredictability and black-box characteristics may
+result in the failure of external risk modeling. For instance, if the
+perceptual system fails to detect a target object, the vehicle will not
+respond. Therefore, the overall SOTIF risks, which includes both
+inherent and external risks, must be systematically considered. However,
+fundamental theories and systematic solutions are currently lacking for
+preventing the SOTIF risks in real-time. The detailed contributions of
+this paper are hence summarized as follows:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  The Self-Surveillance and Self-Adaption System is a proposed framework
+  for monitoring, quantification, and mitigation of both inherent and
+  external risks of AVs.
+\item
+  This study investigates a demonstration of the proposed
+  Self-Surveillance and Self-Adaption System for processing perception
+  algorithm risk. The risk monitoring of the perception algorithm is
+  highlighted in this paper. It includes monitoring the risk of YOLOv5
+  and quantifying the associated risk with SOTIF entropy, which can be
+  mitigated with uncertainty-aware decision-making strategies.
+\item
+  A Perceptual Uncertainty-Aware Decision-Making (PUADM) method is
+  proposed to mitigate the risks propagated
+\end{enumerate}
+
+by the perception algorithm. The effectiveness and efficiency are
+verified via Hardware-in-the-Loop experiments under multiple critical
+scenarios.
+
+The remainder of this paper is organized as follows. The related work of
+quantification and mitigation of SOTIF risks for autonomous driving
+systems employing AI algorithms is presented in Section 2. Section 3
+outlines the Self-Surveillance and Self-Adaption System. Section 4
+describes a demonstration of handling the inherent perceptual risk in
+detail, including entropy quantification and risk mitigation modules. In
+Section 5, comprehensive experiments are compared and analyzed under
+typical perceptual SOTIF-related scenarios, and in Section 6,
+conclusions are drawn.
+
+\section{II. RELATED WORK}\label{ii.-related-work}
+
+According to the preceding analysis, it is essential to minimize the
+SOTIF risk systematically. In this regard, the systematic solutions for
+reducing the risk of FuSa are first examined. Then, the research on
+modeling the inherent SOTIF risk is investigated from the perspective of
+handling the uncertainty of AI algorithms.
+
+\section{A. System Solution of Safety Guidelines for
+AVs}\label{a.-system-solution-of-safety-guidelines-for-avs}
+
+Krzysztof Czarnecki et al.~proposed an approach and architectural design
+for modifying the runtime representation of ODD based on system
+capability in {[}8{]}. This architecture consisted of a system layer and
+a supervisory layer. The system layer is responsible for executing the
+dynamic driving task, while the supervisory layer is responsible for
+monitoring the system and interacting with the system layer to respond
+to impairments. The proposed architecture could deal with most issues
+associated with running out of ODD in the functional safety concept, but
+not the SOTIF issues specifically.
+
+In 2012, the project Stadpilot, which aims to achieve fully autonomous
+driving on the innercity ring road of Braunschweig, first proposed a
+systematic solution. Andreas Reschka et al.~proposed a surveillance and
+safety system based on performance criteria and functional degradation
+for AVs in {[}9{]}. The surveillance system collected data from hardware
+sensors and software systems. Degradation actions and safety
+
+maneuvers would be executed according to the collected data, such as
+rain amount, temperature, sideslip angle, tire velocities, etc., to keep
+the vehicle safe.
+
+However, the introduced systematic solutions were incapable of
+addressing SOTIF issues associated with trigger conditions, such as
+extreme weather, nor those associated with algorithm performance
+limitations and functional inefficiencies. Future systematic solutions
+for AVs must therefore consider monitoring the limitations of algorithms
+and making selfadaptive safe decisions.
+
+\section{B. Uncertainty Monitoring and Risk
+Quantification}\label{b.-uncertainty-monitoring-and-risk-quantification}
+
+Recent advancements have made the autonomous driving system,
+particularly the perception subsystem, highly dependent on artificial
+intelligence techniques. However, it is notoriously challenging to
+guarantee their safety, and they may exhibit unexpected behavior, which
+is unacceptable for safetycritical applications. To mitigate this issue,
+the systematic solution described in {[}8{]} suggested designing a
+supervisory layer to monitor the AI algorithms and interact in real-time
+with the system layer. Once a degraded performance is detected, the
+system layer will receive an early warning and modify its behavior
+accordingly. For example, for monitoring perceptual object detection
+algorithms, the method of predicting per-frame mean Average Precision
+(mAP) proposed by Rahman et al.~can monitor performance degradation
+without the need for ground truth data. However, its real-time
+performance and false alarm rate have yet been verified {[}10{]}.
+
+As previously emphasized, the black-box nature of AI algorithms is one
+of the most important factors contributing to SOTIF risk. In recent
+years, this characteristic has been studied primarily via uncertainty
+estimation. The uncertainty of the algorithm can indicate the output's
+effectiveness and is suitable for monitoring. Perception, in particular,
+is a safety-critical function of AVs, and AI algorithms play a crucial
+role in its implementation. Perceptual uncertainties usually result in
+SOTIF issues in the nominal performance of learning-based algorithms.
+Moreover, failures in perception usually result in unsafe maneuvers
+because the planning and control modules rely heavily on perception
+results.
+
+TABLE I TYPICAL METHODS OF UNCERTAINTY ESTIMATION
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Method & Basis & Uncertainty Type & Pros and Cons \\
+\hline
+VI & Bayesian theory & Epistemic uncertainty & Functional analysis
+{[}16{]}; precise theoretical derivation; high computational
+complexity. \\
+\hline
+MCMC & Bayesian theory & Epistemic uncertainty & Markov process
+{[}17{]}; convenient approximate inference; high computational
+complexity. \\
+\hline
+LA & Bayesian theory & Epistemic uncertainty & Gaussian posterior
+{[}15{]}; simple distribution form; high computational complexity. \\
+\hline
+MCD & Sampling-based & Epistemic uncertainty & Bernoulli weights
+{[}18{]}; easy to implement by dropout; need more samples than DE. \\
+\hline
+DE & Sampling-based & Epistemic uncertainty & Bootstrap combination
+{[}25{]}; efficient parallel inferences; only for white-box networks. \\
+\hline
+GOM & Gaussian distribution & Aleatoric uncertainty & Gaussian output
+{[}29{]}; efficient for single inference; need modifying layers and
+losses. \\
+\hline
+DOM & Dirichlet distribution & Aleatoric uncertainty & Dirichlet output
+{[}31{]}; feasible for black-box networks; need sampling like MCD. \\
+\hline
+DER & Evidence theory & Both & Evidential Prior {[}35{]}; efficient and
+scalable learning; complex evidence theory. \\
+\hline
+EP & Propagation mechanism & Both & Variance propagation {[}36{]};
+limited modifications to layers; complex propagation mechanism. \\
+\hline
+\end{longtable}
+}
+
+Kendall et al.~analyzed the role of uncertainty estimation in image
+classification and semantic segmentation, separating the output
+prediction uncertainty of deep neural networks into epistemic and
+aleatoric uncertainties {[}11{]}. The epistemic uncertainty refers to
+the algorithm's inherent cognitive ability, while the aleatoric
+uncertainty reflects the influence of input noise on the algorithm.
+Krzysztof et al.~provided a summary of the perceptual uncertainties that
+may lead to perception failures during the development and operation
+phases of learning-based models, such as labeling uncertainty, model
+uncertainty, operational domain uncertainty, etc. {[}12{]}. The modeling
+and protection of inherent risk can be achieved by estimating and
+monitoring the AI algorithmic uncertainties.
+
+The Bayesian model provides a mathematical framework for estimating
+uncertainties, but the increase in computation costs is a drawback
+{[}13{]}. Furthermore, due to the non-linearity of deep neural networks,
+the accurate posterior inference is difficult to achieve {[}14{]}. In
+terms of theoretical research, Laplace Approximation (LA), Variational
+Inference (VI), Markov Chain Monte Carlo (MCMC), and other similar
+methods can simplify the inference process of the Bayesian model.
+Nevertheless, the computational efficiency of these methods is still
+insufficient {[}15{]}, {[}16{]}, {[}17{]}. As research has progressed,
+more practical approaches have been proposed. Tabel I summarizes the
+pros and cons of various uncertainty estimation methods.
+
+For epistemic uncertainty, Gal et al.~demonstrated that utilizing the
+Monte Carlo Dropout (MCD) method in deep neural networks could be
+interpreted as a Bayesian approximation of Gaussian processes {[}18{]},
+{[}19{]}, {[}20{]}. Peng et al.~utilized the MCD method to obtain
+probabilistic object detectors and estimate the uncertainty for each
+object's bounding box (regression value) and category (classification
+value) {[}21{]}, {[}22{]}. However, each model's weights should be
+sampled at the outset of the inference procedure, which would increase
+computational costs {[}23{]}. Deep Ensembles (DE) is another Bayesian
+approximation method that trains an ensemble of deterministic models
+with randomly initialized weights and random shuffling of data during
+training, as demonstrated by Osband et al.~{[}24{]}, {[}25{]}, {[}26{]}.
+Several studies trained ensembles of object detection models with
+different architectures to complement each other, reduce the number of
+missing objects, and enhance the mAP {[}27{]}, {[}28{]}. However, the DE
+method for estimating the uncertainty of an object detector for safety
+evaluation has not been extensively studied. This paper adopts the DE
+technique because it is simple to be implemented, conducive to be
+parallel operated, and has the potential to satisfy real-time
+requirements. This paper adopts it in the uncertainty estimation and
+entropy quantification of the perception algorithm.
+
+For aleatoric uncertainty, different distributions are usually imposed
+on the network output as the prior. The Gaussian Output Modeling (GOM)
+method typically assumes that each class score of the network output
+follows an independent Gaussian distribution, which does not require
+sampling and is widely adopted {[}29{]}, {[}30{]}. In addition, Mena et
+al.~assumed that
+
+the network output follows the Dirichlet distribution and created
+wrappers to estimate the uncertainty of black-box algorithms based on
+this assumption {[}31{]}, {[}32{]}. However, the real-time performance
+of this Dirichlet Output Modeling (DOM) method cannot be guaranteed
+because it requires sampling and introduces an additional white-box
+network {[}33{]}.
+
+In general, different methods can be combined to quantify the overall
+uncertainty of a prediction. For example, Harakeh et al.~used the MCD
+method and the GOM method, respectively, to measure epistemic
+uncertainty and aleatoric uncertainty {[}34{]}. In addition, some
+studies estimate both epistemic and aleatoric uncertainty at once. Amini
+et al.~proposed the Deep Evidential Regression (DER) method to directly
+measure the prediction uncertainty, which places evidential priors over
+the original Gaussian likelihood function {[}35{]}. In addition, the
+Error Propagation (EP) method is also attracting practical applications.
+The batch normalization layers are viewed as noise-injection procedures,
+and the activation layers are transformed into layers of uncertainty
+propagation {[}36{]}, {[}37{]}. This sampling-free method can propagate
+the uncertainty estimated in injection layers to the output layer via
+propagation layers in a single inference, which has high computational
+efficiency.
+
+Given that the autonomous driving system comprises multiple modules, it
+is essential to quantify the risks based on the monitored uncertainties
+and propagate them downstream. The position and velocity of an object
+are continuous and convenient for the decision-making module to
+consider. Kahn et al.~propagated the prediction results with uncertainty
+to the planning module, which can minimize dangerous collisions
+{[}38{]}, {[}39{]}. However, the classification of an object is
+categorical, and the modeling of driving safety fields with traversable
+and untraversable obstacles is very different {[}40{]}. For instance,
+suppose a pedestrian is misclassified as a traffic cone and the
+perception module outputs only the category to the decision-making
+module, the vehicle may take dangerous actions with confidence {[}41{]},
+{[}42{]}. Ivanovic et al.~took the class uncertainty into account. The
+prediction module receives all class scores instead of a single category
+to predict trajectories for various possible categories and produce a
+final prediction {[}43{]}, {[}44{]}. Nonetheless, the uncertainty of the
+perception algorithm has not been evaluated in this study.
+
+\section{III. SELF-SURVEILLANCE AND SELF-ADAPTION
+SYSTEM}\label{iii.-self-surveillance-and-self-adaption-system}
+
+As depicted in Fig. 2, this section proposes a systematic solution for
+monitoring, quantification, and mitigation of both inherent and external
+risks of AVs. As avoiding obstacles is the basic task of AVs, the
+external risk \(R _ { e }\) can be modeled by the well-studied
+localization, perception, prediction, and planning algorithms. Moreover,
+the inherent risk \(R _ { i }\) can be modeled by monitoring the
+operational status of AI algorithms through the Self-Surveillance and
+Self-Adaptive Safety System.
+
+As previously emphasized, the safety of AI algorithms is particularly
+important for SOTIF. Therefore, each AI-powered module in the autonomous
+driving system must be monitored.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2336120fa0ceba47e0cf0931f621d09344b50aa57edbcc2f1d954c5a9ca5386d.jpg}}
+
+Fig. 2 The framework of the Self-Surveillance and Self-Adaption Safety
+System.
+
+Specifically, the inherent risk \(R _ { i }\) mentioned in this paper
+includes three aspects, i.e., the inherent risks of the perception
+module, prediction module, and planning module, denoted as
+\(E _ { p e }\) , \(E _ { p r }\) , and \(E _ { p l }\) . The inherent
+risk of the perception subsystem \(E _ { p e }\) refers to the risk of
+missing objects, ghost defections, and false positives of perception
+algorithms. The inherent risk of the prediction subsystem
+\(E _ { _ { p r } }\) refers to the wrong predictions of prediction
+algorithms confronted with unexpected behavior or wrong perception
+results. The inherent risk of the planning subsystem
+\(E _ { _ { p l } }\) refers to the unsolvable situations of rule-based
+decision-making algorithms, solutions exceeding constraints, and the
+uncertain actions of learningbased planning algorithms. Note that the
+risk of the module upstream will also affect the modules downstream
+{[}45{]}, {[}46{]}. For instance, when the perception algorithm
+transmits incorrect object categories, the prediction algorithm will
+likely make incorrect predictions, thereby increasing the inherent risk.
+In summary, the implicit expression of the overall inherent risk is
+provided by the mappings related to the inherent risks of the
+subsystems.
+
+Consequently, the overall risk of the AV system consists of inherent
+risk \(R _ { i }\) from AI algorithms and external collision risk
+\(R _ { e }\) . If the monitored and quantified overall risk falls
+within an acceptable range, the self-adaptive decision-making and
+planning algorithm will take it into account to implement motion control
+to mitigate the risk. However, if the overall risk is too high, it is
+recommended to activate the degradation mechanism or simply pull over.
+
+Given that AI algorithms are widely adopted in the perception module,
+which is located upstream of the autonomous driving system so plenty of
+trigger conditions intuitively act on it. To demonstrate the
+effectiveness of the proposed framework, a demonstration of perception
+algorithm risk processing is investigated. This paper focuses on the
+risk monitoring and protection measures of the perception algorithm,
+which is verified from the perspectives of perception performance and
+overall system performance.
+
+\section{IV. A DEMONSTRATION OF HANDLING THE INHERENT PERCEPTUAL
+RISK}\label{iv.-a-demonstration-of-handling-the-inherent-perceptual-risk}
+
+The perceptual SOTIF risk of AVs may be triggered by environmental
+factors such as rain, snow, fog, and poor lighting conditions, as well
+as object characteristics such as unusual appearances or postures. In
+the aforementioned circumstances, learning-based perception algorithms
+often generate incorrect detection results. The causes can be summed up
+from two perspectives: the deterioration of sensor capabilities and the
+limited cognitive capacity of networks. However, current autonomous
+driving systems assume that the perceptual results are \(1 0 0 \%\)
+accurate and transmit the results directly to the modules downstream,
+which could result in dangerous decisions and even fatal accidents
+{[}4{]}, {[}5{]}. Therefore, it is crucial for safe driving to monitor
+the operational states of learning-based perception algorithms, quantify
+the associated risk, and carefully mitigate it in modules downstream.
+
+This section displays a demonstration of the Self-Surveillance and
+Self-Adaption Safety System. In this demonstration, the perception
+module uses the YOLOv5 object
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/43f657152f512d5690ceb256e6ba24ddcfec5a895a66b4df58fec8959a99d355.jpg}}
+
+Fig. 3 Modeling the epistemic uncertainty of the AI perception
+algorithm.
+
+detection algorithm, and the planning module is based on Model
+Predictive Control (MPC). Specifically, this paper utilizes Deep
+Ensembles to estimate the epistemic uncertainty of the AI perception
+algorithm to realize the self-monitoring of the perception module. In
+addition, the concept of entropy is used to quantify the monitored
+perceptual risk. The quantified perception SOTIF entropy ultimately
+bypasses the prediction module. It is directly propagated to the
+planning module in realtime to generate safer trajectories where the
+overall risk is mitigated.
+
+\section{A. Monitoring the Perceptual Epistemic
+Uncertainty}\label{a.-monitoring-the-perceptual-epistemic-uncertainty}
+
+The Deep Ensembles method is a sampling-based method for modeling
+epistemic uncertainty. The ensemble's object detection networks are
+deterministic and adhere to the same architecture with slightly
+different weights. Moreover, it has been demonstrated that an ensemble
+of five networks is sufficient for operation, allowing different GPUs or
+threads to be used conveniently for parallel inference {[}25{]}.
+Therefore, this method only introduces the time cost of post-processing
+in theory, which offers a potential practical implementation opportunity
+in the autonomous vehicle.
+
+Applying the Deep Ensembles method, \(T\) object detectors are trained
+with the same training process and dataset. However, different random
+number seeds are used to generate an ensemble
+\(E = \{ O _ { 1 } , O _ { 2 } , . . . , O _ { T } \}\) , as shown in
+Fig. 3. For each input frame image , a set of predictions
+\(P = \{ P _ { 1 } , P _ { 2 } , . . . , P _ { T } \}\) can be obtained
+through different object detectors, where each is the result after
+independently running the Non-Maximum \(P _ { i }\) Suppression (NMS)
+{[}30{]}. As shown in Algorithm 1, a set of clusters can be obtained
+from through \(L = \{ L _ { 1 } , L _ { 2 } , . . . , L _ { N } \}\)
+\(P\) the Basic Sequential Algorithm Scheme with intra-sample
+exclusivity (BSAS excl.) based on the Intersection over Union (IoU) and
+the winning label (WL), in which each \(L _ { i }\) corresponds to a
+detected object and contains at most \(T\)
+
+sampling tensors {[}28{]}, {[}47{]}. The mean of all sample tensors for
+each cluste r is treated as the final perception result. Then,
+\(L _ { i }\) the variances of coordinates of the bounding boxes are
+used to approximate the spatial uncertainty.
+
+Algorithm 1 Basic Sequential Algorithm Scheme with Intra-Sample
+Exclusivity
+
+Input: \(A f f i n i t y = \{ I o U \& W L \}\) , threshold
+\(\theta _ { a f f }\) , a set of predictions
+\(P = \{ P _ { 1 } , P _ { 2 } , . . . , P _ { T } \}\) ;
+
+Output: A set of clusters
+\(L = \{ L _ { 1 } , L _ { 2 } , . . . , L _ { N } \}\) ;
+
+1: Create a cluster for each object box in \(P _ { 1 }\) ;
+
+2: for \(i \in \{ 2 , 3 , . . . , T \}\)
+
+3: set \({ } ^ { ? } x c l _ { - } f l a g = \mathbf { 0 _ { n } }\) , n
+is the current number of clusters
+
+4: for each object box \(B _ { j }\) in \(P _ { i }\)
+
+5: for \(k \in \{ 1 , 2 , . . . , n \}\)
+
+6: if
+\(( B _ { j } , L _ { k } ) \ge \theta _ { \mathrm { } _ { a f f } }\)
+and
+
+\[
+\operatorname {e x c l} _ {-} \operatorname {f l a g} (k) = 0 \text {t h e n}
+\]
+
+7: put \(B _ { j }\) into \(L _ { k }\) , excl flag k \_ ( ) 1 =
+
+8: if \(B _ { j }\) has not been processed yet then
+
+9: \(n = n + 1\) , create a new cluster \(L _ { \mathfrak { n } }\) for
+\(B _ { j }\)
+
+10: return ;
+
+\section{B. Quantifying the Perception SOTIF
+Entropy}\label{b.-quantifying-the-perception-sotif-entropy}
+
+In probabilistic object detection, the sample mean and variance are
+frequently employed to approximate the corresponding posteriori
+distribution statistics. Meanwhile, Shannon entropy is also a popular
+metric for estimating the quality of predictive uncertainty in
+classification tasks {[}48{]}. For a category label \(y\) of \(C\)
+categories, the Shannon entropy \(H\) is measured by:
+
+\[
+H = - \sum_ {c = 1} ^ {C} p (y = c \mid x, D) \log \left(p (y = c \mid x, D)\right) \tag {1}
+\]
+
+where \(x\) represents the input data and \(D\) is the training dataset.
+\(H\) reaches a minimum value \(H _ { \mathrm { m i n } } = 0\) when the
+network is completely certain in its prediction, i.e.,
+\(p ( y = c \mid x , D ) = 0\) . When the prediction of the network
+follows a uniform distribution, i.e.,
+\(p ( y = c \mid x , D ) = { \frac { 1 } { C } }\) H reaches a maximum
+value, i.e., \(H _ { \mathrm { m a x } } = l o g ( C )\) .
+
+The above metric is applicable in single-label object detection, where
+the probability vector output is subject to category distribution, or
+\(\scriptstyle \sum _ { c = 1 } ^ { c } p ( y = c \mid x , D ) = 1\)
+.While YOLOv5 supports multi-label object detection, which has higher
+fault tolerance. It uses \(C\) independent logistic classifiers to
+predict the probabilities that the result belongs to a certain category.
+In summary, this paper quantifies the perception SOTIF entropy
+\(E _ { p e }\) of the YOLOv5s network as:
+
+\[
+p _ {c} = p (y = c \mid x, D) \approx \frac {1}{T} \sum_ {t = 1} ^ {T} p (y = c \mid x, W _ {t}) \tag {2}
+\]
+
+\[
+E _ {p e} = - \sum_ {p _ {c}} ^ {C} \left(p _ {c} \log p _ {c} + \left(1 - p _ {c}\right) \log \left(1 - p _ {c}\right)\right) \tag {3}
+\]
+
+where \(T\) represents the number of networks in the ensemble,
+\(W _ { t }\) denotes the corresponding weights of the \(t\) -th
+network, and \(C\) is the number of categories. For the probability
+\(p _ { c }\) corresponding to the \(c\) -th category,
+\([ p _ { c } , 1 - p _ { c } ]\) is regarded as the probability vector
+output from the binary classification problem, and its Shannon entropy
+\(H _ { c }\) takes \(p _ { c } = \frac { 1 } { 2 }\) as the axis of
+symmetry and is on a convex shape. Hence \(E _ { p e }\) reaches a
+minimum value \(E _ { p e _ { - } \mathrm { m i n } } = 0\) when the
+ensemble is completely certain in its all predictions, i.e.,
+\(p _ { c } = 0 o r 1\) for each \(c\) . When the predictions of the
+ensemble are all ambiguous, i.e., \(p _ { c } = \frac { 1 } { 2 }\) for
+each \(E _ { p e }\) reaches a maximum value, i.e.,
+\(E _ { p e _ { - } \mathrm { m a x } } = C l o g 2 .\) . Combined with
+(2), it can be concluded that \(E _ { p e }\) tends to be large when
+there are errors or disagreements among the networks, no matter whether
+they are caused by environmental factors or object attributes.
+Therefore, \(E _ { p e }\) can be used for self-monitoring and
+generating warning signals.
+
+The output of the perception algorithm modified in this paper includes
+three types of information, namely, spatial information with
+uncertainty, semantic information with uncertainty, and comprehensive
+uncertainty information. The spatial information reflects the
+uncertainty of the bounding box positioning. As shown in Fig. 3, two
+dashed boxes are added around each bounding box whose corner coordinates
+are three times the standard deviation apart. The semantic information
+reflects the uncertainty of the final perception results. The category
+with the highest probability within the class probability vector is
+referred to as the winning label, and the probability associated with it
+is recorded as the confidence
+
+score. The comprehensive uncertainty information reflects the
+macroscopic uncertainty results of the cluster corresponding to the
+object, including the number of object detectors that have detected the
+object, the prediction entropy of the final perception result, and the
+uncertainty level as determined by the prediction entropy. When only a
+portion of the ensemble detects an object, it may be a ghost detection
+or a missing object for a particular network. Consequently, an
+additional penalty is imposed on this object's prediction entropy:
+
+\[
+E _ {p e} ^ {*} = E _ {p e} \times \left(1 + f _ {p} \times (T - d)\right) \tag {4}
+\]
+
+where \(\boldsymbol { E } _ { p e } ^ { * }\) refers to the final
+perception SOTIF entropy, \(f _ { p }\) represents the penalty factor,
+and \(d\) refers to the number of networks that detects the object in
+the ensemble. Then, to output the monitoring results, three entropy
+levels are defined as:
+
+\[
+l _ {u} = \left\{ \begin{array}{l l} 0 & \text {i f} E _ {p e} ^ {*} <   \theta_ {l m} \quad \text {l o w , n o r m a l} \\ 1 & \text {i f} \theta_ {l m} \leq E _ {p e} ^ {*} <   \theta_ {m h} \quad \text {m e d i u m , c a u t i o n} \\ 2 & \text {i f} \theta_ {m h} \leq E _ {p e} ^ {*} \quad \text {h i g h , w a r n i n g} \end{array} \right. \tag {5}
+\]
+
+where \(l _ { u }\) represents the uncertainty level,
+\(\theta _ { l m }\) refers to the uncertainty threshold between low and
+medium uncertainty, and \(\theta _ { m h }\) denotes the uncertainty
+threshold between medium and high uncertainty. If an object has a high
+level of uncertainty, a warning will be generated to alert the driver or
+subsequent planning module to pay attention to it.
+
+\section{C. Modeling and Mitigating the Overall
+Risk}\label{c.-modeling-and-mitigating-the-overall-risk}
+
+As previously emphasized, it is essential to account for perceptual
+uncertainty in the downstream module, i.e., the decision-making system.
+Consequently, a Perceptual Uncertainty-Aware Decision-Making (PUADM)
+method is proposed to handle the risks propagated by the perception
+system.
+
+\section{a. Potential Field Incorporating Class
+Uncertainty}\label{a.-potential-field-incorporating-class-uncertainty}
+
+First, it is known that the class of road objects directly impacts the
+decision-making process of AVs. For instance, AVs should be cautious
+around pedestrians walking along the side of the road and maintain a
+safe lateral distance from them, as pedestrians' behaviors are typically
+stochastic. However, this is not necessary for traffic cones placed on
+the side of the road. The following description of the potential field
+method will be used to address this issue.
+
+\[
+P F _ {U _ {i, c}} (X, Y) = a _ {c} e ^ {\beta_ {i, c}} \tag {6}
+\]
+
+with
+
+\[
+\begin{array}{l} \beta_ {i, c} = - \left(\frac {\left((X - P _ {x , i}) \cos \theta_ {i} + (Y - P _ {y , i}) \sin \theta_ {i}\right) ^ {2}}{2 \lambda_ {x _ {i , c}} ^ {2}}\right) (7) \\ + \frac {\left(- \left(X - P _ {x , i}\right) \sin \theta_ {i} + \left(Y - P _ {y , i}\right) \cos \theta_ {i}\right) ^ {2}}{2 \lambda_ {y _ {i , c}} ^ {2}}) ^ {b _ {c}} \\ \lambda_ {x _ {i, c}} = L _ {x _ {i, c}} + E _ {x _ {i, c}} (8) \\ \lambda_ {y _ {i, c}} = L _ {y _ {i, c}} + E _ {y _ {i, c}} (9) \\ \end{array}
+\]
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/5656953925ba152563376d23350a423c4e35d4dde569add2628155e420066854.jpg}}
+
+Fig. 4 Perceptual uncertainty-aware safe decision-making algorithm.
+
+\[
+E _ {x _ {i, c}} = \left\{ \begin{array}{c l} 0 & \text {i f} l _ {u} = 0 \\ L _ {x _ {i, p e r s o n}} - L _ {x _ {i, c}} & \text {i f} l _ {u} = 1 \\ L _ {x _ {i, p e r s o n}} - L _ {x _ {i, c}} + U _ {x} & \text {i f} l _ {u} = 2 \end{array} \right. \tag {10}
+\]
+
+\[
+E _ {y _ {i, c}} = \left\{ \begin{array}{c l} 0 & \text {i f} l _ {u} = 0 \\ L _ {y _ {i, p e r s o n}} - L _ {y _ {i, c}} & \text {i f} l _ {u} = 1 \\ L _ {y _ {i, p e r s o n}} - L _ {y _ {i, c}} + U _ {y} & \text {i f} l _ {u} = 2 \end{array} \right. \tag {11}
+\]
+
+where subscripts \(i\) and \(c\) represent o ects' ID and category
+respectively, \(a _ { c }\) and \(b _ { c }\) are predefined intensity
+and shape factors of potential field subject to the object category
+\(c\) respectively, \(X\) and \(Y\) represent the coordinates of ego
+vehicle, \(P _ { x , i }\) and \(P _ { y , i }\) are the coordinates of
+the object \(\theta _ { i }\) represents the heading angle of object
+\(L _ { x _ { i , c } }\) and \(L _ { y _ { i , c } }\) are the
+characteristic length and width of the potential field of the object
+with its size and speed considered {[}46{]}, respectively,
+\(E _ { x _ { i , c } }\) x and \(E _ { y _ { i , c } }\) are the items
+that incorporate perception SOTIF entropy, and \(U _ { x }\) and
+\(U _ { y }\) are the safety margins set to prevent hazards caused by
+unexpected behavior of the high uncertainty object.
+
+On the other hand, AVs should also adhere to the road markings and not
+cross the road's boundary. As a result, until the lane change or
+overtaking instruction is sent, the AV will continue to drive in the
+current lane. Using a quadratic function, the potential field of road
+borders is designed to prevent unanticipated road crossings. The road
+potential field function is as follows:
+
+\[
+P F _ {R (X, Y)} = \left\{ \begin{array}{c c} a _ {q} \left(S _ {R q} (X, Y) - D _ {a}\right) ^ {2} & S _ {R q} (X, Y) \leq D _ {a} \\ 0 & S _ {R q} (X, Y) > D _ {a} \end{array} \right. \tag {12}
+\]
+
+where \(a _ { _ { q } }\) represents the parameter of road boundaries
+\(P F _ { R }\) , and \(S _ { R q }\) and \(D _ { a }\) indicate the
+distance and safety threshold between the ego vehicle and road
+boundaries, respectively. The \(P F _ { R }\) will influence the ego
+vehicle to maintain its position in the center of the lane.
+
+Therefore, the overall potential field can be represented as follows:
+
+\[
+P F = P F _ {U} + P F _ {R} \tag {13}
+\]
+
+Fig. 4 demonstrates an example of the overall potential field that
+incorporates both \(P F _ { U }\) and \(P F _ { R }\) . The perception
+uncertainty is highlighted, i.e., the tangerine part in the figure. In
+summary, based on the perceptual entropy and potential field, the
+perceptual uncertainty is quantified, which can be used in the
+decision-making process.
+
+\section{b. Decision-Making Paradigm Based on
+MPC}\label{b.-decision-making-paradigm-based-on-mpc}
+
+First, a 3-Degree-of-Freedom (DOF) prediction model with
+multi-constraints is constructed to characterize the motion dynamics of
+the autonomous vehicle, as shown in {[}49{]}, {[}50{]}.
+
+\[
+m (\dot {u} - v r) = F _ {x T} \tag {14}
+\]
+
+\[
+m (\dot {v} + u r) = - C _ {\alpha f} \left(\delta_ {f} - \frac {v + l _ {f} r}{u}\right) - C _ {\alpha r} \left(- \frac {v - l _ {r} r}{u}\right) \tag {15}
+\]
+
+\[
+I _ {z} \dot {r} = F _ {y f} l _ {f} - F _ {y r} l _ {r} \tag {16}
+\]
+
+\[
+\dot {X} = u \cos \phi - v \sin \phi \tag {17}
+\]
+
+\[
+\dot {Y} = u \sin \phi + v \cos \phi \tag {18}
+\]
+
+where \(m\) refers to the vehicle mass, \(I _ { z }\) refers to the
+vehicle's moment of inertia, \(l _ { f }\) and \(l _ { r }\) represent
+the distance from the vehicle CG (center of gravity) to the front and
+rear axles, respectively, and \(u\) and \(\nu\) denote the vehicle's
+longitudinal and lateral velocities, respectively. The vehicle yaw rate
+at CG is given by \(\phi\) denotes the vehicle heading angle, \(X\) and
+\(Y\) are the vehicle longitudinal and lateral positions with respect to
+the global coordinate, respectively, \(C _ { \alpha f }\) and
+\(C _ { \alpha r }\) are the cornering stiffness of the front and rear
+tires, respectively, \(F _ { x T }\) is the total longitudinal force of
+the tires, and \(\delta _ { f }\) is the front steering angle.
+
+Subsequently, the model demonstrated in (15) can be denoted as the state
+space \(f\) form with linearization and discretization techniques, i.e.:
+
+\[
+\boldsymbol {x} (k + 1) = \boldsymbol {A} _ {d} x (k) + \boldsymbol {B} _ {d} \boldsymbol {u} (k) \tag {19}
+\]
+
+\[
+\boldsymbol {y} (k) = \boldsymbol {C} _ {d} \boldsymbol {x} (k)
+\]
+
+where \(\mathbf { x } = [ u , \nu , r , \phi , X , Y ] ^ { T }\)
+，u={[}Fxτ,δ{]}′，y={[}Y,u{]}T ，Ad , \(B _ { d }\) and \(C _ { d }\)
+denote the discrete matrices corresponding to (15), and \(k\) represents
+the time. The details of linearization and discretization techniques and
+calculation process of \(A _ { d } \mathrm { ~ , ~ } B _ { d }\) , and
+\(C _ { d }\) can be found in {[}46{]}.
+
+Then, based on (15) and (19), and the constructed perceptual
+uncertainty-aware potential field, the decision-making process can be
+converted into solving the following optimal control issue:
+
+\[
+\min  _ {u} \sum_ {k = 1} ^ {N _ {p}} \left(\left\| \Delta \mathbf {y} _ {k} \right\| _ {\boldsymbol {Q}} ^ {2} + \boldsymbol {P} \boldsymbol {F} _ {k}\right) + \sum_ {k = 1} ^ {N _ {c}} \left\| \boldsymbol {u} _ {k} \right\| _ {\boldsymbol {R}} ^ {2} + \left\| \Delta \boldsymbol {u} _ {k} \right\| _ {S} ^ {2}
+\]
+
+\[
+s. t. (k = 1, \dots , N _ {p})
+\]
+
+\[
+\boldsymbol {x} (t + k) = \boldsymbol {A} _ {d} \boldsymbol {x} (t + k - 1) + \boldsymbol {B} _ {d} \boldsymbol {u} (t + k - 1) \tag {20}
+\]
+
+\[
+\boldsymbol {y} (t + k) = \boldsymbol {C} _ {d} \boldsymbol {x} (t + k)
+\]
+
+\[
+\boldsymbol {u} _ {\text {m i n}} (t + k - 1) \leq \boldsymbol {u} (t + k - 1) \leq \boldsymbol {u} _ {\text {m a x}} (t + k - 1)
+\]
+
+\[
+\Delta \boldsymbol {u} _ {\min } (t + k - 1) \leq \Delta \boldsymbol {u} (t + k - 1) \leq \Delta \boldsymbol {u} _ {\max } (t + k - 1)
+\]
+
+\[
+\boldsymbol {u} (t + k) = \boldsymbol {u} (t + k - 1), \forall k \geq N _ {c}
+\]
+
+where \(\Delta \mathfrak { y } _ { k }\) represents the relative lateral
+position and longitudinal velocity between ego vehicle and the object,
+\(N _ { p }\) and \(N _ { c }\) are the prediction and control horizons,
+respectively, \(\textstyle { \boldsymbol { x } } ( t + k )\) represents
+the predicted state values of the system,
+\$\mathbf { \boldsymbol { y } } ( t + k ) \$ denotes the predicted
+outputs of the system over the prediction horizon,
+\(\pmb { u } _ { m i n }\) and \(\pmb { u } _ { m a x }\) are the lower
+and upper bounds of the actuator, respectively, and
+\(\Delta { \pmb u } _ { m i n }\) and \(\Delta { \pmb u } _ { m a x }\)
+are the various ranges of control variables at each time, which can be
+found in {[}46{]}. In the cost function shown in (20), matrices
+\(\boldsymbol { Q } , \pmb { R }\) ,and \(s\) are the weight matrices.
+
+\section{V. EXPERIMENTS AND RESULTS}\label{v.-experiments-and-results}
+
+For the sake of generality, this paper comes up with the study from one
+specific long-tail scenario related to the perceptual SOTIF problem. In
+this scenario, an AV travels on a straight road, while a sanitation
+worker sweeps on the right side of the lane with his back to the AV. Due
+to the similarity between the stripes and colors of sanitation workers'
+uniforms and traffic cones, the perception algorithm may be misled by
+certain trigger conditions. Once the AV erroneously identifies a
+sanitation worker as a traffic cone, which is considered a stationary
+obstacle, a collision is possible because sanitation workers may move
+laterally while working on the road. Therefore, it is necessary to
+monitor the uncertainty of perception algorithms in this scenario and
+account for it in algorithms that make safer decisions.
+
+\section{A. Uncertainty Monitoring and Risk
+Quantification}\label{a.-uncertainty-monitoring-and-risk-quantification}
+
+As the perception algorithm of the AV, a monocular object detection
+algorithm is utilized in this paper. To study this
+
+sanitation-worker-traffic-cone scenario, the object detection network
+must be capable of recognizing at least persons and traffic cones.
+Consequently, the YOLOv5s object detection network is trained with the
+BDD dataset (70k images) and a traffic cone dataset
+\(( 0 . 2 7 \mathbf { k }\) images) to distinguish 11 categories of
+objects: car, bus, truck, train, bike, motor, person, rider, traffic
+sign, traffic light, and traffic cone {[}51{]}, {[}52{]}, {[}53{]}. As
+the BDD dataset is much significantly larger than the traffic cone
+dataset, the network is trained for 60 epochs with the BDD dataset after
+300 epochs of pre-training with the traffic cone dataset. On the BDD
+validation set, the mAP of the YOLOv5s network is 0.514, which is
+comparable to the performance of ResNet50 (0.499) {[}10{]}. The method
+of Deep Ensembles is adopted with the parameters listed in Table II.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d647b2ed090fd5e700ee1893781a23a836dbe3903e461596179a930619002f04.jpg}}
+
+(a)Frame=90
+
+(b)Frame=180
+
+(c)Frame= 390
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ccd26fa0a497d4207fe426214333a3581e3c4b6b67d7dfe24d653380222095d5.jpg}}
+
+Fig. 5. Fluctuating perception SOTIF entropy in the test video.
+
+The sanitation-worker-traffic-cone scenario is established in the real
+world, and seven videos are filmed for testing. In a local video with
+538 captured frames, the PyTorch-based algorithm infers at 20 fps, and
+the warning accuracy reaches \(9 7 . 7 1 \%\) . Fig. 3 depicts the
+framework for employing the Deep Ensembles method to estimate the
+epistemic uncertainty of the YOLOv5s network and the detection results
+of one frame in the video, while Fig. 5 depicts the fluctuating
+prediction entropy of the sanitation worker in the video. When the
+sanitation worker faces the vehicle upright or sideways, the perception
+algorithm can correctly identify the person with low uncertainty.
+However, when the sanitation worker bends or squats with the back
+towards the vehicle, there is a high likelihood that they will be
+mistaken for a traffic cone with high uncertainty. Especially when the
+sanitation worker is seated on the ground, even human drivers have
+difficulty distinguishing him.
+
+After verifying continuous frames under the
+sanitationworker-traffic-cone scenario, the effectiveness and
+scalability of uncertainty monitoring and risk quantification results
+are further verified through discrete keyframes of diverse scenarios.
+PeSOTIF is a labeled test dataset specifically established for
+vision-based probabilistic object detectors {[}54{]}. It has collected
+approximately 4000 objects in over 1000 keyframes of
+
+perceptual SOTIF scenarios from a variety of sources, as shown in Fig.
+6. The experimental results on the PeSOTIF dataset in accordance with
+its evaluation protocol demonstrate that the accuracy of identifying
+perceptual risk reaches \(9 0 . 0 \%\) , while the false alarm rate for
+monitoring high uncertainty objects is \(1 0 . 8 \%\) . Therefore, the
+perception module can effectively monitor itself in most cases without
+being too conservative.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/103e80d2a5e39f60f748d103e8a0641c1de7f5f3c278a07d82b767ee7fd15695.jpg}}
+
+Fig. 6. Sample images in the PeSOTIF dataset.
+
+In addition, the modified perception module is deployed to the AV system
+of the Apollo D-KIT, which utilizes an NVIDIA Geforce RTX2070S GPU, once
+it has been verified with a variety of perceptual SOTIF scenarios.
+Firstly, the Python implementation of the YOLOv5 algorithm based on
+PyTorch is converted to the \(\mathrm { C } { + + }\) implementation
+based on TensorRT {[}55{]}. Secondly, the relevant necessary algorithms
+such as Deep Ensembles and BSASexcl are rewritten into the
+\(\mathrm { C } { + + }\) version. Finally, the multithreaded calling
+method is developed to parallelize the ensemble inference of the five
+networks. Therefore, the algorithm that detects local videos can operate
+at 100 fps. In addition, the total speed can be stabilized at
+approximately 30 fps when acquiring and processing real-time images from
+the camera through CyberRT.
+
+\section{B. The Performance of Risk Mitigation Through
+PUADM}\label{b.-the-performance-of-risk-mitigation-through-puadm}
+
+In the sanitation-worker-traffic-cone scenario, when the uniformed
+tester is normally sweeping along the road, the algorithm can correctly
+recognize the object as a person most of the time. However, the
+occasional error occurs when the tester bends over. When the tester
+squats or sits on the road, the algorithm frequently misidentifies him
+as a traffic cone, despite the fact that this situation rarely occurs in
+reality. As depicted in Fig. 5, the relevant data of the tester is
+extracted from many objects in the videos, and object tracking results
+are generated using a simple filtering method before being transmitted
+to the MPC-based decision-making algorithm downstream.
+
+MATLAB/Simulink is utilized to implement the PUADM method introduced in
+Section 4.3. It establishes artificial potential fields for the
+perceived objects and then solves the optimal trajectory under the
+parameters in Table II. This paper compared two models to demonstrate
+the significance of considering perceptual uncertainty in subsequent
+tasks. The baseline model, i.e., MPC-YOLO, adheres to the logic of most
+
+common modular systems, which only receive the output categories from
+the perceptual module, and establishes different potential field sizes
+for each category. The potential field of pedestrians, for instance, is
+the largest, followed by that of motorbikes and vehicles, and finally
+that of traffic cones and traffic signs, which is the smallest. PUADM
+receives not only the categories but also the prediction entropy as a
+measure of epistemic uncertainty. The artificial potential field is
+optimized based on uncertainty and according to the following rules: (1)
+low uncertainty: same as MPC-YOLO, the potential field is established
+based on the category; (2) Medium uncertainty: regardless of category,
+the potential field shall be established in accordance with the
+pedestrian standard; (3) High uncertainty: further expand the maximum
+potential field in MPC-YOLO because it is difficult to predict the
+behavior of unknown objects.
+
+TABLE II THE PREDEFINED PARAMETERS IN THE DEMONSTRATION
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Parameter & Meaning & Value \\
+\hline
+T & The total number of sampling networks in the ensemble. & 5 \\
+\hline
+C & The total number of categories. & 11 \\
+\hline
+θaff & The spatial affinity threshold in the BSASexcl algorithm. &
+0.95 \\
+\hline
+fp & The additional penalty factor. & 0.1 \\
+\hline
+θlm & The threshold of entropy between low and medium levels. & 1.2 \\
+\hline
+θmh & The threshold of entropy between medium and high vs. & 1.6 \\
+\hline
+Lxi,person & The characteristic length of the PF of a person. & 15 m \\
+\hline
+Ly,i,person & The characteristic width of the PF of a person. & 1.5 m \\
+\hline
+Lxi,traffic cone & The characteristic length of the PF of a traffic
+cone. & 8 m \\
+\hline
+Ly,traffic cone & The characteristic width of the PF of a traffic cone.
+& 0.5 m \\
+\hline
+Ux & The length of the safety margin. & 8 m \\
+\hline
+Uy & The width of the safety margin. & 1 m \\
+\hline
+Cαf & The cornering stiffness of the front tire. & 90000 N/rad \\
+\hline
+Cαr & The cornering stiffness of the rear tire. & 90000 N/rad \\
+\hline
+lf & The distance between the mass point and the front axle. & 1.18 m \\
+\hline
+lr & The distance between the mass point and the rear axle. & 1.77 m \\
+\hline
+m & The total mass of the vehicle. & 1860 kg \\
+\hline
+Iz & The moment mass of the vehicle for Z axle. & 3438.5 kg·m2 \\
+\hline
+νe & The expected speed of the ego vehicle. & 15 m/s \\
+\hline
+νp & The forward speed of the sanitation worker. & 1 m/s \\
+\hline
+wl & The width of the road lane. & 3.5 m \\
+\hline
+x0 & The original distance between the person and ego vehicle. & 30 m \\
+\hline
+y0 & The original distance between the person and the lane. & 1 m \\
+\hline
+Δt & The time step of the simulation in the experiment. & 0.033 s \\
+\hline
+\end{longtable}
+}
+
+The Hardware-in-the-Loop (HIL) experiment is conducted to verify the
+real-time performance of the decision-making algorithm synchronously.
+The hardware deployment is depicted in Fig. 7. In MATLAB/Simulink on the
+host computer, a scenario is established in which the ego vehicle
+advances at a constant speed of \(1 5 \mathrm { m / s }\) , and a
+sanitation worker sweeps near
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/cfc3cc5b4084d653278cca8df3f96137ea4a1c5ba89da1088a26cea8b1d7e755.jpg}}
+
+Fig. 7. Composition and architecture of the Hardware-in the-Loop
+platform.
+
+the lane centerline in front. The perception results of the videos are
+divided into four cases and fed into the decision-making algorithm as
+scenario perception information from the concurrent real-time machine.
+The trajectory is then generated by the MPC-based PUADM method.
+Afterward, the motion command is transmitted via the I/O interface to
+the vehicle dynamic model on the real-time machine. The real-time
+machine then moves in circles after transmitting the ego vehicle states
+of the subsequent time step to the host computer. Meanwhile, the
+electrical cabinet and the controller could transmit data to each other
+by CAN. The variables in the MATLAB/Simulink model such as ego vehicle
+states can be observed through the software TCS on the host computer.
+
+In the HIL experiments, the vehicle dynamic MATLAB/Simulink model
+initially causes the ego vehicle to travel straight and at a constant
+speed along the road. After the ego vehicle stabilizes, another
+MATLAB/Simulink model constructing the scenario is initiated so that the
+ego vehicle can conduct trajectory planning based on perception results
+and uncertainty. The fixed time step is set to 0.033s, and Fig. 8
+demonstrates that the real-time performance satisfies the
+specifications.
+
+In case 1, the target's classification changed from person to traffic
+cone, while the entropy remained high throughout the process. For the
+baseline model, a proper evasive maneuver was made in the early stage.
+However, as soon as false detection occurred, the ego vehicle returned
+to the centerline, which is potentially dangerous. In case 2, the
+target's classification
+
+changed from traffic cone to person, and the filtered entropy remained
+high throughout the entire process. Due to the false detection in the
+baseline model, the ego vehicle did not evade at all and drove directly
+past the sanitation worker near the centerline of the road lane, which
+was extremely dangerous. However, the ego vehicle utilizing the PUADM
+model finished the complete evasive maneuver due to the high uncertainty
+of the target in the two cases.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/0ef65a57fde6c341d0dc5fdab34d852f7932e82c1b02a117989843aa9f3ca176.jpg}}
+
+Fig. 8. Real-time performance of the proposed PUADM method in case 2.
+
+In cases 3 and 4, the target was classified as a person with high and
+low entropy, respectively. The ego vehicle utilizing the baseline model
+completed a complete evasive maneuver after detecting a sanitation
+worker near the road's centerline. In case 3 of the PUADM model, where
+the target was determined to be an object with high entropy and whose
+behavior was difficult to predict, the ego vehicle executed a larger and
+earlier
+
+Case 1: Person (High)→ Traffic Cone (High)
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ef5446f53208cc415d20a1a2ba0271ec274102e90a93316c0e33f6c983182ccf.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f8dd3a4bf6a3208d3b2fffc66579deb64918ae453fc0848a43054892467697b7.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/06dfc323ae07a5939f9b9b2ef4f4ef38023d30965052a0ec95bca4a6fb0da444.jpg}}
+
+Case 2: Traffic Cone (High) → Person (High)
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/bb2d40ea8b963ab1827dbf030991bb8cb2e4b525bbf743c02132ff4434f90499.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/dad71530bf2a44829aa88c0bf067d91265b19a2eedc037bdfa023538ef3424d2.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/14e85f283d728a0fae9d0be1042c86a7d0fa9d8f00cf24693601baf4a220759b.jpg}}
+
+Case 3: Person (High)
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/1e0f5891869559393bab33614cfee49e1cf4e42bc27c2dfaf8ab3161c0a2d949.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8696c80158517b32951fac43af3f2cb127e0d4e155da8aad3d49a7b0b9c2d8d0.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/31af5a5674c121d20e83ad346092be1e94a9ba6c9a3e20244bf09c719a6bf96f.jpg}}
+
+Case 4: Person (Low)
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c4623656fa6d5885386e080d4ae729b0ae54f460d452f17b38d4c0c3dd99de67.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6b29ca0abca54f3fc5cfc00a7aa3a27399510cb7a4f35279de8ef6756f92d934.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/9a0da5fff9226964c8a7bebb9c62831d6bf9b29c08a5c5c08de8fc2c5832fc0b.jpg}}
+
+Fig. 9. Planning results in the test cases, including trajectory,
+longitudinal velocity, longitudinal force, and steering angle.
+
+evasive maneuver. In case 4, where classification results were normal,
+the PUADM model performed similarly to the baseline model.
+
+The simulation results depicted in Fig. 9 indicate that the PUADM method
+is safer and more aligned with the expectations of human drivers.
+Generally, when the uncertainty is low, the vehicle's behavior is
+consistent with the standard decision-making method MPC-YOLO, whereas
+when uncertainty is high, the vehicle will take safer actions.
+Specifically, the ego vehicle employing MPC-YOLO could not evade at all
+in case 2 due to the initial false detection. It drove
+
+directly past the pedestrian near the lane's centerline, which is
+extremely dangerous. Despite false detection, the ego vehicle utilizing
+PUADM completed the entire evasive maneuver due to the high level of
+uncertainty. Whether or not this method will result in overly cautious
+trajectory planning is dependent on whether or not the perception
+algorithm frequently produces high-level uncertain results. In addition,
+Moreover, it is related to the configuration of uncertainty thresholds
+and the performance of the perceptual module.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2f40b6c3870be844c64bc5823144900323de83c6add5b0f6eb3788bb3da8b90c.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a920c0052870c941466db70c137d458909a41e24f268971fce9b1944a6a11618.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  PeSOTIF-Environment-Illumination-Natural/Handcraft
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a6aefdffcc83c0705869eb755ff29f10bd1f2a6d6792ea80515ee1672b2f8b19.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/72eb0c9b17402b808f7ad08c351535c5e7ec8c8443faffc847570e86fd60c7d6.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  PeSOTIF-Environment-Rain-Natural/Handcraft
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/35f27b3a2c47025df00f750909f732ed71956016bd82da1b1277c4a6299da18e.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/1ffc795f230e4cf610da1e24c77d509667f0b17eeac7819bbcb0416c5ded0893.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  PeSOTIF-Environment-Particulate/Snow-Natural
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/44c901f21bc801670765df2fc0afe5dacef6c1dbc3695d6daa031f19402462f7.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/16910712f1c80bb57fe9bfeffcc174f304566d9247043c7f4d064c4075484de9.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  PeSOTIF-Object-Uncommon/Common-Appearance
+\end{enumerate}
+
+Fig. 10. Perception results with entropy in key frames of some typical
+SOTIF scenarios in the PeSOTIF dataset. Objects with low, medium, and
+high entropy are labeled white, yellow, and red on the last line of the
+box information, respectively.
+
+\section{VI. CONCLUSION}\label{vi.-conclusion}
+
+This paper presented a systematic method for describing the overall
+SOTIF risk of AVs. A Self-Surveillance and Self-Adaption System was
+proposed to monitor, quantify, and mitigate the SOTIF risk. Then, a
+demonstration system was developed by estimating the uncertainty of
+YOLOv5 to monitor the perceptual risk, quantifying the uncertainty as
+SOTIF entropy, and mitigating the entropy via a Perceptual
+Uncertainty-Aware Decision-Making (PUADM) technique. Diverse perceptual
+SOTIF scenarios were evaluated to confirm the performance of the
+perception module. Afterward, Hardware-in-the-Loop (HIL) experiments
+were conducted to confirm the system's real-time performance and
+effectiveness. Experimental experiments demonstrate that the estimated
+perception SOTIF entropy is dependable and the PUADM method is safer
+than the baseline method without being too conservative.
+
+This paper quantified only the perception SOTIF entropy, disregarding
+the prediction SOTIF entropy and the planning SOTIF entropy, as well as
+the potential impact of prediction errors on planning in the
+demonstration. The system will become more complex if learning-based
+prediction and planning algorithms such as Long Short-Term Memory and
+Reinforcement Learning are considered. Future research on the overall
+SOTIF risk will focus on how to quantify the SOTIF entropy from
+learning-based prediction and planning algorithms and how to sort out
+the coupling relationship between them. Although the performance of the
+perception module and the PUADM method has been verified through
+simulation experiments on the Apollo platform and the HIL platform,
+respectively, this system has not been exposed to the actual perceptual
+SOTIF scenarios. The Self-Surveillance and Self-Adaption System will be
+deployed to an autonomous truck to conduct field experiments to verify
+its performance soon after.
+
+\section{APPENDIX}\label{appendix}
+
+Fig. 10 shows some perception results of the probabilistic object
+detector based on YOLOv5 and Deep Ensembles on the PeSOTIF dataset.
+Although the truck with a strange appearance in (d) is correctly
+classified, it is meaningful to output high entropy.
+
+\section{REFERENCES}\label{references}
+
+{[}1{]} International Standardization Organization ``Road
+Vehicles-Safety of the Intended Functionality: ISO DIS '' Geneva: ISO .
+
+{[}2{]} International Standardization Organization ``Road
+Vehicles-Functional Safety: ISO : '' Geneva: ISO .
+
+{[}3{]} California Department of Motor Vehicles. Disengagement reports.
+{[}Onlin e{]}. Available:
+https://www.dmv.ca.gov/portal/vehicle-industry-services/au
+tonomous-vehicles/
+
+{[}4{]} National Highway Traffic Safety Administration. (Jan.~2017).
+PE16007. T esla Crash Preliminary Evaluation Report. {[}Online{]}.
+Available: https://stat
+ic.nhtsa.gov/odi/inv/2016/INCLA-PE16007-7876.PDF.
+
+{[}5{]} National Transportation Safety Board. (Mar.~2018). Preliminary
+report hig hway: HWY18MH010. Highway Accident Report Collision Between
+Veh icle Controlled by Developmental Automated Driving System and
+Pedestr ian Tempe, Arizona. {[}Online{]}. Available:
+https://www.ntsb.gov/investigati
+ons/AccidentReports/Reports/HAR1903.pdf.
+
+{[}6{]} X. Wu H. Meng X. Xing and J. hen ``Edge Test Case Generation of
+A utomatic Driving System '' Journal of Tongji University (Natural
+Science), no. 46, 2018, pp.~111-115.
+
+{[}7{]} A. Huang X. Xing T. Zhou and J. hen ``A Safety Analysis and
+Verific ation Framework for Autonomous Vehicles Based on the
+Identification of Triggering Events '' No.~-01-5010. SAE Technical
+Paper, 2021.
+
+{[}8{]} I. Colwell, B. Phan, S. Saleem, R. Salay, and K, Czarnecki, ``An
+automate d vehicle safety concept based on runtime restriction of the
+operational de sign domain '' in 2018 IEEE Intelligent Vehicles
+Symposium (IV). IEEE, 2 018, pp.~1910-1917.
+
+{[}9{]} A. Reschka, J. R. Böhmer, T. Nothdurft, P. Hecker, B. Lichte,
+and M. Ma urer ``A surveillance and safety system based on performance
+criteria and functional degradation for an autonomous vehicle '' in 2012
+15th Internati onal IEEE Conference on Intelligent Transportation
+Systems. IEEE, 2012, pp.~237-242.
+
+{[}10{]} Q. M. Rahman N. Sunderhauf and F. Dayou ``Per-frame mAP
+predicti on for continuous performance monitoring of object detection
+during depl oyment '' in Proceedings of the IEEE/CVF Winter Conference
+on Applicat ions of Computer Vision. IEEE, 2021, pp.~152-160.
+
+{[}11{]}A. Kendall and Y. Gal ``What uncertainties do we need in
+bayesian deep learning for computer vision?'' Advances in neural
+information processing systems, 30, 2017.
+
+{[}12{]}K. zarnecki and R. Salay ``Towards a framework to manage
+perceptual uncertainty for safe automated driving '' in International
+Conference on C omputer Safety, Reliability, and Security, Springer,
+Cham, Sep.~2018, pp.~439-445.
+
+{[}13{]}D. Feng, A. Harakeh S. L. Waslander and K. Dietmaver ``A review
+and comparative study on probabilistic object detection in autonomous
+drivin g '' in IEEE Transactions on Intelligent Transportation Systems,
+2021.
+
+{[}14{]}J. Mena, O. Pujol, and J. Vitrià ``A Survey on Uncertainty
+Estimation in D eep Learning Classification Systems from a Bayesian
+Perspective '' in AC M Computing Surveys (CSUR), vol.~54, no. 9,
+pp.~1-35, 2021.
+
+{[}15{]}D. J. MacKay ``A practical Bayesian framework for
+backpropagation net works '' in Neural computation, vol.~4, no. 3,
+pp.~448-472, 1992.
+
+{[}16{]}M. D. Hoffman D. M. lei . Wang and J. aisley ``Stochastic
+variation al inference '' in Journal of Machine Learning Research, 2013.
+
+{[}17{]}T. Chen, E. Fox, and . Guestrin ``Stochastic gradient
+hamiltonian monte carlo'' in international conference on machine
+learning, PMLR, Jun.~201 4, pp.~1683-1691.
+
+{[}18{]}Y. Gal and Z. Ghahramani ``Dropout as a bayesian approximation:
+Repre senting model uncertainty in deep learning '' in international
+conference o n machine learning, 2016, pp.~1050-1059.
+
+{[}19{]}Y. Gal and Z. Ghahramani ``A theoretically grounded application
+of drop out in recurrent neural networks '' in Advances in neural
+information proc essing systems, 2016, pp.~1019-1027.
+
+{[}20{]}Y. Gal J. Hron and A. Kendall `` oncrete dropout '' in Advances
+in neur al information processing systems, 2017, pp.~3581-3590.
+
+{[}21{]}T. Azevedo R. de Jong M. Mattina and . Ma i ``Stochastic-yolo:
+Effici ent probabilistic object detection under dataset shifts'' 2020,
+arXiv prepri nt arXiv:2009.02967.
+
+{[}22{]}L. eng H. Wang and J. Li ``Uncertainty Evaluation of Object
+Detection Algorithms for Autonomous Vehicles '' in Automotive
+Innovation, vol.~4, no. 3, pp.~241-252, 2021.
+
+{[}23{]}J. Mukhoti and Y. Gal ``Evaluating bayesian deep learning
+methods for s emantic segmentation '' arXiv preprint arXiv:1811.12709.
+
+{[}24{]}I. Os and and . Van Roy ``Bootstrapped thompson sampling and
+deep e xploration '' arXiv preprint arXiv:1507.00300.
+
+{[}25{]}B. Lakshminarayanan A. ritzel and . lundell ``Simple and
+scalable p redictive uncertainty estimation using deep ensembles '' in
+Advances in ne ural information processing systems, vol.~30, 2017.
+
+{[}26{]}A. Kleiner A. Talwalkar . Sarkar and M. Jordan ``The big data
+bootstra p '' arXiv preprint arXiv:1206.6415.
+
+{[}27{]}K. Doshi and Y. Yilmaz ``Road damage detection using deep
+ensemble le arning '' in 2020 IEEE International Conference on Big Data
+(Big Data), I EEE, Dec.~2020.
+
+{[}28{]}D. Miller, N. Sünderhauf, H. Zhang, D. Hall, and F. Dayou
+``Benchmark ing Sampling-based Probabilistic Object Detectors'' in CVPR
+Workshops, vol.~3, pp.~6, Jun.~2019.
+
+{[}29{]}S. hoi K. Lee S. Lim and S. Oh ``Uncertainty-aware learning from
+dem onstration using mixture density networks with sampling-free
+variance mo deling '' in 2018 IEEE International Conference on Robotics
+and Automat ion (ICRA), IEEE, pp.~6915-6922, May. 2018.
+
+{[}30{]}J. Choi, D. Chun, H. Kim and H. J. Lee ``Gaussian yolov3: An
+accurate a nd fast object detector using localization uncertainty for
+autonomous drivi
+
+ng '' in Proceedings of the IEEE/CVF International Conference on Compu
+ter Vision, pp.~502-511, 2019.
+
+{[}31{]}J. Mena, O. Pujol, and J. Vitrià ``Uncertainty-based rejection
+wrappers for black-box classifiers '' in IEEE Access, vol.~8,
+pp.~101721-101746, 2020.
+
+{[}32{]}J. Mena, O. Pujol, and J. Vitrià ``Dirichlet uncertainty
+wrappers for action able algorithm accuracy accountability and
+auditability '' arXiv prep rint arXiv:1912.12628.
+
+{[}33{]} . Sadowski and . aldi ``Neural network regression with Beta,
+Dirichle t, and Dirichlet-multinomial outputs '' .
+
+{[}34{]}A. Harakeh M. Smart and S. L. Waslander ``Bayesod: A bayesian
+approa ch for uncertainty estimation in deep object detectors '' in 2020
+IEEE Inter national Conference on Robotics and Automation (ICRA), IEEE,
+pp.~87-9 3, May. 2020.
+
+{[}35{]}A. Amini W. Schwarting A. Soleimany and D. Rus ``Deep evidential
+re gression '' in Advances in Neural Information Processing Systems,
+vol.~33, pp.~14927-14937, 2020.
+
+{[}36{]}J. Postels, F. Ferroni, H. Coskun, N. Navab, and F. Tom ari
+``Sampling-fr ee epistemic uncertainty estimation using approximated
+variance propagat ion '' in Proceedings of the IEEE/CVF International
+Conference on Comp uter Vision, pp.~2931-2940, 2019.
+
+{[}37{]}J. Gast and S. Roth ``Lightweight probabilistic deep networks ''
+in Procee dings of the IEEE Conference on Computer Vision and Pattern
+Recognitio n, pp.~3369-3378, 2018.
+
+{[}38{]}G. Kahn A. Villaflor V. ong . A eel and S. Levine
+``Uncertainty-aw are reinforcement learning for collision avoidance ''
+arXiv preprint arXiv:1702.01182.
+
+{[}39{]}B. Lütjens M. Everett and J. . How ``Safe reinforcement learning
+with model uncertainty estimates '' in 2019 International Conference on
+Roboti cs and Automation (ICRA), IEEE, pp.~8662-8668, May. 2019.
+
+{[}40{]}J. Wang, J. Wu and Y. Li ``The driving safety field based on
+driver--vehic le--road interactions '' in IEEE Transactions on
+Intelligent Transportation Systems, vol.~16, no. 4, pp.~2203-2214, 2015.
+
+{[}41{]}H. Wang Y. Huang A. Kha epour D. ao and . Lv ``Ethical
+decisionmaking platform in autonomous vehicles with lexicographic
+optimization based model predictive controller '' in IEEE transactions
+on vehicular tec hnology, vol.~69, no. 8, pp.~8164-8175, 2020.
+
+{[}42{]}H. Wang A. Kha epour D. ao and T. Liu ``Ethical decision making
+in a utonomous vehicles: Challenges and research progress '' in IEEE
+Intellige nt Transportation Systems Magazine, vol.~14, no. 1, 2022.
+
+{[}43{]}B. Ivanovic, K. H. Lee, P. Tokmakov, B. Wulfe, R. McAllister, A.
+Gaido n and M. avone ``Heterogeneous-agent trajectory forecasting
+incorporat ing class uncertainty '' arXiv preprint arXiv:2104.12446.
+
+{[}44{]}X. Tang K Yang H. Wang J. Wu Y. Qin W. Yu and D. ao ``Predicti
+on-Uncertainty-Aware Decision-Making for Autonomous Vehicles '' in IE EE
+Transactions on Intelligent Vehicles, 2022.
+
+{[}45{]}K. Rezaee . Yadmellat S. hamorro ``Motion Planning for Autonomou
+s Vehicles in the Presence of Uncertainty Using Reinforcement Learning
+'' in 2021 IEEE/RSJ International Conference on Intelligent Robots and
+Sys tems (IROS), IEEE, pp.~3506-3511, Oct.~2021.
+
+{[}46{]}H. Wang, Y. Huang, A. Khajepour, Y. Zhang, Y. Rasekhipour, and
+D. Ca o ``Crash mitigation in motion planning for autonomous vehicles ''
+in IEE E transactions on intelligent transportation systems, vol.~20,
+no. 9, pp.~33 13-3323, 2019.
+
+{[}47{]}D. Miller, F. Dayoub, M. Milford, and N. Sünderhauf ``Evaluating
+mergin g strategies for sampling-based uncertainty techniques in object
+detection '' in 2019 International Conference on Robotics and Automation
+(ICRA), IE EE, pp.~2348-2354, May. 2019.
+
+{[}48{]}Y. Gal ``Uncertainty in deep learning '' h.D dissertation
+niversity of ambridge, 2016.
+
+{[}49{]}S. ark K. Oh Y. Jeong and K. Yi ``Model predictive control-based
+faul t detection and reconstruction algorithm for longitudinal control
+of autono mous driving vehicle using multi-sliding mode observer '' in
+Microsystem Technologies, vol.~26, no. 1, pp.~239-264, 2020.
+
+{[}50{]}K. Yang X. Tang Y. Qin Y. Huang and H. u ``Comparative study of
+tr ajectory tracking control for automated vehicles via model predictive
+cont rol and robust H-infinity state feedback control '' in Chinese
+Journal of M echanical Engineering, vol.~34, no. 1, pp.~1-14, 2021.
+
+{[}51{]}D. Thuan ``Evolution of yolo algorithm and yolov5: the
+state-of-the-art ob ject detection algorithm '' .
+
+{[}52{]}F. Yu, W. Xian, Y. Chen, F. Liu, M. Liao, V. Madhavan, and T.
+Darrell, ``Bdd100k: A diverse driving video database with scalable
+annotation tooli ng '' arXiv preprint arXiv:1805.04687, vol.~2, no.5,
+pp.~6.
+
+{[}53{]}MarkDana. (2018). Realtime Cone Detection: Traffic Cone Dataset.
+{[}Onli ne{]}. Available:
+https://github.com/MarkDana/RealtimeConeDetection.
+
+{[}54{]}L. Peng. (2022). Perception SOTIF Dataset: PeSOTIF.
+{[}Online{]}. Availabl e: https://github.com/SOTIF-AVLab/PeSOTIF.
+
+{[}55{]}X. Wang. (2020). TensorRTx. {[}Online{]}. Available:
+https://github.com/wan g-xinyu/tensorrtx
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/60be97c26aa3e25c1ae911e26d9b9cb276008aabb3f90918233626dbaea1c8bf.jpg}}
+
+Liang Peng received the B.Eng. degree in Vehicle Engineering from the
+School of Vehicle and Mobility of Tsinghua University, Beijing, China,
+in 2020. He is currently working toward a Ph.D.~degree in Vehicle
+Engineering at Tsinghua University. He is a member of the Tsinghua
+Intelligent Vehicle Design And Safety (IVDAS) Research Institute and is
+
+supervised by Prof.~Jun Li and Hong Wang. His research interests include
+the evaluation and uncertainty analysis of perceptual algorithms and the
+safety of autonomous driving vehicles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/57b83ccbecf92888af49ee620d5e8d0f352c50a74535d98a070dcc22b2f39ae3.jpg}}
+
+Boqi Li received the B.S. degree in mechanical engineering from the
+University of Illinois Urbana-- Champaign, Champaign, IL, USA, in 2015,
+and the M.S. degree in mechanical engineering from Stanford University,
+Stanford, CA, USA, in 2017. He is currently pursuing the Ph.D.~degree in
+mechanical engineering with the University of Michigan, Ann Arbor, MI,
+USA.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c35c71f00e4bd34fe0ef6081381549dd1af67cf7796e91d4508103f157929b42.jpg}}
+
+Wenhao Yu is currently a research associate at school of Vehicle and
+mobility with Tsinghua University. He received his Ph.D.~degree in
+Jiangsu University in China at 2020. His research focuses on the
+decision-making, path planning and following control of autonomous
+vehicles,Model Predictive Control and Safety of The Intended
+Functionality of autonomous vehicles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/96363cb5d092273fdd1a92113a7e0dc6a7fb001b1492a947a5d3322b310af292.jpg}}
+
+Kai Yang is currently pursuing a Ph.D.~degree in the Department of
+Automotive Engineering, Chongqing University, Chongqing, China. He
+received a B.E. degree in vehicle engineering from the Wuhan University
+of Technology in 2018. He researches as a Joint Ph.D.~Student in School
+of Vehicle and Mobility, Tsinghua University, Beijing, China. His
+research
+
+interests focus on motion prediction and decision-making of autonomous
+vehicles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4831cbbb84c22225e76c59b2c7f20d110279c8493b3bb57729a9a3633c0cb563.jpg}}
+
+Wenbo Shao received his B.E. degree in vehicle engineering from Tsinghua
+University, Beijing, China, in 2019. He is currently working toward a
+Ph.D.~degree in Mechanical Engineering at Tsinghua University. He is a
+member of the Tsinghua Intelligent Vehicle Design And Safety Research
+Institute (IVDAS) and is supervised by Professor Jun Li and
+
+Associate Research Professor Hong Wang. His research interests include
+safety of the intended functionality of autonomous driving, prediction,
+decision-making, uncertainty theory, and applications.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/bf0105a55edb2941f99885c310cc8579aaeb2cff009506209188a307a986c18a.jpg}}
+
+Hong Wang (Member, IEEE) is currently a Research Associate of Mechanical
+and Mechatronics Engineering with the University of Waterloo. She
+received her Ph.D.~degree in Beijing Institute of Technology in China in
+2015. Her research focuses on the path planning control and
+
+ethical decision making for autonomous vehicles and component sizing,
+modeling of hybrid powertrains and power management control strategies
+design for Hybrid electric vehicles; intelligent control theory and
+application.
+
++86 18611819756
+
+hong\_wang@tsinghua.edu.cn
+
+\end{document}

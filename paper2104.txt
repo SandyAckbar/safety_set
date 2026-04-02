@@ -1,0 +1,725 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Real-time safety assessment of trajectories for autonomous
+driving}\label{real-time-safety-assessment-of-trajectories-for-autonomous-driving}
+
+Hoang Tung Dinh1, Danilo Romano1, Patrick Abrah˜ao Menani1, Victor
+Vaquero \(^ { 1 }\) , Quentin De Clercq1, Ramanujan Venkatadri \(^ 2\) ,
+Nelson Quintana2, and Mario Torres1
+
+1 IVEX NV
+
+info@ivex.ai
+
+2 Infineon Technologies AG
+
+\{Ramanujan.Venkatadri, Nelson.Quintana\}@infineon.com
+
+Abstract. Autonomous vehicles (AVs) must always have a safe motion to
+guarantee that they are not causing any accidents. In an AV system, the
+motion of the vehicle is represented as a trajectory. A trajectory
+planning component is responsible to compute such a trajectory at
+run-time, taking into account the perception information about the
+environment, the dynamics of the vehicles, the predicted future states
+of other road users and a number of safety aspects.
+
+Due to the enormous amount of information to be considered, trajectory
+planning algorithms are complex, which makes it non-trivial to guarantee
+the safety of all planned trajectories. In this way, it is necessary to
+have an extra component to assess the safety of the planned trajectories
+at run-time. Such trajectory safety assessment component gives a diverse
+observation on the safety of AV trajectories and ensures that the AV
+only follows safe trajectories. We use the term trajectory checker to
+refer to the trajectory safety assessment component. The trajectory
+checker must evaluate planned trajectories against various safety rules,
+taking into account a large number of possibilities, including the
+worst-case behavior of other traffic participants. This must be done
+while guaranteeing hard real-time performance since the safety
+assessment is carried out while the vehicle is moving and in constant
+interaction with the environment. In this paper, we present a prototype
+of the trajectory checker we have developed at IVEX. We show how our
+approach works smoothly and accomplishes real-time constraints embedded
+in an Infineon AURIX™TC397 automotive platform. Finally, we measure the
+performance of our trajectory checker prototype against a set of
+NCAPS-inspired scenarios.
+
+\section{1 Introduction}\label{introduction}
+
+Safety is crucial for autonomous driving. To achieve safety, an
+autonomous vehicle (AV) must guarantee that its trajectories never cause
+any accident. Nevertheless, trajectory planning is a complex problem.
+The trajectory planning component of an AV must take into account an
+enormous amount of information to compute a trajectory, such as the
+perception information about the
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/af1bd80fbdb11e47b665f8dd81547acc6d1776f9212caa2d7341fb29ad9b5156.jpg}}
+
+Fig. 1. An example architecture of autonomous vehicles with the
+trajectory checker integrated. The trajectory checker receives candidate
+trajectories from the trajectory planning components, assesses whether
+they violate any safety rules and sends the results to the risk analyzer
+component.
+
+environment, the dynamics of the AV, the predicted future states of
+other road users, the accomplishment of traffic and safety rules, etc.
+At the same time, the trajectory planning component must guarantee a low
+computation time so that it can be used at run-time.
+
+Due to the complexity of the problem, trajectory planning algorithms are
+complex with many different steps and techniques integrated, making it
+nontrivial to guarantee the safety of all planned trajectories. For an
+overview of the state of the art in trajectory planning algorithms for
+AV, we refer to {[}1, 2{]}.
+
+To ensure that an AV will only follow safe trajectories, we propose an
+additional component to assess the safety of planned trajectories. We
+call such component a trajectory checker, and it is responsible for
+evaluating whether the planned trajectories satisfy a set of predefined
+safety rules or not. Figure 1 shows how a trajectory checker is
+integrated into the general architecture of an AV.
+
+At each decision-making cycle, the trajectory planning component
+receives information from the perception component and computes one or
+several candidate trajectories. The trajectories are then sent to the
+trajectory checker, which assesses the safety of the candidate
+trajectories against a set of formalized rules. The safety assessment
+results are next sent to the risk analyzer component, which computes and
+weights the risk of each trajectory. Based on the computed risk of each
+trajectory, the decider component makes a decision on which trajectory
+the AV should follow. If no candidate trajectory is safe enough to
+follow, the decider will select an emergency maneuver trajectory from a
+predefined trajectory library. The selected trajectory is then sent to
+the control component, which in turn interacts with the actuators of the
+AV.
+
+The trajectory checker is a crucial component in an AV. It allows
+different safety rules to be formalized transparently, providing an
+overview of the safety rules that the AV must respect. At the same time,
+the trajectory checker provides a hard real-time guarantee on the
+computation time.
+
+In this paper, we present the first prototype of the trajectory checker
+that we have developed at IVEX. Since safety rules are often written in
+natural languages which can be ambiguous, we additionally formalize the
+safety rules using our
+
+proprietary formal language. To make sure that the formal specification
+of the rules is correct before deploying them, its consistency is
+checked on an iterative process by our solver, the IVEX's solver. If the
+formalized rules are found to be inconsistent, the solver reports the
+conflict situations in which there exists no behavior of the AV that
+could satisfy the safety rules. Finally, once the specification is
+validated as consistent, the IVEX solver generates a
+correct-byconstruction safety policy in C++, which is the core of our
+trajectory checker. The trajectory checker can be then deployed and
+executed on an embedded computer such as the Infineon AURIX™TC397
+automotive platform to assess the safety of trajectories at real-time.
+
+The trajectory checker prototype has rules of the same nature as the
+safety rules from the Responsibility-Sensitive Safety paper {[}3{]} from
+Mobileye. It also consists of several additional safety rules defined by
+IVEX internally. Note that, rules from different resources such as OEMs
+or safety authorities can be integrated easily into our trajectory
+checker thanks to the use of IVEX's toolchain during the development.
+
+We benchmark the trajectory checker on a set of scenarios inspired by
+the European New Car Assessment Programme (EuroNCAP) scenarios. We
+evaluate the computation performance of the trajectory checker on an
+Infineon AU-RIX™platform with respect to different trajectory lengths,
+different numbers of trajectories and different numbers of obstacles.
+The results show the feasibility of our trajectory checker prototype and
+its ability to guarantee the hard real-time constraint.
+
+This paper is organized as follows. Section 2 presents a typical
+architecture of a trajectory checker integrated on an AV. Section 3
+describes the development process of our trajectory checker, which is
+evaluated in Section 4. Finally, Section 5 draws conclusions.
+
+\section{2 Trajectory checker}\label{trajectory-checker}
+
+We define a trajectory as a list of desired future states of the AV,
+named trajectory points, through a fixed horizon, for example, 5
+seconds. To check the
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6e8370a1afceb2edfe34ebd38dd2e4b61a530865b3046224bd42b72b4ea71941.jpg}}
+
+Fig. 2. The software architecture of the trajectory checker with 4
+modules. The input of the trajectory checker includes perception
+information and candidate trajectories. The output of the trajectory
+checker is a list of violations, if there is any, at each trajectory
+point.
+
+safety of a trajectory, along with the generated trajectory points of
+candidate trajectories, our trajectory checker receives, possibly
+redundant, perception information on the state of surrounding objects.
+As output, we obtain a list of safety violations at each trajectory
+point. Figure 2 illustrates the proposed software architecture of the
+trajectory checker.
+
+To perform safety checks on each trajectory point, our trajectory
+checker firstly predicts the future states of each surrounding obstacle.
+We perform this using a specific kinematic prediction module. Given a
+future time associated to a trajectory point, our kinematic prediction
+module computes, for each obstacle, all the possible states based on a
+set of assumptions about their worst-case behaviors.
+
+Following Figure 2, in the next step both the predicted states of
+obstacles and the checked trajectory are discretized to semantically
+meaningful information by the monitor module. The discrete information
+is then used by the safety policy module which contains all the encoded
+safety rules. Based on its inputs and safety rules, this module decides
+which motion constraints must be respected by each trajectory point.
+Finally, given the motion constraints provided by the safety policy, the
+constraint validator module checks which ones are violated by the
+trajectory points, outputing them as violations.
+
+\section{3 Safety policy}\label{safety-policy}
+
+At the heart of the trajectory checker is a safety policy. At run-time,
+the safety policy decides which motion constraints a trajectory must
+satisfy given the current situation. Developing a safety policy is
+non-trivial. On one hand, it needs to take into account many possible
+situations that might occur. On the other hand, it needs to correctly
+enable motion constraints per situation concerning the safety rules.
+
+In this section, we describe the development process of a safety policy
+starting from a set of safety rules written in natural languages, as
+illustrated in Figure
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/90627181d7758922ec39a51384c0b8ea7d857c69b2a4e771b8494ca335b8006b.jpg}}
+
+Fig. 3. Safety policy development process. The process is iterative and
+makes use of IVEX's formal language and IVEX's solver. The input of the
+process is a set of safety rules in natural languages. The output of the
+process is a generated safety policy in programming languages, for
+example, C++.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  To guarantee the correct implementation of the safety policy, we use
+  different formal approaches in this development process.
+\end{enumerate}
+
+First, given a set of safety rules defined in natural languages, we
+formalize them using a formal language developed at IVEX. The formal
+safety specification is then checked for consistency by IVEX's solver.
+If the safety specification is found to be inconsistent, the situations
+in which any inconsistency happens are reported to the developers, so
+that they can inspect and correct the safety rules. Once the safety
+specification is consistent, the IVEX's solver generates a
+correctby-construction safety policy in C++.
+
+IVEX's formal language is based on first-order logic, which is
+declarative. This is a fundamental aspect of the approach and makes the
+specification of safety rules more manageable and adaptable. Our formal
+language represents the capability of the AV systems by using a specific
+construct named action. The environment and the internal states of the
+AV are represented by a set of discrete state variables. The language
+allows the formalization of safety rules as goals based on the value of
+the discrete state variables and the actions. It also allows the
+specification of the preconditions and the expected effects of each
+action, as well as mutual exclusive constraints among actions. Safety
+rules can be prioritized in the language as well as can be enforced in
+parallel. More details on the formal language and a concrete safety
+model will be published in a follow-up paper.
+
+IVEX's solver uses advanced techniques in formal verification and
+artificial intelligence such as automated planning, constraint
+satisfaction and model checking to inspect the consistency of a safety
+specification. Consistency means that there exists no situation in which
+two safety rules are in conflict so that no action can be taken to avoid
+a safety violation. For example, if one safety rule requires the vehicle
+to change to the left lane while another safety rule requires the
+vehicle to change to the right lane, it is impossible for the autonomous
+vehicle to satisfy both safety rules at the same time. If there exists a
+situation, the safety specification is inconsistent. It means that there
+is a mistake in the specified safety rules to be revised by the safety
+engineers.
+
+Once the safety specification is validated as consistent, the IVEX's
+solver generates a safety policy in the C++ programming language. The
+generated safety policy is guaranteed to be correct-by-construction with
+respect to the formalized safety rules. IVEX's solver also uses advanced
+techniques such as logic minimization to optimize the computational
+performance of the safety policy.
+
+The safety policy is a tree-like data structure with a know maximum
+depth, which is critical for guaranteeing the hard real-time execution
+requirement. As input to any safety policy, we have the values of the
+discrete state variables provided by the monitor module. The safety
+policy then maps each possible situation, defined in terms of its
+inputs, to a set of safety constraints to be respected by the
+trajectory.
+
+\section{4 Kinematic prediction}\label{kinematic-prediction}
+
+To assess the safety of a trajectory, the future states of all the
+surrounding objects must be predicted. We use a conservative approach to
+compute the possible future states of these objects based on assumptions
+on their worst-case behavior. As a non-limiting example, the current
+prototype includes the following assumptions:
+
+-- The maximum and minimum longitudinal velocity
+
+-- The maximum and minimum lateral velocity
+
+-- The maximum acceleration
+
+-- The maximum braking deacceleration
+
+Given the assumptions and the current state of each object, the
+kinematic prediction module computes its future worst-case position and
+velocity. The information is then used by the safety policy to decide
+which safety constraints must be respected by the trajectory.
+
+\section{5 Validation and
+benchmarking}\label{validation-and-benchmarking}
+
+We execute the developed trajectory checker on the Infineon AURIX™TC3971
+automotive platform to validate, measure and benchmark its performance.
+The AURIX™TC397 is a high-performance and safety microcontroller
+specifically suitable for automotive applications. We benchmark the
+execution of the trajectory checker against 24 scenarios created based
+on the EuroNCAP scenarios. These benchmarking scenarios include a
+variety of safety-critical traffic situations such as cut-in, cut-out,
+sudden stop and traffic jam.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f3c15b7181c5aae9e5de576418d17a2bf9c1be518ba4301cb3761c6a855bbd2e.jpg}}
+
+Fig. 4. Experiment setup. The trajectory checker is executed on the
+AURIX™TC397 Application kit together with other libraries for
+communication. The Carla simulator runs on a Windows PC and communicates
+with the AURIX™kit via an Ethernet connection.
+
+\section{5.1 Experiment setup.}\label{experiment-setup.}
+
+Figure 4 describes our experiment setup. The testing scenarios are run
+by the Carla {[}4{]} simulator on a Windows PC. The trajectory checker
+is running on the AURIX™TC397 application kit. The Windows PC and the
+AURIX™application kit communicates via an ethernet connection. We use
+Google's Protobuf as the message exchange format between the Windows PC
+and the AURIX™application kit.
+
+There are four software components running on the AURIX™application kit,
+including FreeRTOS - an operating system, LWIP - a driver for
+lightweight IP communication, NanoPb - a library to serialize and
+deserialize Protobuf messages and the trajectory checker. All software
+components run on a single core (cpu0) of the AURIX™application kit and
+are compiled by the Hightec compiler version v4.9.3.0.
+
+We use as ground-truth the perception and localization data provided by
+Carla. Every 100 milliseconds, this ground-truth information from Carla,
+as well as the future trajectory of the AV, are sent from the Windows PC
+to the AU-RIX™application kit as a Protobuf message. After the
+application kit receives the data, the received Protobuf message is
+decoded and the trajectory checker is invoked to perform the safety
+assessment. Once the results are ready, they are sent back to the
+Windows PC for visualization and data collection.
+
+\section{5.2 Scenario description}\label{scenario-description}
+
+The scenarios in our testing set are inspired by the NCAPS scenarios. We
+specify them in OpenSCENARIO format and are executed in the Carla
+simulator. All the scenarios take place in a straight road with four
+lanes, numbered from 0 to 3 from right to left This default setting was
+chosen to resemble highway driving conditions. We now explain the
+details of some scenarios.
+
+\section{-- Cut-in}\label{cut-in}
+
+This scenario is designed to validate the predictive capability of the
+trajectory checker. In this scenario, two vehicles are involved: the ego
+vehicle and a guest vehicle. At the beginning of the scenario, the ego
+vehicle is driving along lane 2, while the guest vehicle is driving on
+lane 3. During the scenario execution, the guest vehicle suddenly moves
+to the lane of the ego vehicle, generating the cut-in situation. Three
+different scenario variants are considered based on the distance between
+the ego vehicle and the guest vehicle at the cut-in moment.
+
+\section{-- Cut-out}\label{cut-out}
+
+This scenario is designed to validate longitudinal velocity and
+acceleration safety rules of the trajectory checker. In this scenario
+three vehicles are involved: the ego vehicle, a moving guest vehicle and
+a stopped guest vehicle. At the beginning of the scenario, all the
+vehicles are on lane 2. The moving guest vehicle is in between the
+stopped vehicle and the ego vehicle. During the scenario execution, the
+ego vehicle and the moving guest vehicle drive
+
+towards the stopped vehicle. When the guest moving vehicle approaches
+the stopped vehicle, it suddenly changes its lane to avoid the stopped
+vehicle. Three different scenarios are considered based on the distance
+between the moving guest vehicle and the stopped vehicle at the moment
+the moving vehicle changes lane.
+
+\section{-- Traffic jam}\label{traffic-jam}
+
+This scenario is designed as a stress test for measuring how the
+trajectory checker scales with the number of objects. In this scenario,
+31 vehicles are involved: the ego vehicle and 30 guest vehicles. At the
+beginning of the scenario, the ego vehicle is driving along lane 2 and
+all the vehicles are distributed over the remaining lanes. During
+scenario execution, all the vehicles move straight-forward. At a
+specific moment, one guest vehicle changes from lane 1 towards lane 2,
+ending up just in front of the ego vehicle. This scenario is similar to
+the cut-in scenarios but the ego vehicle will need to consider a larger
+number of guest vehicles in the scene.
+
+\section{-- Lane change due to
+obstacles}\label{lane-change-due-to-obstacles}
+
+This scenario is designed to validate lateral velocity and acceleration
+safety rules of the trajectory checker. In this scenario two vehicles
+are involved: the ego vehicle and a stopped guest vehicle. At the
+beginning of the scenario, the two vehicles are both on lane 2. The
+stopped vehicle is in front of the ego vehicle. During the scenario
+execution, the ego vehicle starts approaching the stopped vehicle. The
+ego vehicle needs to perform a lane change to avoid the stopped vehicle.
+
+\section{-- Double cut-in}\label{double-cut-in}
+
+This scenario is designed to validate the trajectory checker when two
+dangerous maneuvers happen at the same time. In this scenario, three
+vehicles are involved: the ego vehicle and two moving guest vehicles. At
+the beginning of the scenario, the ego vehicle is driving along lane 2,
+while the other two vehicles are on lanes 1 and 3, respectively. During
+the scenario execution, the ego vehicle drives straightforward. At a
+specific moment, both the two guest vehicles change to the ego vehicle's
+lane at the same time.
+
+\section{5.3 Benchmarking results}\label{benchmarking-results}
+
+We measure the computation time of the trajectory checker against
+different input sizes, defined in terms of the length of the trajectory
+and the number of the objects. We only measure the time that the
+trajectory checker is invoked, not accounting for the communication and
+the message serialization/deserialization times.
+
+Figure 5 presents the computation time of the trajectory checker for a
+single trajectory. The results show that the computation time of the
+trajectory checker increases linearly with respect to the number of
+obstacles. When dealing with one-second trajectories, the trajectory
+checker can perform a safety assessment in situations with 30 obstacles
+in around 15 milliseconds. For two-second trajectories, the computation
+time when there are 30 obstacles increases to about 20
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f14d5b467a7c56c5c96d03464fd9ca2eae8e37647502939a1d33f0044e734d82.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/374ae1cd469ca7053ae9f19c6250644d20b0f256dc711eea0080eaf9bb0d3c9f.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/8d50e4bbefd8dfa7956c83d8cd79df68b49bf40ce02c1947fb4288d714173f6a.jpg}}
+
+Fig. 5. The computation time of the trajectory checker on IVEX's
+scenarios.
+
+milliseconds. Finally, it can be observed that for a five-second
+trajectory and 30 obstacles, it takes less than 40 milliseconds for the
+trajectory checker to perform the safety assessment.
+
+Additionally, we also benchmark the performance of the trajectory
+checker with respect to multiple possible trajectories. As the Carla
+simulator provides only one trajectory for the simulated AV, instead of
+performing checks on different trajectories, we configure the trajectory
+checker to analyze the input trajectory multiple times in a sequential
+manner. From Figure 6, it can be seen that, in situations with 5
+obstacles, the trajectory checker can perform 10 trajectory safety
+checks in less than 40 milliseconds.
+
+Notice that, since the trajectory checker is executed together with
+FreeRTOS, LWIP and NanoPb on a single CPU, it could be the case that the
+execution of those libraries increases the computation time of the
+trajectory checker.
+
+\section{5.4 Safety assessment
+examples}\label{safety-assessment-examples}
+
+We now present two different safety assessment examples with results
+reported by the trajectory checker.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/73aba3221f08db6d0f8da1d0d158dcbdd69d3f48b8c2881f4f91835da2e8403f.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/1af3f68f642dc31a9a30202ba5c8b4ea66d93435d6051762bda8a91839d36b9f.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3bbaec27062bfc3c32db0b94ec6e4442e671be48dcef9b1523aa15b752f7988e.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/131e967ee136170ccb2fb9c5babd1307f655f67473a195430ce5e074244a5b68.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4961ae0107af5ebfb062e33c2f4a01aefd7d2943822f8236113402c241ace8d7.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/40f67b938e255420f1d75ea810b8eba7ecceea9b8457c12c6b146027980c48fa.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/5125a0f0cd34cafaa9193d5876bb1f05cdac55936667fcd15f43c252d9216fbf.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/179b0de1369aff61ede4fdc8ad63422bb7cf59968ddd6c7409b12c9bd531b6ab.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6e0a1d35d340758c060fd48d805c2a7e09c40c5860e749cf2697ba6333c81fa2.jpg}}
+
+Fig. 6. The computation time of the trajectory checker with respect to
+multiple trajectories.
+
+Overtake and cut-in example analysis: Our first example consists of two
+vehicles, the ego vehicle and a guest vehicle. In this scenario, the
+guest vehicle overtakes from the right and cuts-in the ego vehicle at a
+short distance, which poses a dangerous situation. Figure 7 illustrates
+the safety assessment results in this scenario.
+
+In Situation 1 at timestamp 4.1s, the guest vehicle is on the right of
+the ego vehicle. At this timestamp, the trajectory checker foresees that
+there might be a safety violation after 2.5 seconds on the trajectory of
+the ego vehicle if the guest vehicle performs the worst-case behavior,
+that is, cutting in and then braking strongly. Due to that possibility,
+the ego vehicle should be cautious. However, the current situation is
+still safe and no specific actions are required.
+
+Situation 2 occurs at timestamp 9.0s. Here, based on the kinematic state
+of the guest vehicle, the trajectory checker predicts that it will
+create a cut-in situation in front of the ego vehicle. The ego vehicle
+must be extremely cautious as there might be a safety violation in the
+next 1.1s if it keeps following the current trajectory and the guest
+vehicle brakes after cutting in.
+
+In Situation 3 at timestamp 9.1s, the guest vehicle makes the predicted
+aggressive move. The trajectory checker observes that if the ego vehicle
+keeps its
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/0da81958ea524e6dd19e3025fce149f9b37ea22cd086dfc811016721dfd8575a.jpg}}
+
+Situation 1 - Timestamp 4.1s
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e023b3afe4496bfe22a78c53ebcf7091f84b5a7df8d9be47f86a13410eb6d074.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/9782e6490c14fe11a4308426361dbfd52994a936c5222e7f2b9a0d2e444997c1.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3d4d390c0f4d1b750ad65e9eb37815ae3cf78f461b3cd1d97b6336c37d207db4.jpg}}
+
+Situation 2 - Timestamp 9.0s
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/e8620fe08cfd3733a7938919d79d89273a12ce91efefbf2bf9b8548bd8217683.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/57fb3beb7763f61bc462384bb0db433bd04df6f26e82a554152b5fb4b1ef7234.jpg}}
+
+Situation 3 - Timestamp 9.1s
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/bcf6f8f49064c519f3a3764ec5e9e0167a363d79d3e5d5217d2f21359f6c7f3a.jpg}}
+
+Situation 4 - Timestamp 9.3s
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/723a1a3d349e8cd7f78da1bb9e648a2df84dd2c36a1205bf0eb9a7e36f9feafe.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7518b1dbb581c26d3b2b2d01ded880f539dcca836d45f4a0e303c32ff903402c.jpg}}
+
+Situation 5 - Timestamp 10.0s
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f63cbcbc3f5c34a6aa64123613dac701098f861c244a862b4a5047b59526f162.jpg}}
+
+Situation 6 - Timestamp 10.5s
+
+Fig. 7. Safety assessment results in a cut-in scenario.
+
+current trajectory, it will need to perform a hard brake by about
+\(- 3 . 7 m / s ^ { 2 }\) in the next 0.2 seconds, which is critical.
+
+In Situation 4 at timestamp 9.3s, since the ego vehicle keeps following
+the current trajectory, without performing the observed needed brake,
+the trajectory checker reports that a safety constraint is violated.
+According to the safety policy, at this time, the ego vehicle should
+brake by at least \(- 3 . 6 4 m / s ^ { 2 }\) but it does not.
+
+The closer the ego vehicle gets to the guest vehicle, the higher the
+braking threshold that the trajectory checker reports. In this way, in
+Situation 5 at timestamp 10.0s, the ego vehicle is meant to brake by at
+least \(- 5 . 0 8 m / s ^ { 2 }\) to not violate the safety rule. Since
+the ego vehicle does not brake more than that threshold, another
+violation is reported.
+
+In this scenario, luckily, after cutting in the ego vehicle, the guest
+vehicle increases its speed. At timestamp 10.5s, the trajectory checker
+reports that given the current speed of the guest vehicle, there is no
+further braking requirement for the ego vehicle. However, a collision
+could have occurred if the guest vehicle did not speed up and the ego
+vehicle did not brake as required by the trajectory checker.
+
+Overtake and double cut-in example analysis: We additionally demonstrate
+our trajectory checker results in a scenario with three vehicles,
+accounting for the ego vehicle and two guest vehicles. In this scenario,
+both guest vehicles overtake and cut in the ego vehicle at short
+distances. This poses a dangerous situation as the ego vehicle needs to
+react to two dangerous maneuvers simultaneously. Figure 8 illustrates
+the safety assessment results in this scenario.
+
+Initially, the two guest vehicles are respectively on the left and on
+the right lane of the ego vehicle. In Situation 1 (timestamp 2.725s),
+the trajectory checker predicts that there might be a safety violation
+on the trajectory of the ego
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d170b2e69becf0f2702e956c5dc3d075863df96936e2739bcaf2c8045ca98aeb.jpg}}
+
+Situation 1- Timestamp 2.725
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/812220c484946acfcf7b4000ed5694991576d43b54a4d6f2614f02ba304c3d06.jpg}}
+
+Situation 2- Timestamp 7.725
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/69699cf6b7c029a7e367111bb0993dea4248cea327c94844dd45974b6834806d.jpg}}
+
+Situation 3-Timestamp 9.825
+
+Fig. 8. The safety assessment results in a two-vehicle scenario.
+
+vehicle in 2.4 seconds if the guest vehicle on the right lane performs
+the worstcase behavior, which is cutting-in and then braking strongly.
+Due to that, the ego vehicle must be cautious, although it still has
+time to react.
+
+In Situation 2 (timestamp 7.725s), a potential safety violation after
+2.9 seconds is predicted on the trajectory of the ego vehicle if the
+vehicle on the right lane cuts in and then brakes strongly. In addition,
+a second safety violation is predicted to happen in 3.3 seconds if the
+vehicle on the left lane also performs the same dangerous maneuver.
+Although the ego vehicle needs to take into account the behavior of
+multiple guest vehicles at the same time, it is still safe and no
+actions are required.
+
+In Situation 3 (timestamp 9.825s), the trajectory checker shows no
+violation since the ego vehicle decided to decrease its speed. The
+trajectory of the ego vehicle is now considered safe, regardless of all
+possible future behaviors of the guest vehicles. The lateral distances
+between the ego vehicle and the guest vehicles decreased rapidly over
+time and this induced the ego vehicle to brake so that avoiding possible
+collisions. In the case in which the ego vehicle would not have
+decelerated, the trajectory checker would have shown clearly the unsafe
+behavior and would have suggested the ego vehicle slow down.
+
+\section{6 Conclusions}\label{conclusions}
+
+In this paper we have demonstrated the IVEX prototype development of a
+trajectory checker, together with its benchmarking results on the
+Infineon AU-RIX™TC397 platform. We have also shown and analyzed the
+safety assessment results reported by the prototype in two different
+scenarios.
+
+The prototype is developed using many advanced techniques to guarantee
+the correctness of the embedded software. The validation results show
+the feasibility of executing the prototype on the AURIX™TC397
+microcontroller. We show that the trajectory checker can assess the
+safety of a 5-second trajectory in situations with 30 obstacles within
+less than 40 milliseconds. It can also assess the safety of 10 different
+trajectories with 5 obstacles within less than 40 milliseconds. The
+formal safety model used in the prototype will be published in a
+follow-up study.
+
+\section{Bibliography}\label{bibliography}
+
+{[}1{]} A. M. Zanchettin and P. Rocco. Reactive motion planning and
+control for compliant and constraint-based task execution. In 2015 IEEE
+International Conference on Robotics and Automation (ICRA), pages
+2748--2753, May 2015.
+
+{[}2{]} Brian Paden, Michal C´ap, Sze Zheng Yong, Dmitry Yershov, and
+Emilio ˇ Frazzoli. A Survey of Motion Planning and Control Techniques
+for Self-Driving Urban Vehicles. IEEE Transactions on Intelligent
+Vehicles, 1(1):33-- 55, March 2016.
+
+{[}3{]} Shai Shalev-Shwartz, Shaked Shammah, and Amnon Shashua. On a
+formal model of safe and scalable self-driving cars. arXiv preprint
+arXiv:1708.06374, 2017.
+
+{[}4{]} Alexey Dosovitskiy, German Ros, Felipe Codevilla, Antonio Lopez,
+and Vladlen Koltun. CARLA: An open urban driving simulator. In
+Proceedings of the 1st Annual Conference on Robot Learning, pages 1--16,
+2017.
+
+\end{document}

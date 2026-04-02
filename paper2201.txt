@@ -1,0 +1,2803 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{multirow}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Network-level Safety Metrics for Overall Traffic Safety
+Assessment: A Case
+Study?}\label{network-level-safety-metrics-for-overall-traffic-safety-assessment-a-case-study}
+
+Xiwen Chena, Hao Wanga, Abolfazl Razia,∗, Brendan Russob, Jason
+Pachecoc, John Robertsd, Jeffrey Wisharte, Larry Headf, Alonso Granados
+Bacac
+
+aSchool of Computing, Clemson University, Clemson, SC 29631
+
+bDepartment of Civil Engineering, Northern Arizona University,
+Flagstaff, AZ 86011
+
+cDepartment of Computer Science, The University of Arizona, Tucson, AZ
+85721
+
+dArizona Department of Transportation, Phoenix, AZ 85009
+
+eExponent Co, Phoenix, AZ 85721
+
+fSystems and Industrial Engineering, The University of Arizona, Tucson,
+AZ 85027
+
+\section{Abstract}\label{abstract}
+
+Driving safety analysis has recently experienced unprecedented
+improvements thanks to technological advances in precise positioning
+sensors, artificial intelligence (AI)-based safety features, autonomous
+driving systems, connected vehicles, high-throughput computing, and edge
+computing servers. Particularly, deep learning (DL) methods empowered
+volume video processing to extract safety-related features from massive
+videos captured by roadside units (RSU). Safety metrics are commonly
+used measures to investigate crashes and near-conflict events. However,
+these metrics provide limited insight into the overall network-level
+traffic management. On the other hand, some safety assessment efforts
+are devoted to processing crash reports and identifying spatial and
+temporal patterns of crashes that correlate with road geometry, traffic
+volume, and weather conditions. This approach relies merely on crash
+reports and ignores the rich information of traffic videos that can help
+identify the role of safety violations in crashes.
+
+To bridge these two perspectives, we define a new set of network-level
+safety metrics (NSM) to assess the overall safety profile of traffic
+flow by processing imagery taken by RSU cameras. Our analysis suggests
+that NSMs show significant statistical associations with crash rates.
+This approach is different than simply generalizing the results of
+individual crash analyses, since all vehicles contribute to calculating
+NSMs, not only the ones involved in crash incidents. This perspective
+considers the traffic flow as a complex dynamic system where actions of
+some nodes can propagate through the network and influence the crash
+risk for other{[} nodes. The analysis is carried out using six video
+cameras in the state of Arizona along with a 5-year crash report
+obtained from the Arizona Department of Transportation (ADOT). The
+results confirm that NSMs modulate the baseline crash probability.
+Therefore, online monitoring of NSMs can be used by traffic management
+teams and AI-based traffic monitoring systems for risk analysis and
+traffic control.We also provide a comprehensive review of surrogate
+safety metrics (SSM) in the Appendix A.
+
+Keywords: Deep Learning, Driving Safety Analysis, Safety Metrics,
+Autonomous Vehicles.
+
+\section{1. Introduction}\label{introduction}
+
+Vehicular technology has witnessed key milestones in recent years. Most
+cars are heavily equipped with advanced visual and radio sensors,
+cameras, control units, and artificialintelligence (AI)-platforms that
+make driving safer and more convenient than ever. Electric vehicles
+(EVs) equipped with automated driving systems (ADS) have achieved higher
+levels of autonomy and continue to expand their territory in the global
+car market{[}1{]}. Crowd-souring and connected vehicle (CV) services
+have been utilized to improve the overall operation of the vehicular
+networks through data and model sharing. For instance, Uber Advanced
+Technologies Group has recently proposed a unified deep learning (DL)
+framework that assists automated vehicles (AVs) to map, perceive,
+predict, and plan
+
+sequentially to enhance driving safety{[}2{]}. Another example is Tesla
+which employs a cluster with 5,760 A100 GPUs to conveniently train their
+multi-modality neural network with a 1.5 petabytes dataset{[}3{]}.
+
+Intel's mobile eye {[}4, 5{]}, Google's Waymo one {[}6, 7{]}, and
+Nvidia's Drive {[}8, 9{]} are other examples of using DL-based AI
+platforms for autonomous and safe driving application.
+
+The use of AI platforms is not limited to car manufacturing. It indeed
+made revolutionary changes to traffic monitoring and control systems,
+and roadside infrastructures. Particularly, web-based high-performance
+computing (HPC), and vehicular edge computing (VEC) servers with
+graphics/tensor processing units (GPU/TPUs) have made volume data
+aggregation and processing, more feasible than ever {[}10{]}.
+
+Despite these technological advances, driving safety still remains one
+of the key challenges of today's society. Statistics show that the
+mortality of motor-vehicle related injuries has been almost constant in
+years 2015 to 2019 in the US {[}11{]}, while the car crash fatalities
+even have been increased since the COVID-19 pandemic started {[}12,
+13{]}. This is a global is-
+
+sue, and about 1.3 million people die by car accidents worldwide, and
+millions are injured every year according to the world health
+organization (WHO) {[}14{]}. These statistics reveal that modern
+technology has not yet been fully utilized to prevent avoidable accident
+casualties and fatalities.
+
+Driving safety is pursued from different perspectives by research
+communities, as shown in Fig. 1. New safety and warning systems are
+under design and development. Examples are applying eye-tracking
+technology to assess drivers' distraction and fatigue {[}15, 16{]}, and
+onboard collision avoidance systems to offer safety alerts and active
+brake upon detecting a danger {[}17, 18, 19{]}. Another research
+direction is exploring the casualty of incidents based on crash
+surrogate events (as the measures of accident proximity) from
+long-period naturalistic driving data{[}20, 21{]}. These works show that
+the expected number of crashes to occur during a specific time period is
+related to the number of observed surrogate events and
+crash-to-surrogate factors {[}22{]}. A triggered event often is
+determined by a set of key parameters known as surrogate safety metrics
+(SSM) designed for human-driven cars {[}23{]} as well as AVs equipped
+with autonomous driving system (ADS) {[}24, 25{]}. We also provide a
+comprehensive review of SSM in the Appendix A.
+
+The community also has taken advantage of the recent developments in
+DL-based image/video processing that yield superior performance far
+beyond the conventional methods. DL methods have also enabled developing
+well-annotated volume datasets (e.g., highD dataset 2018) {[}26{]} that
+in turn led to developing even more powerful video processing methods
+for autonomous and safe driving applications, such as vehicle detection
+{[}27, 28{]}, plate recognition {[}29, 30{]}, traffic sign
+classification {[}27, 28{]}, lane detection {[}31, 32{]}, and abnormal
+driving detection from surveillance video {[}33, 34{]}.
+
+Nowadays, safety-related events such as traffic congestion, red light
+violation, over speeding, unauthorized-vehicle stops on the highway
+shoulder, etc., can be detected, interpreted, and predicted by
+learning-based video analysis frameworks, such as generative adversarial
+network (GAN)-based architectures {[}33{]}, query-based approaches
+{[}35{]}, 3D convolutional Networks {[}36{]}, and YOLO-family detectors
+{[}37{]}.
+
+To the best of our knowledge, most current methods favor the
+investigation of individual and independent crashes based on the
+extracted incident-level safety metrics and disjoint safety events.
+Therefore, they are not well-positioned to make relations between the
+crash distributions and the dynamics of the entire traffic flow.
+
+Fig. 2 demonstrates a merge scenario, where individual safety metrics
+may not be capable of capturing overall safety risks, hence can yield
+misleading results. Gray rectangles in this figure represent the normal
+traffic flow of the highway, and vehicle v1 intends to join the traffic.
+Figs. 2(a) and 2(b) present an aggressive merge before and after the
+joining epochs, while Figs. 2(c) and 2(d) show a safe merge. Let's
+investigate this scenario using the time-to-collision (TTC) metrics,
+which is one of the most commonly used safety metrics for safety
+analysis, especially rear-end crashes {[}38, 39{]}. Calculating TTC for
+the leading and following cars (v1 and v2) will favor the aggressive
+join, since a faster merge leaves more reaction time for the fol-
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/11496f9d22d36cfcecb7d50139bab4568fd152ee1162a89a27ac149a3e6d2345.jpg}}
+
+Challenges: Volume data processing, mixed traffic modeling, human
+factors, missing data, online processing, model/data sharing, data
+privacy,etc.
+
+Figure 1: Different aspects, tools, opportunities, and challenges
+related to traffic safety.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/2d628f1ac168df0c441a412d24db1754629d895a1e9a845f2722fa39c7ce630a.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/5c74e06174367d1ea9962eab73b3cdfd37aae8b95409fc61237ff8df3ae82b09.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/cd02b3129c352d062396715de71b29bad3f14d7820978989f2c8521ca4c54b81.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/cd15b3bbf13556ee828c88ae6064f25e5e8c799f9426c8a100bb91984770a028.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/d503b6179a188162d190f8846cc6b02e6d7ed6166c2713ca92286b65682439b0.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{4}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/b8b78c30bbda4f0589cdddd87887305b7d9657278183d1acbf036bbe94ad8387.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{5}
+\tightlist
+\item
+\end{enumerate}
+
+Figure 2: The individual analysis fails to interpret a merge scenario.
+Vehicle v1 on the entrance ramp intends to join the highway traffic. The
+top row (a,b) shows unsafe (aggressive) join before and after the merge.
+This is considered favorable by the following car (v2), since it
+provides a higher TTC, while disrupting the overall highway traffic
+stability (c). The bottom row shows the safe join by v1 after yielding
+the traffic flow before (d) and after the merge (e). Although this merge
+provides a lower TTC for the following vehicle on the ramp (v2), it is
+advantageous from the traffic stability point of view (f). This can be
+reflected in the TTC of the car following v1 after joining the highway
+(v3).
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/5183896a88672b1f7889300533743e5cde76c69a8f48a792f9cf9805bbc230a5.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a9b1e1c4ce1c2fb08139b10449b7bdca10646ea1337d2a1fa7edd1744b39943c.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/a17f2704b4123aa018a7ae69983c67d040f5b7229dcb057713b4a828456c0079.jpg}}
+
+Figure 3: Different levels of traffic safety along with their regions of
+interest for (a) individual safety analysis from the vehicle's
+perspective using standard safety metrics, (b) global safety analysis
+from an external observer's perspective using the proposed network-level
+metrics, and (c) local analysis of traffic clusters.
+
+lowing car v2, and hence appears safer from v2's perspective. However,
+it causes more risk to the following vehicle on the highway after
+joining the traffic (v3 in Fig. 2), hence disrupting the stability of
+the traffic flow. This simple scenario shows how individual two-car
+investigations can lead to misleading results. Indeed, traffic flow can
+represent a complex dynamic system with many factors interacting with
+one another, requiring an overall network-level analysis. For instance,
+a traffic blockage in one intersection can influence the traffic volume
+(and hence the traffic safety) of alternative nearby routes.
+
+It is noteworthy that simply extending the results of individual crash
+analyses does not fully address this issue since the safety metrics are
+calculated only for vehicles that involve in crashes, while our
+perspective is profiling the overall traffic safety through
+network-level metrics.
+
+One may argue that one easy solution would be averaging individual
+safety metrics among all vehicles. However, we show that elegantly
+designed network-level safety metrics can provide further information
+about safety risks. For instance, we conjecture that the spatial
+distribution of vehicles on the road correlates with the crash
+probability. In this respect, we group vehicles into clusters and
+calculate cluster-wise TTC metrics (TTC-CV) as elaborated in section 3.
+Then, we find the correlation between the TTC metrics and crash rates.
+As shown in Table 1, the proposed TTC-CV metrics show three times higher
+correlations with crash rates compared to that of the individual TTCs
+averaged over all vehicles, E(TTC). This is consistently true for all
+crash types and rear-end crashes using three measurable correlation
+methods, Pearson, Spearman's, and Kendall.
+
+Table 1: Comparison of the correlation to crashes with a simple average
+value of TTC and our proposed TTC-CV.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{2}{l}{%
+Pearson} & \multicolumn{2}{l}{%
+Spearman\textquotesingle s} & \multicolumn{2}{l@{}}{%
+Kendall} \\
+\hline
+Metrics & TTC-CV & E(TTC) & TTC-CV & E(TTC) & TTC CV & E(TTC) \\
+\hline
+All Type & 0.308 & -0.014 & 0.384 & -0.014 & 0.273 & 0.086 \\
+\hline
+Rear-end & 0.310 & -0.004 & 0.373 & -0.004 & 0.265 & 0.082 \\
+\hline
+\end{longtable}
+}
+
+The importance of macro-scale analysis of crash data has been recognized
+by some researchers {[}40, 41, 42, 43, 44{]}. However, most of these
+studies investigate the geo-spatial distribution of crashes and their
+consequences with limited insight to finding diverse causes of crashes.
+More specifically, they emphasize geographical mapping of traffic
+properties (e.g., volume, density, congestion condition, etc.) as well
+as the road network topology. The high-resolution micro-level driving
+behaviors, such as multi-agent trajectory prediction {[}45{]}, motion
+planning {[}46{]} have also been studied. These analyses predict crash
+probabilities and safety factors but they didn't try verifying their
+results with readily available crash reports.
+
+A brief review of these methods is provided in Section 2. It is
+noteworthy that our analysis nicely integrates with these studies, since
+these methods find the baseline crash probability for each road section,
+whereas our method quantifies the modulated crash probability (the
+amount of increase/decrease) based on the temporal safety profiling of
+the traffic flow.
+
+In this work, we offer a generalizable framework for finding meaningful
+correlations between representative traffic safety indicators and crash
+probability geo-distribution through integra-
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/31367e5e8ae2988a839a2e6917509166d7ef58c53540163493012e16261c3910.jpg}}
+
+Figure 4: The proposed network-level traffic safety analysis framework
+includes multiple modules: (i) video processing that includes video
+preparation (e.g., video stabilization, noise reduction, and personal
+information masking), trajectory extraction, geo-mapping with
+perspective translation, and network-level safety metric extraction,
+(ii) crash analysis which includes crash temporal and spatial mapping,
+crash distribution (histogram), and crash type mapping (representation),
+and (iii) temporal and spatial association analysis.
+
+tive analysis of crash reports and traffic video captured by the
+roadside infrastructure. Our contribution is two-fold. First, we define
+a set of network-level safety metrics (NSM) from an external observer's
+perspective that captures the inherent relations between local traffic
+flows and gauge the overall safety profile of the traffic network (Fig.
+3(b)). These metrics are not claimed to be comprehensive, and are
+presented only to show the utility of such metrics for traffic analysis
+as a proof-of-concept, and can be extended to a more comprehensive list.
+Secondly, we provide a formal association analysis to assess the
+contribution of each safety metric in mediating the crash frequency.
+This is done by investigating the spatial and temporal correlation
+between the crash data points and the traffic disruption represented by
+the proposed safety metrics. The results of our framework can be used
+for developing online traffic advisory systems, crash explanation, risk
+prediction, and traffic optimization. It is noteworthy that crash
+severity analysis is another legitimate problem which is out of the
+scope of this paper. We have to acknowledge that our metrics may be not
+directly used to analyze crash severity since crash severity is more
+heterogeneous by nature and involves more confound factors beyond the
+developed NSMs.
+
+The overall pipeline of the proposed integrative framework is presented
+in Fig. 4, which includes two parallel processing modules for crash
+analysis and video-based safety metric extraction followed by an
+association analysis step.
+
+\section{2. Related Work on Network-level
+Analysis}\label{related-work-on-network-level-analysis}
+
+Traffic analysis can be performed at different levels. In micro-level
+analysis, typically an individual incident is ana-
+
+lyzed by a set of fine-resolution parameters such as the involving
+vehicles' geometry and motion dynamics as well as the local road and
+traffic flow properties, based on the sensor readings and captured
+imagery. A comprehensive review of micro-level analysis of crashes,
+DL-based driving behavior modeling, AIplatforms for driving safety
+enhancement have been reviewed in {[}47, 45, 46{]}.
+
+In macro-level analysis, the traffic flow is considered a dynamic
+network with inherent relations among network nodes. This view is
+adopted for network structural analysis, traffic forecasting, abnormal
+pattern detection, and global traffic safety analysis. For instance,
+{[}48, 49, 50, 51{]} consider traffic as an application of complex
+network theory, where the network dynamics can be represented by the
+collection of small-world networks {[}52{]} and random scale-free
+networks {[}53{]}. A smallworld network is defined as a network
+constructed with a high clustering coefficient with small average
+geodesics, namely the pairwise shortest path lengths. In other words,
+most network nodes are expected to be accessible with a low number of
+hops, (e.g., logarithmic in the number of nodes). This model best fits a
+collection of lattice-shaped local neighborhood roads linked with a few
+highways.
+
+A scale-free network is a network whose degree distribution obeys the
+Power-law, meaning that there exist only a few nodes with higher degrees
+(such as downtown or traffic hubs). Urban traffic can be modeled by such
+networks {[}48{]}.
+
+Some other works {[}54, 55, 50, 56, 57, 58, 51{]} analyze the network
+structure using complexity networks theory to evaluate, design and
+optimize traffic networks with sustainability and maintainability.
+Detecting network bottlenecks with poor connectivity and high congestion
+vulnerability is studied in
+
+{[}59, 60, 61, 62, 63, 64, 65{]}. The authors of {[}66{]} provide a
+comprehensive review of continuum models that consider the traffic flow
+as a compressible fluid and employ some physical knowledge to explain
+the real-world phenomena in traffic. It is noteworthy that some recent
+works {[}67, 68, 69{]} address mixed traffic taking autonomous vehicles
+(AVs) into consideration in their analysis.
+
+Traffic safety can be improved by more accurate traffic forecasting,
+namely by predicting the future properties of the traffic flow based on
+current/historical features. Traffic risk modeling and prediction can
+provide hints and guidelines on traffic management to minimize factors
+that elevate the crash risk. Specifically, {[}70, 71{]} transform the
+road network to 2D grids and then apply convolutional neural network
+(CNN) to predict the traffic crowd flow. The traffic flow is modeled as
+a diffusion process on a directed graph and deploys a diffusion
+convolutional recurrent neural network (DCRNN) to learn the
+spatio-temporal features of traffic based on the historical data and
+road structure {[}72{]}. A method called Deep Transport is proposed in
+{[}73{]} which combines CNN and recurrent neural network (RNN)
+architectures equipped with an attention mechanism to predict traffic
+volume. Recently, graph neural networks (GNNs), a class of DL networks
+performing inference over arbitrary graphs are proven to yield superior
+performance in predicting traffic-related parameters {[}74, 75, 76, 77,
+78{]}.
+
+Crashes can also be viewed as severe disruptions in the network flow.
+Therefore, many papers have focused on abnormal network pattern
+detection, such as inferring abnormal patterns caused by unexpected
+events (e.g., natural disasters, serious car accidents, traffic control)
+{[}79, 80, 81{]}. For instance, interpreting crashes by analyzing the
+frequency of irregular patterns over traffic networks is considered in
+the following works. The role of road factors in characterizing the
+severity of incidents using logistic regression with chi-squared test is
+presented in {[}82{]}. Kernel density estimation (KDE) is used in {[}40,
+41{]} to find the spatio-temporal patterns of traffic accidents, and
+rank them based on their statistical significance. Negative binomial and
+Poisson models are used in {[}42{]} to identify traffic factors that
+contribute to the crash frequency. Crash prediction based on random
+forest (RF), gradient boosting decision tree (GBDT), and Xgboost is
+performed in {[}43{]}. A spatial econometric model is adopted to find
+associations between the road links and incidents {[}44{]}.
+
+The above-mentioned works provide insightful results for different
+traffic problems by network-level analysis of traffic flow and crash
+statistics. However, they still suffer from a few drawbacks. Some works
+are devoted to explaining the traffic flow and crash distributions using
+deep learning models. Although successful from modeling and prediction
+perspectives, these methods lack the interpretability and
+generalizability features. Moreover, due to the difficulty of creating
+crash scenarios, the micro-level analysis is hardly verifiable, and most
+works settle with verifying the results with virtual simulators such as
+car learning to act (CARLA) {[}83{]} and simulation of urban mobility
+(SUMO) {[}84{]}, ignoring the valuable information exploitable from a
+rich set of well-documented crash data. Furthermore, the utilized safety
+metrics are appropriate only for in-
+
+dividual crash analysis, hence fail in modeling the inherent and complex
+relations among network nodes. In this work, we make a connection
+between the global analysis and deep analysis of individual incidents by
+introducing newly-defined networklevel metrics. The integrative analysis
+of traffic video and crash data enables us to look for statistical
+relations between traffic properties and crash risks and drawing general
+conclusions on traffic safety enhancement. It is notable that there is a
+gap between the association analysis using data-driven methods and the
+real causality identification studied in {[}85{]}.
+
+Finally, we note that our method does not replace the microlevel and
+macro-level analyses, but complements them. It extends the notion of
+safety metrics to more insightful networklevel metrics for global crash
+analysis while profiling the overall traffic flow safety that can
+fine-tune the baseline crash probability obtainable from macro-scale
+analysis of crash reports.
+
+\section{3. Proposed Metrics for Network-level
+Analysis}\label{proposed-metrics-for-network-level-analysis}
+
+Conventional safety metrics are defined for scenarios where only two (or
+a few) vehicles are involved. A summary of the most commonly used safety
+metrics is provided in Appendix A, for the sake of completeness. In this
+appendix, we also introduce a taxonomy for safety metrics based on the
+level of access required to ADS data, when calculating these metrics for
+self-driving cars. In this paper, we introduce a set of NMS that can be
+used for the overall and long-term safety assessment of traffic flow.
+For instance, the composition of traffic (e.g., the ratio of trucks to
+all vehicles) can contribute to the frequency and severity of
+collisions. Likewise, the overall variations of car velocities on the
+road can reveal information about potential risk factors. A list of the
+proposed network-level safety metrics is provided in Table 2.
+
+Time-to-Collision-Cluster Variation (TTC-CV) is defined to evaluate the
+relative velocity of car clusters that can pose safety risks. TTC is
+perhaps the most commonly used safety metric that evaluates the risk of
+read-end crash by quantifying the time of the following car colliding
+with the leading car if they both retain their current speeds. We
+develop a new metric that extends this metric to car clusters since
+vehicle clustering naturally occurs on the road. We also conjecture that
+the instantaneous geo-distribution of the cars on the road can play
+essential roles on crash rates. For instance, car platooning is
+considered an important feature for autonomous and connected vehicles.
+For such scenarios, due to the coordination between platooning vehicles,
+inter-platoon crashes are rare and clusterbased TTCs can be useful.
+
+Our approach is clustering vehicles based on a predefined threshold and
+assess the relative mobility of car clusters. More specifically, we use
+the down-sampled version of the traffic video, e.g., at rate 1 FPS) to
+cluster the cars based on their pairwise distances. If \(s\) is the set
+of cars in the current video frame, then a cluster
+\(C _ { i } = \{ n _ { j } \} \subset S\) is defined so that for every
+\(n _ { j } \in C _ { i }\) , there exists at least one node
+\(n _ { k } \in C _ { i }\) \(j \neq k\) with
+\(d ( n _ { i } , n _ { j } ) \leq d _ { C }\) and likewise any car
+\(n _ { l }\) satisfying \(d ( n _ { k } , n _ { j } ) \leq d _ { C }\)
+,for some \(n _ { j } \in C _ { i }\) must be a member of \(C _ { i }\)
+. Here, \(d ( n _ { i } , n _ { j } )\) is the Euclidean distance
+between vehicles \(n _ { i }\) and \(n _ { j }\) , and \(d _ { C }\) is
+a
+
+predefined threshold. The clusters are non-overlapping and we have
+\(C _ { i } \cap C _ { j } = \{ \}\) for all \(i \neq j\) . Then, the
+cluster \(C _ { i }\) is considered as a virtual point object at the
+centroid of the cluster,
+i.e.~\(\begin{array} { r } { l ( C _ { i } ) = \sum _ { n \in C _ { i } } l ( n ) / | C _ { i } | } \end{array}\)
+with velocity
+\(\textstyle \nu ( C _ { i } ) = \sum _ { n \in C _ { i } } \nu ( n ) / | C _ { i } |\)
+. Here, \(l ( n )\) , \(\nu ( n )\) / / represent the location and
+velocity of node \(n\) , and, \(| C |\) is the cardinality of set \(C\)
+(i.e.~the number of cars in cluster \(C\) ). The TTC of \(C _ { i }\) is
+calculated with respect to the potential collision point with the latest
+leading cluster \(C _ { j }\) moving at a lower speed
+\(\nu ( C _ { j } ) \leq \nu ( C _ { i } )\) as follows:
+
+\[
+C T T C _ {i} = \frac {l \left(C _ {j}\right) - l \left(C _ {i}\right)}{v \left(C _ {i}\right) - v \left(C _ {j}\right)}. \tag {1}
+\]
+
+For segments with crossing road segments (intersections and merging
+points), we use the stationary intersection point as the potential
+collision point when calculating cluster TTCs. Also, note that cluster
+TTCs are calculated using the original video with high FPS 30. The
+cluster TTC reduces to the regular inter-vehicle TTCs if the threshold
+\(d _ { C }\) is selected close to 0, so each car becomes a cluster.
+Next, the coefficient of variation of cluster-level TTCs for frame \(j\)
+, is calculated as:
+
+\[
+T T C - C V \left(f _ {j}\right) = \frac {\operatorname {s t d} (C T T C)}{\operatorname {m e a n} (C T T C)} \rho_ {v}, \tag {2}
+\]
+
+as an instantaneous network-level collision risk factor for the road
+segment covered by video frame \(f _ { j }\) . Here, \(N _ { \nu }\) and
+\(N _ { C }\) are the numbers of vehicles and clusters in the frame, and
+\(\rho _ { \nu } ~ =\) \(N _ { \nu } / N _ { c }\) ρis the average
+number of vehicles in each cluster used to /emphasize higher risk for
+more crowded clusters. This metric is more robust against outliers and
+extremums (which often occur in computing TTC) compared to other
+statistics of cluster-level TTCs, including min(CT TC), mean(CTTC), or
+max(CT TC).
+
+Individual Velocity Variation Rate (IVVR) is defined as the variation of
+velocities for each vehicle in a specific zone or time interval. We
+define it as
+
+\[
+I V V R = \frac {1}{N} \sum_ {i = 1} ^ {N} \frac {\left| v _ {i} ^ {\max } - v _ {i} ^ {\min } \right|}{v _ {i} ^ {\mathrm {a v}}}, \tag {3}
+\]
+
+where
+\(\nu _ { i } ^ { \operatorname* { m a x } } , \nu _ { i } ^ { \operatorname* { m i n } } , \nu _ { i } ^ { \mathrm { a v } }\)
+are the minimum, maximum, and average , ,velocities of vehicle i. The
+higher values of this metric means that on average each vehicle changes
+its speed more often by accelerating and decelerating. This can be due
+to the road profile, density of intersections and exits, traffic volume,
+or road conditions.
+
+Overall Velocity Variation Rate (OVVR) is defined as the variation of
+average velocities among vehicles in a specific zone or time interval.
+OVVR is defined as
+
+\[
+O V V R = \frac {1}{N} \sum_ {i = 1} ^ {N} \frac {\left| v _ {i} ^ {\mathrm {a v}} - v ^ {\mathrm {a v}} \right|}{v ^ {\mathrm {a v}}}, \tag {4}
+\]
+
+where \(\nu _ { i } ^ { \mathrm { a v } }\) is the average velocity of
+vehicle \(i ,\) , and
+\(\begin{array} { r l } { \nu ^ { \mathrm { a v } } } & { { } = } \end{array}\)
+
+\(\textstyle \sum _ { i = 1 } ^ { N } \nu _ { i } ^ { \mathrm { a v } } / N\)
+is the average velocity of all vehicles. Similar to /IVVR, this metric
+can be associated with crash rate in specific highway sections.
+
+Over Speeding Rate (OSR) is defined as the rate of overspeeding vehicles
+as follows:
+
+\[
+O S R = \frac {1}{N} \sum_ {i = 1} ^ {N} I \left(v _ {i} ^ {\max } > v _ {L}\right), \tag {5}
+\]
+
+where \(\nu _ { L }\) is the speed limit, and \(I ( x > y )\) is the
+indicator function with \(I ( x > y ) = 1\) for \(x \ > \ y\)
+\textgreater and \(I ( x > y ) = 0\) other-\textgreater{} \textgreater{}
+\textgreater wise. Speed limits are typically set based on a
+standardized set of national guidelines, taking into account road
+geometry (e.g., radii of curves, sight distance, weather conditions) and
+the location profile (e.g., residential versus rural areas). A high OSR,
+when associated with a high crash rate, may indicate the need for taking
+more warning and prevention measures to avoid over-speeding, noting that
+over-speeding can be an important contributor to crashes. On the other
+hand, high OSR, when it does not correlate with a high accident rate,
+can indicate that speed limits could be considered for potential
+increase without compromising traffic safety.
+
+The aforementioned traffic metrics can be characterized by processing
+the roadside cameras or by crowd-sourcing and accumulating information
+provided by vehicles' dash cameras.
+
+Traffic Composition Indicator (TCI) is defined to gauge the diversity of
+vehicle types in specific road sections. For instance, it is known that
+a higher density of trucks on the roads can correlate with the frequency
+and severity of road accidents; hence trucks are prohibited in some road
+sections in highlypopulated areas {[}86{]}. This can be due to trucks'
+larger deceleration inertia, more frequent break failures, and lower
+maneuverability levels. In general, if vehicles classified into classes
+\({ c = 1 , 2 , 3 , . . . , C }\) , then the traffic composition can be
+defined as
+
+\[
+T C I = \frac {\left(\sum_ {c = 1} ^ {C} N _ {c}\right) ^ {2}}{C \sum_ {c = 1} ^ {C} N _ {c} ^ {2}}, \tag {6}
+\]
+
+where \(N _ { c }\) is the number of vehicles in class \(c\) , and the
+metric is defined similarly to the Jain fairness index. This metric
+ranges from \(1 / C\) for the most unbalanced composition to 1 for an
+equal /number of vehicles of each type. If one is interested in
+evaluating the rate of a specific class like trucks to all vehicles, the
+following metric can be used:
+
+\[
+f _ {c} = \frac {N _ {c}}{\sum_ {i = 1} ^ {C} N _ {i}}. \tag {7}
+\]
+
+When classifying cars into two classes \(c = 1\) for trucks and
+\(c = 2\) for non-trucks, these two metrics are related as
+
+\[
+T C I = \frac {1}{2 \left(1 - 2 f _ {1} f _ {2}\right)}. \tag {8}
+\]
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Metric & Definition & Features \\
+\hline
+TTC-CV & TTC-CV(fj) = std(CTTC)/mean(CTTC)ρv & Extend the conventional
+TTC to cluster level;Evaluate the global risk of the traffic flow at the
+network-level. \\
+\hline
+IVVR & IVVR = 1/N ∑i=1N \textbar vi max - vi min\textbar{} /vi av &
+Reflects the instability of traffic flow by car speed variations and
+crash rate;Can partially offer network re-design suggestions \\
+\hline
+OVVR & OVVR = 1/N ∑i=1N \textbar vi av - vi av\textbar{} /vi av &
+Overall speed variation of vehicles;Defined similar to IVVR for overall
+traffic speed variation;Not easily affected by outliers \\
+\hline
+OSR & OSRi = 1/N ∑i=1N I(vi max / VL \textgreater{} Thresholdi) &
+Indication of speed limit violations; Can offer suggestions for network
+design \\
+\hline
+TCI & TCI = (∑c=1N C2/C ∑c=1N2fCfc = N2/∑c=1NfCTCI = 1/2(1-2f1f2), two
+classes & Flow composition indicator;Can be associated with elevated
+crash risks \\
+\hline
+NTC & NTC = ∑l i N i*L & Consider vehicle shape;Reflects traffic
+density;Can be associated with elevated crash risks \\
+\hline
+TRT & TRT = 1/Ne ∑i=1Ne \textbar tr(i) - tb(i)\textbar{} & A simple and
+reasonable way to evaluate severity of the accidents;Can also take
+traffic stability into consideration \\
+\hline
+\end{longtable}
+}
+
+Table 2: A set of proposed network-level safety metrics.
+
+Lower TCI values mean that most cars are of the same type with lower
+risks. This metric can be estimated by processing roadside videos but
+requires high-complexity learning methods for vehicle detection and
+classification.
+
+Normalized Traffic Density (NTC) is defined as the density of vehicles
+on road sections as
+
+\[
+N T C = \frac {\sum l _ {i}}{N _ {l} * L}, \tag {9}
+\]
+
+where \(l _ { i }\) is the length of vehicle \(n _ { i }\) ,
+\(N _ { l }\) is the number of lanes, and \(L\) is the length of the
+road section. We normalize the vehicle length to capture the effect of
+vehicle's size. This parameter can be easily extracted from roadside
+videos by video processing and vehicle detection. Higher NTC values are
+expected to be associated with higher crash rates, and may raise the
+request for traffic load balance strategies.
+
+Traffic Recovery Time (TRT) is defined as the time required for traffic
+flow recovery after incidents. The system of vehicular flow can be
+considered as a non-equilibrium system of interacting particles
+{[}87{]}, and the instability of a flow-free state is induced by the
+collective effects of the increase of fluctuations.
+
+It is known that any traffic event can suddenly lead to a jamming state,
+and TRT reflects the time span from an event epoch to the time point the
+status changes to free flow. This time is expected to be much shorter
+than the interval between the consecutive events for flow stability. TRT
+can be defined as:
+
+\[
+T R T = \frac {1}{N _ {e}} \sum_ {i = 1} ^ {N _ {e}} \left| t _ {r} (i) - t _ {b} (i) \right|, \tag {10}
+\]
+
+where \(N _ { e }\) is the number of events in the monitoring interval,
+and \(t _ { b } ( i )\) and \(t _ { r } ( i )\) , respectively, denote
+the event start epoch, and the flow recovery epoch for event i. This
+parameter can be easily obtained from roadside videos or by
+crowd-sourcing the
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/742512867a48895d7bd829c33276ffac1b6f17281dcb83c468bfcddb89fb00b3.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3b940cfcb8cbd0b24f73a1fc785fd49ec528fa68ecfb59ba0e34d8241a674d71.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/83b19cd70fd75dd1c40df281e2fe8f87f0b6afc06d0da03e983dda342da26f49.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/79e59fa18710d8422bad131f353ebecc2a2006f60bc6b1623b4d5e924db48cd7.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{3}
+\tightlist
+\item
+\end{enumerate}
+
+Figure 5: Six road segments (equivalently six selected areas for
+perspective transformation) are shown by red squares, and the camera
+locations are shown by green triangles.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/12385eaa3d3274427889283f18e78fe66a91072360d6b3b8ab58484a95369b7e.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/02fb49dc4719979bf5743b24832da3c7805cbb9dc0071c563aa0c9f045fc0377.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/fb1bd4b9dec98d128a2dc993c8fbd26bd28582aab0944a5d2d9d588173e8c597.jpg}}
+
+（c）
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6ad7858c9caa41532818e6249d8f32319ee51a9c026fb40dbdb4353326cb14d1.jpg}}
+
+Figure 6: Perspective transformation for fixed camera view of Segment 6:
+(a) Selected area covered by an RSU camera field of view, (b) GPS view
+of the selected area, (c) aligned perspective of the selected area, and
+(d) lane segmentation of selected area.
+
+position information obtained from dash cameras.
+
+The summary of the proposed network-level safety metrics is presented in
+Table 2. We believe that further efforts are needed to develop a more
+complete list of network-level safety metrics.
+
+\section{4. Methods}\label{methods}
+
+\section{4.1. Data acquisition}\label{data-acquisition}
+
+In this work, we use six camera feeds collected by the Arizona
+Department of Transportation (ADOT) roadside infrastructure. Each camera
+covers one segment of highway I-10 and records five 2-hour MP4 videos
+with resolution \(1 2 8 0 \mathrm { x } 7 2 0\) and FPS 30 (each video
+file is about 8 Gigabytes). Six exemplary covered highway segments along
+with the approximate camera locations are shown in Fig. 5.
+
+\section{4.2. Video preprocessing}\label{video-preprocessing}
+
+In order to calculate safety metrics, we need to extract motion
+trajectories of vehicles from the video files. To this end, we integrate
+a tracking algorithm called simple online and realtime tracking with
+deep association metric (DeepSORT) {[}88{]} with the you only look once
+(YOLO)-v5 {[}89{]} detector to obtain trajectories of labeled objects.
+DeepSORT is a real-time multiobject tracking algorithm based on Kalman
+filtering and Hungarian algorithm, which can consider both bounding box
+parameters and appearance simultaneously. Known for its speed and
+accuracy, YOLOv5 is an advanced proposal-free detector adopted to
+sustain the high-quality achievement of tracking. The centroid of
+detected bounding boxes is used as the position of the objects. This
+combination offers real-time tracking \({ \sim } 4 0\) FPS with a
+GeForce RTX 2070 GPU) with acceptable accuracy \(( > 9 0 \% )\) ). This
+setup is sufficient to perform experiments on certain road segments. To
+the best of our knowledge, as the computer science and industry thrive,
+more lightening and accurate algorithms with hardware acceleration would
+arise that could allow widespread deployment of our framework on RSU of
+large-scale road networks. Another advantage of this approach is
+tracking objects even with long occlusion periods, a frequent issue in
+multi-vehicle tracking.
+
+The extracted trajectories are in the pixel domain from the camera's
+perspective, hence the exploited distances and velocities are not
+proportional to real values. In order to extract safety metrics from
+trajectories, we translate the position information \(( u , \nu )\) from
+the 2D pixel domain into 3D GPS positions \(( x , y , z )\) , , ,using
+perspective projection, as shown in Fig. 5 and Fig. 6. To this end, we
+solve the following projection equations for a set of key points with
+known GPS positions. Considering a flat surface with no elevation
+change, we can skip \(z\) in our calculations.
+
+\[
+\left( \begin{array}{c} x \\ y \\ z \\ \lambda \end{array} \right) = \left( \begin{array}{c c c} a _ {1 1} & a _ {1 2} & a _ {1 3} \\ a _ {2 1} & a _ {2 2} & a _ {2 3} \\ a _ {3 1} & a _ {3 2} & a _ {3 3} \\ a _ {4 1} & a _ {4 2} & a _ {4 3} \end{array} \right) \left( \begin{array}{c} u \\ v \\ 1 \end{array} \right), \tag {11}
+\]
+
+where, \(( x / \lambda , y / \lambda , z / \lambda )\) denotes the GPS
+positions of the pixel /λ, /λ, /λafter transformation from the pixel
+index values \(( u , \nu )\) with \(\lambda\) , λbeing the scale factor.
+The optimal transformation coefficients
+\(a _ { 1 1 } , . . . , a _ { 4 3 }\) are obtained by applying the least
+squares estimation , \ldots,(LSE) to the set of selected keypoint pairs
+with known GPS positions. Under linear transformation (no camera edge
+distortion) four keypoints are sufficient to recover the projection
+matrix, but a higher accuracy can be achieved using more key points.
+
+The obtained trajectories represent noise-like fluctuations mainly due
+to the drift in the bounding boxes position around the object. We
+utilize a Savitzky--Golay (SG) filter {[}90{]} to smooth out the
+trajectories before performing the subsequent association analysis (Fig.
+7).
+
+\section{4.3. Crash data}\label{crash-data}
+
+The crash data is also provided by ADOT, which includes crash incident
+details in terms of date, time, location, collision type, etc. for
+5-years, from 2015 to 2019. we extract the data for covered segments and
+use the most dominant crash types, including the rear-end, side-swipe,
+and all-types, since other types like head-on, angle, and rear-to-side
+crashes are sparse with not enough samples for association analysis.
+Figs. 8, and 9 represent the geo-distribution of crashes and the crash
+statistics of the six segments, respectively.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/388fef86b3ab8144ac7f8312f192187be1906ee4e763a1178a94e7b0299a5cdd.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/6a83f22552c4a5b6b6bbbf619234438826487557f4889d47f145b731a1b4b77e.jpg}}
+
+Figure 7: Some smoothed trajectories by SG filter and their original
+form.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/30829e2fabf0fab32eaba9f58de0c1e8938a6c03947151395cb525b5c29748b1.jpg}}
+
+Figure 8: Geo-distribution of crash data is represented as a heatmap.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7d21a3cb68fb90e6d3cea36a1b0ff07b49f0e6048da8c23c2df40f591c4ecdc0.jpg}}
+
+Figure 9: Crash count for six segments. The temporal trends for segments
+are consistent.
+
+The temporal analysis aims to verify the utility of the proposed metrics
+in predicting crash count in each road segment for a given time
+interval. The spatial analysis investigates the generalization of the
+identified relations to other road segments with similar conditions. To
+this end, we split time into 1-hour intervals. For each interval, we
+calculate the average of safety metrics extracted from the traffic video
+for a specific road segment. Likewise, we take the average of crash
+counts for the same interval and road segment over the 5-year period.
+The validity of association analysis relies on two assumptions (i)
+different time intervals (e.g., {[}8:00 am-9:00 am{]} and {[}12:00
+pm-\(1 { : } 0 0 \ \mathrm { p m } ]\) ) are statistically different,
+and (ii) the crash counts over the same time intervals are statistically
+identical across different dates.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4b87c8a07fe1be9851fb17643147ac1ac08d68d22aadc6c7f3c11bd73b97bf98.jpg}}
+
+Figure 10: Crash types.
+
+The results in Table 3 present the contingency Chi-square test, after
+applying Yates's correction, to determine the statistical difference
+between the entire population and the sampled subset. For this test, we
+randomly sample the crash dataset and select \(10 \%\) of the dataset,
+then compare the crash count per 1-hour time intervals between the
+entire and the sub-sampled dataset. Examples of this count for six
+1-hour intervals and three crash types are presented in this Table. The
+achieved pvalues are higher than 0.6, meaning that there is no
+significant difference between the subset and the entire dataset
+(usually, p-values larger than 0.05 are sufficient to accept the null
+hypothesis). Therefore, the 5-year average of crash reports can be used
+for temporal analysis with a 1-day traffic video. To avoid sampling
+bias, we repeat this test for 1,000 different subsamples and present the
+average results in Table 4, which shows the same trend. We also
+performed similar tests over different weekdays, months, and years and
+obtained similar results suggesting that crash counts over time
+intervals are consistent among weekdays, months, and years. We observed
+the same consistency among different road segments as shown in Fig. 9.
+
+To investigate the statistical difference between hours, we apply a
+one-way Chi-square test over different intervals averaged over the
+entire dataset. We repeat the test independently for
+
+Table 3: Contingency Chi-Square Test with Yates's correction between the
+entire dataset and randomly-selected \(10 \%\) sub-sample. Each 1-hour
+interval is a data point.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& \multicolumn{2}{l}{%
+All-type} & \multicolumn{2}{l}{%
+Rear-end} & \multicolumn{2}{l@{}}{%
+Sideswipe} \\
+\hline
+Interval & Entire & Subset & Entire & Subset & Entire & Subset \\
+\hline
+0 & 23 & 2 & 7 & 0 & 3 & 1 \\
+\hline
+1 & 16 & 0 & 1 & 0 & 5 & 0 \\
+\hline
+2 & 18 & 1 & 6 & 1 & 2 & 0 \\
+\hline
+... & ... & ... & ... & ... & ... & ... \\
+\hline
+10 & 130 & 9 & 86 & 6 & 36 & 3 \\
+\hline
+11 & 168 & 16 & 92 & 8 & 62 & 6 \\
+\hline
+12 & 311 & 19 & 225 & 16 & 66 & 3 \\
+\hline
+... & ... & ... & ... & ... & ... & ... \\
+\hline
+Statistic & \multicolumn{2}{l}{%
+19.334} & \multicolumn{2}{l}{%
+20.359} & \multicolumn{2}{l@{}}{%
+15.184} \\
+\hline
+P-value & \multicolumn{2}{l}{%
+0.682} & \multicolumn{2}{l}{%
+0.620} & \multicolumn{2}{l@{}}{%
+0.888} \\
+\hline
+\end{longtable}
+}
+
+Table 4: Contingency Chi-Square Test between the entire dataset and
+randomly selected \(10 \%\) subsets (as shown in Table 3) after taking
+average over 1000 different subsets.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& All Type & Rear-end & Sideswipe \\
+\hline
+Statistic & 18.692 & 18.073 & 18.265 \\
+\hline
+P-value & 0.688 & 0.716 & 0.707 \\
+\hline
+\end{longtable}
+}
+
+all-types, rear-end, and sideswipe crashes. The P-values are extremely
+small for all cases suggesting that different intervals are
+statistically different, as noticeable in Fig. 9.
+
+Table 5: One-way Chi-square test for 1-hour time intervals {[}averaged
+over the entire dataset{]}, for different crash types.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& All Type & Rear-end & Sideswipe \\
+\hline
+Statistic & 5350.39 & 5028.855 & 691.545 \\
+\hline
+P-value & 0.0 & 0.0 & 2.679e-131 \\
+\hline
+\end{longtable}
+}
+
+\section{4.4. Safety metrics
+extraction}\label{safety-metrics-extraction}
+
+The utilized trajectory extraction algorithm provides vehicle IDs, and
+the objects' locations (in terms of bounding box corner points per video
+frame), and the category of each object. We model vehicles as point
+objects located at the center of the bounding box. The extracted
+trajectories, after proper handling such as perspective transformation,
+denoising and smoothing, and filling the missing values by linear
+interpolation and excluding transitional and stationary non-vehicle
+objects, are used to compute the proposed metrics.
+
+This information is sufficient to calculate most of the metrics
+including IVVR, OVVR, and OSR metrics which are solely based on the
+position and velocity of the vehicles. More particularly, the position
+of vehicle \(n _ { i }\) at time \(t\) is
+\(x _ { i } ( t ) ~ = ~ ( x _ { i 1 } ( t ) ~ + ~ x _ { i 2 } ( t ) ) / 2 , y _ { i } ( t ) ~ = ~ ( y _ { i 1 } ( t ) ~ + ~ y _ { i 2 } ( t ) ) / 2\)
+, where
+\(( x _ { i 1 } ( t ) , x _ { i 2 } ( t ) , y _ { i 1 } ( t ) , y _ { i 2 } ( t ) )\)
+/ , /represent the corner points of the cor-, , ,responding bounding box
+at time point t. The instantaneous velocity at time \(t\) is simply the
+derivative of the position,
+i.e.~\(\nu _ { i } ( t ) = \sqrt { \nu _ { i x } ^ { 2 } ( t ) + \nu _ { i y } ^ { 2 } ( t ) }\)
+\(\nu _ { i x } ( t ) = \alpha ( x _ { i } ( t ) - x _ { i } ( t - d t ) ) / d t , \nu _ { i y } ( t ) =\)
+\(\nu _ { i y } ( t ) =\)
+\(\alpha ( y _ { i } ( t ) - \overset { } { y _ { i } } ( t - d t ) ) / d t\)
+with \(\alpha\) being a scale factor into the de-α /sired metric unit
+and \(d t = 1 / F P S\) is the time step. Higher order
+
+derivatives, and joint smoothing of the positions and velocities using
+methods such as Kalman filtering can also be used for higher accuracy,
+which we avoid in this work to keep the computational complexity at a
+reasonable level.
+
+For some other metrics, such as TCI and NTC, we also need the vehicle
+counts and types. In this work, we use only two classes of vehicles:
+small vehicles (e.g., cars, SUVs) and large commercial vehicles (e.g.,
+trailer trucks, busses). Since the dimensions of each object are already
+provided by the object detection stage (after the perspective
+translation and scaling), we use the object dimensions for object
+classification to incur minimal additional computational cost to the
+system. Noting the fact that the average length of personal cars and
+trucks is respectively about \(4 . 5 ~ \mathrm { m }\) and 22 m {[}91,
+92{]}, the classification results is fairly accurate, except for the
+overlapping and temporarily occluded objects. For most of these objects
+taking the average over consecutive frames solves the transitional
+issues. There exist some prior work on fine-resolution vehicle
+classification into multiple subtypes (sedans, SUVs, truck, minivans,
+etc.) {[}93, 94, 95, 96{]}, which we skip here in the advantage of low
+computational complexity for real-time monitoring systems. A summary of
+safety metrics is shown in Table 6.
+
+\section{4.5. Association analysis}\label{association-analysis}
+
+To investigate the correlation between each metric and the crash rate,
+we use three correlation coefficients, defined as
+
+\[
+\begin{array}{l} r _ {p} = \frac {\sum (x _ {i} - \bar {x}) (y _ {i} - \bar {y})}{\sqrt {\sum (x _ {i} - \bar {x}) ^ {2} \sum (y _ {i} - \bar {y}) ^ {2}}} \quad (\text {P e a r s o n}), \\ r _ {s} = \frac {\operatorname {c o v} (\mathrm {R} (X) , \mathrm {R} (Y))}{\sigma_ {\mathrm {R} (X)} \sigma_ {\mathrm {R} (Y)}} \quad (\text {S p e a r m a n}), \\ \tau = \frac {2}{n (n - 1)} \sum_ {i <   j} \operatorname {s g n} \left(x _ {i} - x _ {j}\right) \operatorname {s g n} \left(y _ {i} - y _ {j}\right) \quad (\text {K e n d a l l}), \tag {12} \\ \end{array}
+\]
+
+where ¯x, \(c o \nu ( x )\) , \(\sigma ( x )\) , R(x), and
+\(\operatorname { s g n } ( x )\) , are the expected value, σcovariance,
+standard deviation, rank, and sign of \(x\) , respectively. Pearson's
+coefficient quantifies the strength of linear correlations and is most
+appropriate for normally distributed variables, whereas Spearman's
+correlation is a rank-based method that does not assume linearity or
+normality of the variables. Kendall offers a rank correlation based on
+the concordance of the pair of observations, which is less informative
+but more robust than the other two methods.
+
+We used correlation methods to find pairwise relations between the
+individual NSMs and crash rates. We can also use regression models to
+evaluate the collective prediction power of NSMs in predicting crash
+rate (not crash incidents).
+
+It is noteworthy that crash counts can be used as approximate surrogate
+for risk probability, therefore the discrete values can be as the
+quantized {[}and noisy{]} versions of the continues-valued crash
+probabilities. This is more reasonable when crash counts are larger
+numbers (for 5-year crash data).
+
+More specifically, we have
+\(y _ { i } ~ = ~ \mathbf { x } _ { i } ^ { T } { \boldsymbol { \beta } } + \varepsilon _ { i }\)
+, where
+\(\begin{array} { r l } { \mathbf { X } _ { i } } & { { } = } \end{array}\)
+\([ x _ { i 1 } , x _ { i 2 } , \ldots , x _ { i M } ]\) is the set of
+\(M\) β εextracted safety metrics for , , . . . ,a given time interval,
+and \(y _ { i }\) is the crash count in the same
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Metrics & Data Requirement & Hyperparameter \\
+\hline
+TTC-CV & Cluster Distance and Velocity & Cluster min distance dC \\
+\hline
+IVVR & Velocity,\#of Vehicles & None \\
+\hline
+OVVR & Velocity,\#of Vehicles & None \\
+\hline
+OSR & Velocity, \#of Vehicles & Speed Limit \\
+\hline
+TCI & \#of Vehicles in Each Class & None \\
+\hline
+NTC & \#of Vehicles & Vehicle\textquotesingle s Length* \\
+\hline
+TRT & Timestamp & None \\
+\hline
+\end{longtable}
+}
+
+Table 6: The summary of proposed safety metrics along with the utilized
+hyperparameters. *: Vehicle's Length is calculated as
+\(4 { , } 5 0 0 \mathrm { m m }\) for cars and
+\(1 6 , 0 0 0 \mathrm { m m }\) for trucks.
+
+interval.
+\(\beta = [ \beta _ { 1 } , \beta _ { 2 } , \dots , \beta _ { M } ]\) is
+the vector of model parameters, and
+\(\varepsilon _ { i } \sim { \cal N } ( 0 , \sigma ^ { 2 } )\) , β is
+the zero mean model noise with variance \(\sigma ^ { 2 }\) , σ. This
+model is appropriate for continuous-valued σoutputs. To cover the count
+data, we also used Poisson regression model, where the crash counts
+\(y _ { i }\) are Poisson distributed with mean \(\lambda _ { i }\)
+linearly related to respective NMSs in the same interval,
+\(x _ { i 1 } , x _ { i 2 } , \ldots , x _ { i M }\) .
+
+, , . . . ,Note that the solution of linear regression model
+\(y _ { i } = \mathbf { x } _ { i } ^ { T } { \boldsymbol { \beta } } + \varepsilon _ { i }\)
+(or its compact format \$\mathbf { y } \textasciitilde{} =
+\textasciitilde{} X \{ \boldsymbol { \beta } \} + \{
+\boldsymbol { \varepsilon } \} ) \$ β ε using the ordinary least square
+(OLS) is
+\({ \hat { \beta } } = ( \mathrm { X } ^ { T } \mathrm { X } ) ^ { - 1 } \mathrm { X } ^ { T }\)
+ε From the frequentist's per-βspective, the true \(\beta\) .is
+deterministic but unknown. Based on these assumptions,
+\(\hat { \boldsymbol { \beta } }\) is normally distributed as {[}97{]}:
+
+\[
+\begin{array}{l} \hat {\beta} \sim N (\mathrm {X} ^ {T} \mathrm {X}) ^ {- 1} \mathrm {X} ^ {T} X \beta , (\mathrm {X} ^ {T} \mathrm {X}) ^ {- 1} \mathrm {X} ^ {T} ((\mathrm {X} ^ {T} \mathrm {X}) ^ {- 1} \mathrm {X} ^ {T}) ^ {T} \varepsilon^ {2}), \\ \hat {\beta} \sim N (\beta , (\mathbf {X} ^ {T} \mathbf {X}) ^ {- 1} \mathbf {X} ^ {T} \mathbf {X} (\mathbf {X} ^ {T} \mathbf {X}) ^ {- 1} \boldsymbol {\varepsilon} ^ {2}), \\ \hat {\beta} \sim N (\beta , (\mathrm {X} ^ {T} \mathrm {X}) ^ {- 1} \varepsilon^ {2}). \\ \end{array}
+\]
+
+This justifies the validity of using the subsequent statistical analysis
+for the relevance of normally distributed model parameters.
+
+• Adjusted R-squared: This test is commonly used to validate the
+goodness of fit for linear regression models. Rsquared statistics is
+defined as
+
+\[
+R ^ {2} = \frac {\sum \left(\hat {y} _ {i} - \bar {y}\right) ^ {2}}{\sum \left(y _ {i} - \bar {y}\right) ^ {2}}, \quad 0 \leq R ^ {2} \leq 1, \tag {13}
+\]
+
+where \(\hat { y } _ { i }\) and \(\bar { y }\) are the estimated value
+and the average of the outputs \(y _ { i }\) . Obviously, more
+predictors can result in stronger models in the presence of sufficient
+data samples. In order to account for the number of predictors and the
+trivial gain for using more predictors, we use Adjusted Rsquared which
+increases when the new predictor improves the model performance more
+than would be expected by chance. It is defined as:
+
+\[
+R _ {a} ^ {2} = 1 - (1 - R ^ {2}) \frac {n - 1}{n - p}, \tag {14}
+\]
+
+where \(n\) is the number of samples and \(p\) is the number of
+predictors.
+
+• F-test: This test evaluates the significance of the model by
+evaluating all observed variables simultaneously. More specifically, we
+have the following null hypothesis and alternative hypothesis:
+
+\[
+H _ {0}: \beta_ {1} = \dots = \beta_ {k} = 0, \tag {15}
+\]
+
+\[
+H _ {a}: \text {N o t} \beta_ {j} \text {a r e z e r o}.
+\]
+
+The F-test statistic can be computed by:
+
+\[
+F = \frac {(T S S - R S S) / (p - 1)}{R S S / (n - p)} \sim F (p - 1, n - p). \tag {16}
+\]
+
+If the achieved p-value is less than the given significance level
+\(\alpha\) , we reject the hypothesis of all model parameters αbeing
+zero (irrelevant).
+
+• Shapley Value: This concept is borrowed from Game Theory and can be
+used to assess the obtained value of a player (predictor) \(x _ { i }\)
+when combined with all other permutation of preceding players S in
+Coalition games {[}98{]}. In our case, NSM predictors are the players,
+and the value of coalition \(s\) is the prediction power of a linear
+model constructed using these features. More specifically, we have
+
+\[
+\phi \left(x _ {i}\right) = \sum_ {S \subseteq \mathcal {X} \backslash x _ {i}} \frac {\left| \mathcal {X} - | S | - 1 ! ! \mid S \right| !}{| \mathcal {X} | !} [ v (S \cup x _ {i}) - v (S) ], \tag {17}
+\]
+
+where \(X = \{ x _ { 1 } , x _ { 2 } , . . . . x _ { M } \}\) is the
+ordered set of NSMs, and \(\nu ( S )\) , , \ldots. is the accuracy of
+linear regression model made by features \(x _ { i } \in S\) . Here,
+\(\phi ( x _ { i } )\) quantifies the added accuracy φin terms of
+adjusted R-squared score of the model made by a set of preceding
+features \(s\) after \(x _ { i }\) joins the coalition,
+\(\nu ( S \cup x _ { i } ) - \nu ( S )\) averaged over all computations
+of \(s\) with preceding predictors.
+
+\section{5. Results}\label{results}
+
+The association analysis is performed for six cameras covering six
+disjoint road segments as shown in Fig.5. Video is collected for 10
+hours, \(8 { : } 0 0 \ \mathrm { a m - 6 : ~ 0 0 \ p m }\) , on
+different days.
+
+In this analysis, each data point is a pair
+\(( \mathbf { x } _ { i } , y _ { i } )\) with two components:
+\(\mathbf { X } _ { i }\) ,the average of extracted safety metrics
+during a 10-min interval, and \(y _ { i }\) the crash count during the
+same interval averaged over 5 years of crash reports. Some data points
+are excluded due to camera issues (camera off, covered, midoriented).
+
+\section{5.1. Crash risk assessment}\label{crash-risk-assessment}
+
+We perform this analysis to show that monitoring RSU videos and
+extracting NSMs can be used for risk assessment by predicting expected
+crash counts. To this end, we build a fullpredictor model which is a
+linear regression model to predict the crash count based on all NSMs
+using 5-fold cross validation during a given interval. The prediction
+results are presented in Fig. 11, Fig. 12, and Table 7.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/32223354c71343228386c9a93e7fae8a423af18aa4e951763b103309f11cbddc.jpg}}
+
+Figure 11: True and estimated rear-end crash counts for two segments
+using the full-predictor model.
+
+Fig. 11 demonstrates a high alignment between the true and predicted
+rear-end crash counts using the full-predictor model. The same results
+are shown for all-type crash counts for all six segments as a scatter
+plot in Fig. 12, where most of the data samples concentrate around the
+unit-slope line (true value=predicted value). The results verify the
+usefulness of the proposed approach of using safety metrics to predict
+crash rates.
+
+A more formal statistical analysis is provided in Table 7 using the
+metrics discussed in section 3 to validate the relevance of the
+constructed linear regression model. The results are based on the
+average of the 5-fold cross-validation (instead of the best results),
+which further confirms the validity of the developed models. It can be
+seen that the P-value is less than 0.05 for all crash types (using three
+different tests), which shows that the
+
+Table 7: The average performance of all-predictor model relating the
+crash rate to all predictors (i.e.~safety metrics) by 5-fold
+cross-validation. Normalized MSE (N-MSE) is calculated as
+\(\begin{array} { r } { \sum \frac { ( y _ { i } - \hat { y } _ { i } ) ^ { 2 } } { ( y _ { i } + \hat { y } _ { i } ) ^ { 2 } / 2 } } \end{array}\)
+(yi −yˆi )2 .
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& F P-value & R2 & adj. R2 & N-MSE (Linear) & N-MSE (Poisson) \\
+\hline
+All Type & 6.52E-05 & 0.578 & 0.519 & 0.120 & 0.122 \\
+\hline
+Rear-end & 1.77E-04 & 0.565 & 0.505 & 0.179 & 0.173 \\
+\hline
+Sideswipe & 2.76E-01 & 0.269 & 0.159 & 0.536 & 0.531 \\
+\hline
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/fd03d02af73e8829bf391d6fdb81a290e6e24fa49cef72ba888ff60c16c34094.jpg}}
+
+Figure 12: Estimated crash count versus ground truth for all segments.
+The results are for unseen samples in the validation set using the
+full-predictor model. Each data point represents a 10-min interval.
+
+combination of all predictors (NSMs) makes a non-zero (significant)
+contribution to predicting crash rates, with any reasonable significance
+value. Similarly, the normalized MSE for both linear regression model as
+well as Poisson regression model are in an acceptable range for all-type
+and rear-end crashes. The results suggest that predicting crashes based
+on NSMs is more relevant for rear-end crashes than the sideswipes. This
+is justifiable since most metrics (such as TTC, TTC-CV, IVVR, OVVR, OSR)
+consider longitudinal motions while sideswipe crashes highly depend on
+latitudinal motions. This reveals the need for developing a richer set
+of network-level safety metrics that are capable of predicting sideswipe
+metrics. such as metrics that indicate zigzag driving can be helpful.
+Also, sideswipe crashes seem to be more complicated in nature and
+potentially depend on other factors such as human mistakes.
+
+\section{5.2. Temporal correlation between NMS and crash
+count}\label{temporal-correlation-between-nms-and-crash-count}
+
+Now that the collective power of NSMs in predicting crash rates is
+established, we develop further analysis to estimate the relevance of
+each metric individually. To this end, we compute the individual
+correlation of each safety metric during a given interval with any of
+the crash types for each segment during the same time interval, using
+Pearson, Spearman, and Kendall correlation measures. To further
+highlight the importance of the achieved correlations, we compare the
+results against two reference values, (i) the correlation between the
+crash types and the traffic volume, and (ii) the correlation between the
+crash count and individual TTCs averaged over the entire traffic, E(TTC)
+discussed in Section 1. The result are presented in Table 8 and Fig. 13,
+showing that the proposed metrics exhibit a high correlation
+\(( 0 . 2 5 \sim 0 . 5 )\) for rear-end and all-type . .crashes, which
+is much higher than the baseline correlation between the traffic volume
+and crash counts \(( 0 . 0 1 \sim 0 . 0 8 )\) ). Also,
+
+Table 8: The absolute value of Pearson correlation, Spearman's
+correlation, and Kendall correlation for the metrics across all
+segments.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multicolumn{2}{@{}l}{%
+\multirow{2}{*}{}} & \multirow{2}{*}{TTC-CV} & \multicolumn{4}{l}{%
+Proposed Metrics} & \multicolumn{3}{l@{}}{%
+Baseline} \\
+& & & IVVR & OVVR & OSR & TCI & NTC & Volume & E(TTC) \\
+\multirow{3}{*}{Pearson} & All Type & 0.308 & 0.308 & 0.531 & 0.559 &
+0.328 & 0.469 & 0.041 & 0.014 \\
+& Rear-end & 0.310 & 0.305 & 0.521 & 0.553 & 0.315 & 0.462 & 0.015 &
+0.004 \\
+& Sideswipe & 0.090 & 0.213 & 0.335 & 0.314 & 0.228 & 0.270 & 0.142 &
+0.040 \\
+\multirow{3}{*}{Spearsman\textquotesingle s} & All Type & 0.384 & 0.453
+& 0.536 & 0.538 & -0.329 & 0.512 & 0.053 & 0.014 \\
+& Rear-end & 0.373 & 0.429 & 0.515 & 0.535 & 0.313 & 0.503 & 0.060 &
+0.004 \\
+& Sideswipe & 0.104 & 0.330 & 0.350 & 0.283 & 0.223 & 0.247 & 0.071 &
+0.040 \\
+\multirow{3}{*}{Kendall} & All Type & 0.273 & 0.330 & 0.377 & 0.390 &
+-0.246 & 0.363 & 0.045 & 0.086 \\
+& Rear-end & 0.265 & 0.305 & 0.358 & 0.386 & 0.235 & 0.354 & 0.050 &
+0.082 \\
+& Sideswipe & 0.091 & 0.255 & 0.267 & 0.212 & 0.165 & 0.188 & -0.044 &
+0.009 \\
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/91f23db583995d22841b2217630dc2969563f48ca103b7a4c7cd5c1cc825fe73.jpg}}
+
+Figure 13: Individual correlations between different metrics and
+all-types crash counts.
+
+it is clearly seen that the achieved correlation for TTC-CV is in range
+\(( 0 . 0 9 \sim 0 . 3 8 )\) ), much higher than that of E(TTC) in range
+\(( 0 . 0 0 4 \sim 0 . 0 8 )\) .). This observation supports the idea of
+develop-. .ing new network-level safety metrics.
+
+\section{5.3. Spatial analysis}\label{spatial-analysis}
+
+So far, we showed the high correlation between the NSMs and crash rates
+of different types, by investigating each segment individually. To
+investigate the generalization of the proposed method, we perform
+cross-segment analysis. Specifically, we perform the same correlation
+analysis to all combinations of 2 to 5 segments, as shown in Table 9.
+the results are consistent with Table 8 that shows a reasonable
+consistency across segments.
+
+To further investigate that the spatial generalizability of the results,
+we perform a cross-segment analysis. We construct a linear model (to
+predict crash counts based on NSMs) for five segments, and evaluate the
+model for the remaining segment (out-of-segment validation). Then, we
+repeat the test for all other combinations, so that each segment is
+tested once. The results are shown in Table 10.
+
+\section{5.4. Coalitions of predictors}\label{coalitions-of-predictors}
+
+It is known that the predictive power of each feature can depend on the
+presence of other features, due to inter-feature linear and non-linear
+correlations {[}98{]}. To account for this fact, we calculate the
+Shapley value for each metric as discussed in section 4.5. Here,
+\(\nu ( S )\) is the value of a coalition S calculated as the adjusted
+R-squared statistics of a model built using predictors
+\(x _ { i } \in S\) . The results are presented in Table 11 that show
+these metrics play a relatively balanced role in the cooperative
+operation. Therefore, it is advantageous to use the full-predictor model
+based on all proposed NSMs.
+
+Overall, we made the following observations, some of which require
+further investigations using more data samples to draw stronger
+conclusions. i) Monitoring RSU traffic video and extracting
+network-level safety metrics can be used for crash risk analysis; ii)
+The models build for dome road segments are generalizable to roads with
+similar geometry; iii) OSR exhibits a negative correlation with crash
+count, which is counter intuitive and can reflect the fact that crashes
+are more likely in busy hours than light traffics. This requires further
+investigation with larger datasets; iv) traffic composition represented
+by TCI shows that a more unbalanced traffic flow (extremely different
+number of small cars and trucks) is more prone to making crashes; v)
+cluster level analysis of TTC presents credibility in analyzing the
+traffic safety since it participates in most of the restricted models,
+vi) sideswipe crashes are harder to predict with metrics driven from
+longitudinal motions, and perhaps human factors or road geometry play
+more significant roles in modulating crash rates.
+
+\section{6. Conclusion}\label{conclusion}
+
+In this paper, we offered a set of network-level safety metrics to
+assess the overall safety characteristics of traffic flow in a given
+driving zone. This concept extends the popular notion of safety metrics
+to network-level analysis. We showed that the proposed safety metrics
+are highly correlated with crash frequency (temporally and spatially).
+We conducted a case study in the state of Arizona by integrative
+analysis of collected video files from the I-10 highway and 5-year crash
+reports that verify the association between the network-level safety
+metrics and crash frequency in the same time intervals. More
+specifically,
+
+Table 9: The average absolute Pearson correlation between NSMs and crash
+count across segments. The numbers in parentheses denote the number of
+combinations.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllllll@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\multirow{2}{*}{Scenario} & \multirow{2}{*}{Type} &
+\multicolumn{6}{l@{}}{%
+Metrics} \\
+& & TTC-CV & IVVR & OVVR & OSR & TCI & NTC \\
+\multirow{3}{*}{Individual segments (\#6)} & All-Type & 0.308 & 0.308 &
+0.531 & 0.599 & 0.328 & 0.469 \\
+& Rear-end & 0.310 & 0.307 & 0.521 & 0.591 & 0.315 & 0.462 \\
+& Sideswipe & 0.090 & 0.211 & 0.335 & 0.329 & 0.228 & 0.270 \\
+\multirow{3}{*}{Combine 2 segments (\#15)} & All-Type & 0.297 & 0.380 &
+0.550 & 0.575 & 0.441 & 0.412 \\
+& Rear-end & 0.286 & 0.384 & 0.536 & 0.568 & 0.411 & 0.399 \\
+& Sideswipe & 0.176 & 0.281 & 0.430 & 0.403 & 0.380 & 0.304 \\
+\multirow{3}{*}{Combine 3 segments (\#20)} & All-Type & 0.268 & 0.377 &
+0.536 & 0.553 & 0.435 & 0.350 \\
+& Rear-end & 0.253 & 0.387 & 0.522 & 0.546 & 0.404 & 0.336 \\
+& Sideswipe & 0.186 & 0.276 & 0.445 & 0.415 & 0.403 & 0.291 \\
+\multirow{3}{*}{Combine 4 segments (\#15)} & All-Type & 0.238 & 0.384 &
+0.529 & 0.540 & 0.421 & 0.309 \\
+& Rear-end & 0.222 & 0.395 & 0.515 & 0.534 & 0.389 & 0.294 \\
+& Sideswipe & 0.184 & 0.276 & 0.451 & 0.420 & 0.407 & 0.279 \\
+\multirow{3}{*}{Combine 5 segments (\#6)} & All-Type & 0.212 & 0.396 &
+0.526 & 0.534 & 0.408 & 0.281 \\
+& Rear-end & 0.196 & 0.408 & 0.513 & 0.527 & 0.376 & 0.265 \\
+& Sideswipe & 0.181 & 0.280 & 0.455 & 0.422 & 0.409 & 0.270 \\
+\multirow{3}{*}{Combine all segments (\#1)} & All-Type & 0.191 & 0.412 &
+0.526 & 0.530 & 0.397 & 0.262 \\
+& Rear-end & 0.174 & 0.424 & 0.513 & 0.524 & 0.366 & 0.246 \\
+& Sideswipe & 0.178 & 0.288 & 0.458 & 0.424 & 0.409 & 0.265 \\
+\end{longtable}
+}
+
+Table 10: The cross-segment analysis for full model. The model is
+trained using 5 segments and tested with the unseen segment.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& F P-value & R² & adj. R² & N-MSE \\
+\hline
+All Type & 7.20E-31 & 0.510 & 0.499 & 0.219 \\
+\hline
+Rear-end & 1.35E-28 & 0.507 & 0.496 & 0.287 \\
+\hline
+Sideswipe & 3.51E-14 & 0.295 & 0.278 & 0.622 \\
+\hline
+\end{longtable}
+}
+
+Table 11: The Shapley value of the proposed metrics for different types
+of crashes.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& TTC-CV & IVVR & OVVR & OSR & TCI & NTC \\
+\hline
+All Type & 2.493E-03 & 1.975E-03 & 2.557E-03 & 4.886E-03 & 2.744E-03 &
+2.576E-03 \\
+\hline
+Rear-end & 2.450E-03 & 1.956E-03 & 2.382E-03 & 4.892E-03 & 2.557E-03 &
+2.557E-03 \\
+\hline
+Sideswipe & 2.263E-04 & 6.377E-04 & 1.318E-03 & 1.236E-03 & 1.029E-03 &
+5.294E-04 \\
+\hline
+\end{longtable}
+}
+
+metrics that gauge the overall speed variation of vehicles, the traffic
+composition and diversity of vehicles, the density of traffic volume,
+and also relative mobility of car clusters are highly correlated with
+the crash frequency (with p-values much lower than \(5 \%\) for most
+scenarios). We also observed that rear-end crashes are easier to predict
+than side-swipe crashes, perhaps due to the stronger role of road
+geometry and human mistakes in side-swipe accidents. Also, it shows the
+need for developing safety metrics that mimic latitudinal motions in
+addition to longitudinal motions.
+
+The practical use of this analysis is identifying risk factors by
+constant monitoring of traffic flow using AI-based roadside
+infrastructures to broadcast warning messages and take more efficient
+traffic control decisions. Also, traffic control teams can take redesign
+and long-term decisions to keep the safety metrics in an acceptable
+range to enhance the overall driving safety on the road. Developing
+lightweight deep learning models to process traffic video and extract
+safety metrics in a real-time fashion can pave the road for developing
+online risk assessment systems.
+
+\section{7. Declaration of Competing
+Interest}\label{declaration-of-competing-interest}
+
+The authors declare that they have no known competing financial
+interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+
+\section{8. Acknowledgment}\label{acknowledgment}
+
+We would like to thank the NSF and the Institute of Automated Mobility
+(IAM) for supporting this work. We also thank the Arizona Department of
+Transportation (ADOT) for sharing roadside infrastructure, crash
+reports, and other resources with us during the performance of this
+project. Also, the opinions, findings, and conclusions expressed in this
+manuscript are those of the author's and not necessarily those of the
+IAM and ADOT.
+
+\section{References}\label{references}
+
+{[}1{]} Iea, Global ev outlook 2021 -- analysis (Apr 2021). URL
+https://www.iea.org/reports/global-ev-outlook-20 21
+
+{[}2{]} S. Casas, A. Sadat, R. Urtasun, Mp3: A unified model to map,
+perceive, predict and plan, in: Proceedings of the IEEE/CVF Conference
+on Computer Vision and Pattern Recognition, 2021, pp.~14403--14412.
+
+{[}3{]} Workshop on autonomous driving. URL http://cvpr2021.wad.vision/
+
+{[}4{]} Creating the autonomous future takes experience and vision
+(2022). URL https://www.mobileye.com/
+
+{[}5{]} Ces 2020: Engines powering \(^ { 1 2 + }\) to l4 (mobileye) (Jan
+2020). URL https://s21.q4cdn.com/600692695/files/doc\_presen
+tations/2020/1/Mobileye-CES-2020-presentation.pdf
+
+{[}6{]} We're building the world's most experienced drivertm (2022). URL
+https://waymo.com/
+
+{[}7{]} Q. Xu, Y. Zhou, W. Wang, C. R. Qi, D. Anguelov, Spg:
+Unsupervised domain adaptation for 3d object detection via semantic
+point generation, in: Proceedings of the IEEE/CVF International
+Conference on Computer Vision, 2021, pp.~15446--15456.
+
+{[}8{]} Omniverse platform for virtual collaboration. URL
+https://www.nvidia.com/en-us/omniverse/
+
+{[}9{]} Self-driving cars technology \& solutions from nvidia
+automotive. URL https://www.nvidia.com/en-us/self-driving-cars/
+
+{[}10{]} L. Liu, C. Chen, Q. Pei, S. Maharjan, Y. Zhang, Vehicular edge
+computing and networking: A survey, Mobile Networks and Applications 26
+(3) (2021) 1145--1168.
+
+{[}11{]} Fatality facts 2019: Yearly snapshot. URL
+https://www.iihs.org/topics/fatality-statistics/ detail/yearly-snapshot
+
+{[}12{]} 2020 fatality data show increased traffic fatalities during
+pandemic (Jun 2021). URL
+https://www.nhtsa.gov/press-releases/2020-fatali
+ty-data-show-increased-traffic-fatalities-during-pan demic
+
+{[}13{]} Usdot releases new data showing that road fatalities spiked in
+first half of 2021 (Oct 2021). URL
+https://www.nhtsa.gov/press-releases/usdot-relea
+ses-new-data-showing-road-fatalities-spiked-first-ha lf-2021
+
+{[}14{]} 10 facts about road safety. URL
+https://www.who.int/news-room/facts-in-pictures/ detail/road-safety
+
+{[}15{]} J. Xu, J. Min, J. Hu, Real-time eye tracking for the assessment
+of driver fatigue, Healthcare technology letters 5 (2) (2018) 54--58.
+
+{[}16{]} A. S. Le, T. Suzuki, H. Aoki, Evaluating driver cognitive
+distraction by eye tracking: From simulator to driving, Transportation
+research interdisciplinary perspectives 4 (2020) 100087.
+
+{[}17{]} Y. Ba, W. Zhang, Q. Wang, R. Zhou, C. Ren, Crash prediction
+with behavioral and physiological features for advanced vehicle
+collision avoidance system, Transportation Research Part C: Emerging
+Technologies 74 (2017) 22--33.
+
+{[}18{]} U. Z. Abdul Hamid, H. Zamzuri, T. Yamada, M. A. Abdul Rahman,
+Y. Saito, P. Raksincharoensak, Modular design of artificial potential
+field and nonlinear model predictive control for a vehicle collision
+avoidance system with move blocking strategy, Proceedings of the
+Institution of Mechanical Engineers, Part D: Journal of Automobile
+Engineering 232 (10) (2018) 1353--1373.
+
+{[}19{]} How does the toyota pre-collision system work?: Toyota safety
+sense™. URL https://www.mossytoyota.com/toyota-pre-collision -system/
+
+{[}20{]} T. J. Gordon, L. P. Kostyniuk, P. E. Green, M. A. Barnes, D.
+Blower, A. D. Blankespoor, S. E. Bogard, Analysis of crash rates and
+surrogate events: unified approach, Transportation research record 2237
+(1) (2011) 1--9.
+
+{[}21{]} A. Tarko, Measuring road safety with surrogate events,
+Elsevier, 2019.
+
+{[}22{]} K.-F. Wu, P. P. Jovanis, Crashes and crash-surrogate events:
+Exploratory modeling with naturalistic driving data, Accident Analysis
+\& Prevention 45 (2012) 507--516.
+
+{[}23{]} S. S. Mahmud, L. Ferreira, M. S. Hoque, A. Tavassoli,
+Application of proximal surrogate indicators for safety evaluation: A
+review of recent developments and research needs, IATSS research 41 (4)
+(2017) 153-- 163.
+
+{[}24{]} J. Wishart, S. Como, M. Elli, B. Russo, J. Weast, N. Altekar,
+E. James, Y. Chen, Driving safety performance assessment metrics for
+adsequipped vehicles, Tech. rep., SAE Technical Paper (2020).
+
+{[}25{]} C. Wang, Y. Xie, H. Huang, P. Liu, A review of surrogate safety
+measures and their applications in connected and automated vehicles
+safety modeling, Accident Analysis \& Prevention 157 (2021) 106157.
+
+{[}26{]} R. Krajewski, J. Bock, L. Kloeker, L. Eckstein, The highd
+dataset: A drone dataset of naturalistic vehicle trajectories on german
+highways for validation of highly automated driving systems, in: 2018
+21st International Conference on Intelligent Transportation Systems
+(ITSC), IEEE, 2018, pp.~2118--2125.
+
+{[}27{]} W. Liu, Z. Wang, B. Zhou, S. Yang, Z. Gong, Real-time signal
+light detection based on yolov5 for railway, in: IOP Conference Series:
+Earth and Environmental Science, Vol. 769, IOP Publishing, 2021,
+p.~042069.
+
+{[}28{]} Z. Qin, W. Q. Yan, Traffic-sign recognition using deep
+learning, in: Geometry and Vision: First International Symposium, ISGV
+2021, Auckland, New Zealand, January 28-29, 2021, Revised Selected
+Papers 1, Springer, 2021, pp.~13--25.
+
+{[}29{]} S. Khazaee, A. Tourani, S. Soroori, A. Shahbahrami, C. Y. Suen,
+A realtime license plate detection method using a deep learning
+approach, in: International Conference on Pattern Recognition and
+Artificial Intelligence, Springer, 2020, pp.~425--438.
+
+{[}30{]} R.-C. Chen, et al., Automatic license plate recognition via
+slidingwindow darknet-yolo deep learning, Image and Vision Computing 87
+(2019) 47--56.
+
+{[}31{]} D. Neven, B. De Brabandere, S. Georgoulis, M. Proesmans, L. Van
+Gool, Towards end-to-end lane detection: an instance segmentation
+approach, in: 2018 IEEE intelligent vehicles symposium (IV), IEEE, 2018,
+pp.~286--291.
+
+{[}32{]} B. Roberts, S. Kaltwang, S. Samangooei, M. Pender-Bare, K.
+Tertikas, J. Redford, A dataset for lane instance segmentation in urban
+environments, in: Proceedings of the European Conference on Computer
+Vision (ECCV), 2018, pp.~533--549.
+
+{[}33{]} K.-T. Nguyen, D.-T. Dinh, M. N. Do, M.-T. Tran, Anomaly
+detection in traffic surveillance videos with gan-based future frame
+prediction, in: Proceedings of the 2020 International Conference on
+Multimedia Retrieval, 2020, pp.~457--463.
+
+{[}34{]} P. Giannakeris, V. Kaltsa, K. Avgerinakis, A. Briassouli, S.
+Vrochidis, I. Kompatsiaris, Speed estimation and abnormality detection
+from surveillance cameras, in: Proceedings of the IEEE Conference on
+Computer Vision and Pattern Recognition Workshops, 2018, pp.~93--99.
+
+{[}35{]} D. Y. Fu, W. Crichton, J. Hong, X. Yao, H. Zhang, A. Truong, A.
+Narayan, M. Agrawala, C. Ré, K. Fatahalian, Rekall: Specifying video
+events using compositions of spatiotemporal labels, arXiv preprint
+arXiv:1910.02993 (2019).
+
+{[}36{]} S. Zhou, W. Shen, D. Zeng, M. Fang, Y. Wei, Z. Zhang,
+Spatial--temporal convolutional neural networks for anomaly detection
+and localization in crowded scenes, Signal Processing: Image
+Communication 47 (2016) 358--368.
+
+{[}37{]} K. Doshi, Y. Yilmaz, Fast unsupervised anomaly detection in
+traffic videos, in: Proceedings of the IEEE/CVF Conference on Computer
+Vision and Pattern Recognition Workshops, 2020, pp.~624--625.
+
+{[}38{]} H. Ge, R. Xia, H. Sun, Y. Yang, M. Huang, Construction and
+simulation of rear-end conflicts recognition model based on improved ttc
+algorithm, IEEE Access 7 (2019) 134763--134771.
+
+{[}39{]} L. Dimitriou, K. Stylianou, M. A. Abdel-Aty, Assessing rear-end
+crash potential in urban locations based on vehicle-by-vehicle
+interactions, geometric characteristics and operational conditions,
+Accident Analysis \& Prevention 118 (2018) 221--235.
+
+{[}40{]} H. Harirforoush, L. Bellalite, G. B. Bénié, Spatial and
+temporal analysis of seasonal traffic accidents, American journal of
+traffic and transportation engineering 4 (1) (2019) 7--16.
+
+{[}41{]} A. K. Al-Aamri, G. Hornby, L.-C. Zhang, A. A. Al-Maniri, S. S.
+Padmadas, Mapping road traffic crash hotspots using gis-based methods: A
+case study of muscat governorate in the sultanate of oman, Spatial
+Statistics 42 (2021) 100458.
+
+{[}42{]} C. Wang, F. Chen, J. Cheng, W. Bo, P. Zhang, M. Hou, F. Xiao,
+Randomparameter multivariate negative binomial regression for modeling
+impacts of contributing factors on the crash frequency by crash types,
+Discrete Dynamics in Nature and Society 2020 (2020).
+
+{[}43{]} H. Meng, X. Wang, X. Wang, Expressway crash prediction based on
+traffic big data, in: Proceedings of the 2018 International Conference
+on Signal Processing and Machine Learning, 2018, pp.~11--16.
+
+{[}44{]} T. Sipos, A. Afework Mekonnen, Z. Szabó, Spatial econometric
+analysis of road traffic crashes, Sustainability 13 (5) (2021) 2492.
+
+{[}45{]} S. Mozaffari, O. Y. Al-Jarrah, M. Dianati, P. Jennings, A.
+Mouzakitis, Deep learning-based vehicle behavior prediction for
+autonomous driving applications: A review, IEEE Transactions on
+Intelligent Transportation Systems (2020).
+
+{[}46{]} L. Claussmann, M. Revilloud, D. Gruyer, S. Glaser, A review of
+motion planning for highway autonomous driving, IEEE Transactions on
+Intelligent Transportation Systems 21 (5) (2019) 1826--1848.
+
+{[}47{]} L. Zheng, T. Sayed, F. Mannering, Modeling traffic conflicts
+for use in road safety analysis: A review of analytic methods and future
+directions, Analytic methods in accident research 29 (2021) 100142.
+
+{[}48{]} J. Wu, Z. Gao, H. Sun, H. Huang, Urban transit system as a
+scale-free network, Modern Physics Letters B 18 (19n20) (2004)
+1043--1049.
+
+{[}49{]} Z. Gao, Z. Chen, Y. Liu, K. Huang, Study on the complex network
+characteristics of urban road system based on gis, in: Geoinformatics
+2007: Geospatial Information Technology and Applications, Vol. 6754,
+International Society for Optics and Photonics, 2007, p.~67540N.
+
+{[}50{]} S. Boccaletti, G. Bianconi, R. Criado, C. I. Del Genio, J.
+Gómez-Gardenes, M. Romance, I. Sendina-Nadal, Z. Wang, M. Zanin, The
+
+structure and dynamics of multilayer networks, Physics reports 544 (1)
+(2014) 1--122.
+
+{[}51{]} C. Klinkhamer, E. Krueger, X. Zhan, F. Blumensaat, S. Ukkusuri,
+P. S. C. Rao, Functionally fractal urban networks: Geospatial
+co-location and homogeneity of infrastructure, arXiv preprint
+arXiv:1712.03883 (2017).
+
+{[}52{]} D. J. Watts, S. H. Strogatz, Collective dynamics of
+`smallworld'networks, nature 393 (6684) (1998) 440--442.
+
+{[}53{]} A.-L. Barabási, R. Albert, Emergence of scaling in random
+networks, science 286 (5439) (1999) 509--512.
+
+{[}54{]} M. Batty, Building a science of cities, Cities 29 (2012)
+S9--S16.
+
+{[}55{]} M. Batty, The new science of cities, MIT press, 2013.
+
+{[}56{]} R. Ding, N. Ujang, H. bin Hamid, M. S. Abd Manan, Y. He, R. Li,
+J. Wu, Detecting the urban traffic network structure dynamics through
+the growth and analysis of multi-layer networks, Physica A: Statistical
+Mechanics and its Applications 503 (2018) 800--817.
+
+{[}57{]} S. Wang, L. Zheng, D. Yu, The improved degree of urban road
+traffic network: A case study of xiamen, china, Physica A: Statistical
+Mechanics and its Applications 469 (2017) 256--264.
+
+{[}58{]} Z. Ruan, C. Song, X.-h. Yang, G. Shen, Z. Liu, Empirical
+analysis of urban road traffic network: A case study in hangzhou city,
+china, Physica A: Statistical Mechanics and its Applications 527 (2019)
+121287.
+
+{[}59{]} G. F. Newell, A moving bottleneck, Transportation Research Part
+B: Methodological 32 (8) (1998) 531--537.
+
+{[}60{]} M. F. Hasan, R. C. Baliban, J. A. Elia, C. A. Floudas,
+Modeling, simulation, and optimization of postcombustion co2 capture for
+variable feed concentration and flow rate. 1. chemical absorption and
+membrane processes, Industrial \& Engineering Chemistry Research 51 (48)
+(2012) 15642--15664.
+
+{[}61{]} J. McCrea, S. Moutari, A hybrid macroscopic-based model for
+traffic flow in road networks, European Journal of Operational Research
+207 (2) (2010) 676--684.
+
+{[}62{]} J. Long, Z. Gao, H. Ren, A. Lian, Urban traffic congestion
+propagation and bottleneck identification, Science in China Series F:
+Information Sciences 51 (7) (2008) 948.
+
+{[}63{]} M. Nakata, A. Yamauchi, J. Tanimoto, A. Hagishima, Dilemma game
+structure hidden in traffic flow at a bottleneck due to a 2 into 1 lane
+junction, Physica A: Statistical Mechanics and its Applications 389 (23)
+(2010) 5353--5361.
+
+{[}64{]} C. Li, W. Yue, G. Mao, Z. Xu, Congestion propagation based
+bottleneck identification in urban road networks, IEEE Transactions on
+Vehicular Technology 69 (5) (2020) 4827--4841.
+
+{[}65{]} Q.-k. Qu, F.-j. Chen, X.-j. Zhou, Road traffic bottleneck
+analysis for expressway for safety under disaster events using
+blockchain machine learning, Safety science 118 (2019) 925--932.
+
+{[}66{]} S. Mohammadian, Z. Zheng, M. M. Haque, A. Bhaskar, Performance
+of continuum models for realworld traffic flows: Comprehensive
+benchmarking, Transportation Research Part B: Methodological 147 (2021)
+132--167.
+
+{[}67{]} Q. Lu, T. Tettamanti, D. Hörcher, I. Varga, The impact of
+autonomous vehicles on urban traffic network capacity: an experimental
+analysis by microscopic traffic simulation, Transportation Letters 12
+(8) (2020) 540-- 549.
+
+{[}68{]} A. B. Parsa, R. Shabanpour, A. Mohammadian, J. Auld, T.
+Stephens, A data-driven approach to characterize the impact of connected
+and autonomous vehicles on traffic flow, Transportation Letters (2020)
+1--9.
+
+{[}69{]} I. Mavromatis, A. Tassi, R. J. Piechocki, M. Sooriyabandara, On
+urban traffic flow benefits of connected and automated vehicles, in:
+2020 IEEE 91st Vehicular Technology Conference (VTC2020-Spring), IEEE,
+2020, pp.~1--7.
+
+{[}70{]} J. Zhang, Y. Zheng, D. Qi, R. Li, X. Yi, Dnn-based prediction
+model for spatio-temporal data, in: Proceedings of the 24th ACM
+SIGSPATIAL international conference on advances in geographic
+information systems, 2016, pp.~1--4.
+
+{[}71{]} J. Zhang, Y. Zheng, D. Qi, Deep spatio-temporal residual
+networks for citywide crowd flows prediction, in: Thirty-first AAAI
+conference on artificial intelligence, 2017.
+
+{[}72{]} Y. Li, R. Yu, C. Shahabi, Y. Liu, Diffusion convolutional
+recurrent neural network: Data-driven traffic forecasting, arXiv
+preprint arXiv:1707.01926 (2017).
+
+{[}73{]} X. Cheng, R. Zhang, J. Zhou, W. Xu, Deeptransport: Learning
+spatial-
+
+temporal dependency for traffic condition forecasting, in: 2018
+International Joint Conference on Neural Networks (IJCNN), IEEE, 2018,
+pp.~1--8.
+
+{[}74{]} B. Yu, H. Yin, Z. Zhu, Spatio-temporal graph convolutional
+networks: A deep learning framework for traffic forecasting, arXiv
+preprint arXiv:1709.04875 (2017).
+
+{[}75{]} J. J. Q. Yu, J. Gu, Real-time traffic speed estimation with
+graph convolutional generative autoencoder, IEEE Transactions on
+Intelligent Transportation Systems 20 (10) (2019) 3940--3951.
+
+{[}76{]} B. Yu, Y. Lee, K. Sohn, Forecasting road traffic speeds by
+considering area-wide spatio-temporal dependencies based on a graph
+convolutional neural network (gcn), Transportation research part C:
+emerging technologies 114 (2020) 189--204.
+
+{[}77{]} J. Fu, W. Zhou, Z. Chen, Bayesian spatio-temporal graph
+convolutional network for traffic forecasting, arXiv preprint
+arXiv:2010.07498 (2020).
+
+{[}78{]} G. Jin, Y. Cui, L. Zeng, H. Tang, Y. Feng, J. Huang, Urban
+ridehailing demand prediction with multiple spatio-temporal information
+fusion network, Transportation Research Part C: Emerging Technologies
+117 (2020) 102665.
+
+{[}79{]} Z. Zhang, Q. He, H. Tong, J. Gou, X. Li, Spatial-temporal
+traffic flow pattern identification and anomaly detection with
+dictionary-based compression theory in a large-scale urban network,
+Transportation Research Part C: Emerging Technologies 71 (2016)
+284--302.
+
+{[}80{]} Z. Zhang, L. Lin, Abnormal spatial-temporal pattern analysis
+for niagara frontier border wait times, arXiv preprint arXiv:1711.00054
+(2017).
+
+{[}81{]} T. Huang, C. Liu, A. Sharma, S. Sarkar, Traffic system anomaly
+detection using spatiotemporal pattern networks, International Journal
+of Prognostics and Health Management 9 (1) (2018).
+
+{[}82{]} I. Pugachev, Y. Kulikov, G. Markelov, N. Sheshera, Factor
+analysis of traffic organization and safety systems, Transportation
+research procedia 20 (2017) 529--535.
+
+{[}83{]} A. Dosovitskiy, G. Ros, F. Codevilla, A. Lopez, V. Koltun,
+CARLA: An open urban driving simulator, in: Proceedings of the 1st
+Annual Conference on Robot Learning, 2017, pp.~1--16.
+
+{[}84{]} Simulation of urban mobility. URL https://www.eclipse.org/su
+
+{[}85{]} F. Mannering, C. R. Bhat, V. Shankar, M. Abdel-Aty, Big data,
+traditional data and the tradeoffs between prediction and causality in
+highway-safety analysis, Analytic methods in accident research 25 (2020)
+100113.
+
+{[}86{]} W. S. Meyers, Comparison of truck and passenger-car accident
+rates on limitedaccess facilities, Transportation Research Record 808
+(1981) 48-- 53.
+
+{[}87{]} Y. Sugiyama, M. Fukui, M. Kikuchi, K. Hasebe, A. Nakayama, K.
+Nishinari, S.-i. Tadaki, S. Yukawa, Traffic jams without
+bottlenecks---experimental evidence for the physical mechanism of the
+formation of a jam, New journal of physics 10 (3) (2008) 033001.
+
+{[}88{]} N. Wojke, A. Bewley, D. Paulus, Simple online and realtime
+tracking with a deep association metric, in: 2017 IEEE international
+conference on image processing (ICIP), IEEE, 2017, pp.~3645--3649.
+
+{[}89{]} G. Jocher, A. Stoken, J. Borovec, NanoCode012, A. Chaurasia,
+TaoXie, L. Changyu, A. V, Laughing, tkianai, yxNONG, A. Hogan,
+lorenzomammana, AlexWang1900, J. Hajek, L. Diaconu, Marc, Y. Kwon, oleg,
+wanghaoyang0106, Y. Defretin, A. Lohia, ml5ah, B. Milanko, B. Fineran,
+D. Khromov, D. Yiwei, Doug, Durgesh, F. Ingham, ultralytics/yolov5: v5.0
+- YOLOv5-P6 1280 models, AWS, Supervise.ly and YouTube integrations
+(Apr.~2021). doi:10.5281/zenodo.4679653. URL
+https://doi.org/10.5281/zenodo.4679653
+
+{[}90{]} R. W. Schafer, What is a savitzky-golay filter?{[}lecture
+notes{]}, IEEE Signal processing magazine 28 (4) (2011) 111--117.
+
+{[}91{]} study: average car size is increasing - thezebra.com. URL
+https://www.thezebra.com/resources/driving/avera ge-car-size/
+
+{[}92{]} by the numbers - standard dimensions of a semi-truck. URL
+https://www.summittruckgroup.com/blog/by-the-num
+bers---standard-dimensions-of-a-semi-truck--26281
+
+{[}93{]} J. Sochor, A. Herout, J. Havel, Boxcars: 3d boxes as cnn input
+for improved fine-grained vehicle recognition, in: Proceedings of the
+IEEE conference on computer vision and pattern recognition, 2016,
+pp.~3006-- 3015.
+
+{[}94{]} J. Sochor, J. Španhel, A. Herout, Boxcars: Improving
+fine-grained ˇ
+
+recognition of vehicles using 3-d bounding boxes in traffic
+surveillance, IEEE transactions on intelligent transportation systems 20
+(1) (2018) 97--108.
+
+{[}95{]} Z. Ma, D. Chang, J. Xie, Y. Ding, S. Wen, X. Li, Z. Si, J. Guo,
+Finegrained vehicle classification with channel max pooling modified
+cnns, IEEE Transactions on Vehicular Technology 68 (4) (2019)
+3224--3233.
+
+{[}96{]} X. Ke, Y. Zhang, Fine-grained vehicle type detection and
+recognition based on dense attention network, Neurocomputing 399 (2020)
+247-- 257.
+
+{[}97{]} J. J. Faraway, Linear models with R, Chapman and Hall/CRC,
+2004.
+
+{[}98{]} F. Afghah, A. Razi, R. Soroushmehr, H. Ghanbari, K. Najarian,
+Game theoretic approach for systematic feature selection; application in
+false alarm detection in intensive care units, Entropy 20 (3) (2018)
+190.
+
+{[}99{]} M. M. Minderhoud, P. H. Bovy, Extended time-to-collision
+measures for road traffic safety assessment, Accident Analysis \&
+Prevention 33 (1) (2001) 89--97.
+
+{[}100{]} M. S. Elli, J. Wishart, S. Como, S. Dhakshinamoorthy, J.
+Weast, Evaluation of operational safety assessment (osa) metrics for
+automated vehicles in simulation, SAE Technical Paper (2021).
+
+{[}101{]} SAE International (In development), SAE J3237 - operational
+safety metrics for verification and validation (V\&V) of automated
+driving systems (ads), Recommended Practice (2020).
+
+{[}102{]} D. Gettman, L. Head, Surrogate safety measures from traffic
+simulation models, Transportation Research Record 1840 (1) (2003)
+104--115.
+
+{[}103{]} S. Herbel, L. Laing, C. McGovern, Highway safety improvement
+program (hsip) manual, US Department of Transportation, Federal Highway
+Administration, Office of Safety, Washington, DC (2010).
+
+{[}104{]} A. Hawkins, California's self-driving car reports are
+imperfect, but they're better than nothing, The Verge (2019).
+
+{[}105{]} S. Mohammadian, M. M. Haque, Z. Zheng, A. Bhaskar, Integrating
+safety into the fundamental relations of freeway traffic flows: A
+conflictbased safety assessment framework, Analytic Methods in Accident
+Research 32 (2021) 100187.
+
+{[}106{]} A. Torday, D. Baumann, A.-G. Dumont, Indicator for
+microsimulationbased safety evaluation, Tech. rep. (2003).
+
+\section{Appendix A. Taxonomy for Operational Safety
+Metrics}\label{appendix-a.-taxonomy-for-operational-safety-metrics}
+
+An essential objective of operational safety analysis from a scenario
+perspective, as opposed to the network-level perspective that is the
+focus of this paper, is to implement operational safety assessment (OSA)
+metrics, which are quantifiable measures extracted from traffic videos
+(or other data sources). These OSA metrics allow for a determination of
+the operational safety of a vehicle (AV or human-driven) to be assessed
+as a given scenario is navigated. Here, we review key OSA metrics that
+have been broadly used for operational safety analysis. It is notable
+that many algorithms developed for AVs utilize safety metrics for safe
+navigation decisions and avoiding crashes; however, we consider both
+self-driving and humandriven vehicles.
+
+In this Appendix, for the sake of completeness, we review key OSA
+metrics that have been broadly used for operational safety analysis
+along with the level of access to ADS data to extract these metrics for
+AVs. A recent paper {[}23{]} summarizes safety metrics according to
+different basis (temporal, distance, and deceleration):
+
+i Temporal-based indicators: Time to Collision (TTC), Extended Time to
+Collision (Time Exposed Time-to-Collision(TET), Time Integrated
+Time-to-Collision(TIT){[}99{]}), Modified TTC (MTTC), Crash Index (CI),
+Time-to-Accident (TA), Time Headway (THW), and Post-Encroachment Time
+(PET).
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/20abe32fc5b63d129bf38d0cc0eca3a77f579af0013cc769a46cb41e9876bb38.jpg}}
+
+Figure A.14: Operational safety metrics taxonomy proposed by the IAM.
+
+ii Distance-based indicators: Potential Index for Collision with Urgent
+Deceleration (PICUD), Proportion of stopping Distance (PSD), Margin to
+Collision (MTC), Difference of Space Distance and Stopping Distance
+(DSS), Time Integrated DSS (TIDSS), and Unsafe Density (UD);
+
+iii Deceleration-based indicators: Deceleration Rate to Avoid a Crash
+(DRAC), Crash Potential Index(CPI), and Criticality Index Function
+(CIF).
+
+A more recent paper {[}24{]} by the metric team of the Institute of
+Automated Mobility (IAM), provides a comprehensive set of OSA metrics
+following an extensive literature review. The objective was to develop a
+set of metrics for both human-driven and AVs that includes existing,
+adapted, and novel metrics. In a follow-up paper{[}100{]}, the IAM
+proposed a taxonomy for operational safety metrics that is explored and
+expanded upon here. The IAM work is also a component of an Recommended
+Practice standards being developed by the SAE Verification and
+Validation (V\&V) Task Force under the On-Road Automated Driving (ORAD)
+Committee{[}101{]}. The taxonomy will be introduced first, and then
+selected OSA metrics will be discussed (including the metrics from
+{[}23{]} listed above).
+
+The expanded taxonomy introduced here is shown in Figure.A.14. The
+highest taxonomic rank in the proposed taxonomy hierarchy consists of
+three types that are based, essentially, on the data source, which
+includes the level of access required of ADS data. This access to
+proprietary data could be challenging, depending on the implementation
+of the OSA metric; it should be noted that ``lighter'' metrics require
+more cooperation with the AV developer. The three types are (example
+metrics are given for each, and are described in more detail later in
+the section):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Black Box Metric: A metric that allows measurement of data that can be
+  obtained without requiring any access to ADS data. This could be from
+  an on-board or off-board source. ADS data may enhance the accuracy and
+  precision of the measurement(s). EXAMPLE:Collision incident (CI).
+\item
+  Grey Box Metric: A metric that allows measurement of
+\end{enumerate}
+
+data that can only be obtained with limited access to ADS data. EXAMPLE:
+ADS DDT Execution (ADE).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  White Box Metric: A metric that allows measurement of data that can
+  only be obtained with significant access to ADS data. EXAMPLE:
+  Perception Precision (PP).
+\end{enumerate}
+
+The second rank in the taxonomic hierarchy is the classification rank,
+which consists of the following (again, an example metric that is
+described later in the section is included):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Safety Envelope Metric: A metric that allows for measurement of the
+  subject vehicle's maintenance of a safe boundary around itself. This
+  includes situations that may not be within the subject vehicle's
+  control. EXAMPLE: Minimum Safety Envelope (MSE).
+\item
+  Behavioral Metric: A metric that allows for measurement of an improper
+  behavior of the subject vehicle. EXAM-PLE: Aggressive Driving (AD).
+\item
+  Component Metric: A metric that allows for measurement of the proper
+  function of ADS components. EXAM-PLE: Event Data Recorder Compliance
+  (EDRC).
+\item
+  Sensing Metric: A metric that allows for measurement of the ability of
+  the ADS sensors to receive adequate information from the AV
+  environment. EXAMPLE: Camera Resolution (CR).
+\item
+  Perception Metric: A metric that allows for measurement of the ability
+  of the ADS to interpret information about the AV environment obtained
+  by the ADS sensors. EXAMPLE: Human Traffic Control Detection Error
+  Rate (HTCDER).
+\item
+  Planning Metric: A metric that allows for measurement of the ability
+  of the ADS to plan an appropriate route through the AV environment.
+  EXAMPLE: Object Avoidance Plan Error (OAPE).
+\item
+  Control Metric: A metric that allows for measurement of the ability of
+  the AV to execute the planned route devised by the ADS. EXAMPLE:
+  Actuation Error (AE).
+\end{enumerate}
+
+It is important to note that not all classification rank types link to
+data source rank types in the current version. For example, the
+Component Metric is not linked to the Black Box Metric because data at
+the component level is deemed to be more access to (potentially
+proprietary) data than is allowed for the Black Box Metric.
+
+The third rank in the taxonomy hierarchy is the Leading/Lagging rank,
+which relates (in binary fashion) to either the prediction (i.e.,
+before) of a potential operational safety outcome or report (i.e.,
+after) of an operational safety outcome after it has occurred.
+Operational safety outcomes include conflicts, collisions, an ADS
+disengagement, or a violation of a traffic law:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Leading: An OSA identification of a potential future operational
+  safety outcome. EXAMPLE: Any safety envelope metric.
+\item
+  Lagging: An OSA identification of a report of an operational safety
+  outcome. EXAMPLE: Any traffic law violation metric.
+\end{enumerate}
+
+The metrics currently being considered for inclusion in the SAE J3237
+Recommended Practice1 are included in Table A.12 (although the list may
+change)). The IAM has focused on Black Box Metrics and Grey Box Metrics
+as part of the comprehensive set introduced in {[}23{]}.
+
+We also mention the approach an infrastructure-based (i.e., off-board
+the vehicle) observer system takes to monitor video and extract OSA
+metrics. The observer system also called system in the rest of this
+appendix for convenience, is a terrestrial or aerial monitoring system
+that collects traffic video for processing from an external observer's
+point of view. A list of these metrics, along with their brief
+descriptions, is presented in Table A.13.
+
+Our main references include {[}24{]}, {[}23{]}, and {[}102{]}.
+
+\section{Appendix A.1. Summary of Basic Operational Safety
+Metrics}\label{appendix-a.1.-summary-of-basic-operational-safety-metrics}
+
+Maximum Speed (MaxS), when associated with a collision, denotes the
+maximum speed of the involved vehicles before the crash starts until the
+full stop (e.g., between time points \(t _ { 1 }\) and \(t _ { 4 }\) in
+Fig.A.15 MaxS is a simple but effective measure directly related to the
+severity of the collision.
+
+Differential Speed \(( \Delta s )\) is defined as the relative speed
+between the involved vehicles. It occurs at \(t _ { 2 }\) in Fig.A.15.
+The system needs to calculate the speed of the involved vehicles (using
+methods like DL-based object tracking with or without explicitly
+extracting the motion trajectories) to determine MaxS and Deltas.
+
+Time to Collision (TTC) is a commonly used surrogate measure to define
+the time of an upcoming rear-end collision between two vehicles, if they
+continue their current speed \(t _ { 2 } \ – t _ { 3 }\) in Fig. A.15).
+The system needs to observe the relative position and calculate the
+relative velocity of the two involved vehicles. TTC is computed as:
+
+\[
+T T C = \frac {X _ {L} - X _ {F}}{v _ {F} - v _ {L}}, \tag {A.1}
+\]
+
+where \(X _ { i }\) denotes the position, \(\nu _ { i }\) denotes the
+velocity, and the indexes \(L\) and \(F\) , respectively, denote the
+leading and following vehicles. The collision occurs only if
+\(\nu _ { F } \geq \nu _ { L }\) . Usually, we
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Metric Name & Data Source Taxonomy & Classification Taxonomy \\
+\hline
+Minimum Safe Envelope (MSE) & Black & Safety Envelope \\
+\hline
+Proper Response (PR) & Black & Safety Envelope \\
+\hline
+Minimum Safe Distance Factor (MSDF) & Black & Safety Envelope \\
+\hline
+Time-to-Collision (TTC) & Black & Safety Envelope \\
+\hline
+Modified Time-to-Collision (MTTC) & Black & Safety Envelope \\
+\hline
+Time Headway (TH) & Black & Safety Envelope \\
+\hline
+Instantaneous Safety Metric (ISM) & Black & Safety Envelope \\
+\hline
+Collision Avoidance Capability (CAC) & Black & Safety Envelope \\
+\hline
+Minimum Safe Distance Infringement (MSDI) & Black & Safety Envelope \\
+\hline
+Post-Encroachment Time (PET) & Black & Safety Envelope \\
+\hline
+Not-at-Fault Collision Incident (NAFCI) & Black & Safety Envelope \\
+\hline
+Rear-End Collision Incident (RECI) & Black & Safety Envelope \\
+\hline
+Deceleration Rate to Avoid the Crash (DRAC) & Black & Safety Envelope \\
+\hline
+Difference of Space Distance and Stopping Distance (DSS) & Black &
+Safety Envelope \\
+\hline
+Maximum Speed (MaxS) & Black & Behavioral \\
+\hline
+Delta Velocity (ΔV) & Black & Behavioral \\
+\hline
+Traffic Law Violation (TLV) & Black & Behavioral \\
+\hline
+Evasive Action (EA) & Black & Behavioral \\
+\hline
+Aggressive Driving (AD) & Black & Behavioral \\
+\hline
+Collision Incident (CI) & Black & Behavioral \\
+\hline
+ADS DDT Execution (ADE) & Grey & Control \\
+\hline
+Achieved Behavioral Competency (ABC) & Grey & Planning \\
+\hline
+Human Traffic Control Perception Error Rate (HTCDER) & Grey &
+Perception \\
+\hline
+Human Traffic Control Violation Rate (HTCVR) & Grey & Behavioral \\
+\hline
+Minimum Safe Distance Calculation Error (MSDCE) & Grey & Perception \\
+\hline
+Safety-Related Component Failure Perception (SRCFD) & Grey &
+Component \\
+\hline
+Event Data Recorder Compliance (EDRC) & Grey & Component \\
+\hline
+Perception Precision (PP) & White & Perception \\
+\hline
+Perception Rate (PDR) & White & Perception \\
+\hline
+Perception Weighted Harmonic Mean (PWHM) & White & Perception \\
+\hline
+Perception False Positive Rate (PFPR) & White & Perception \\
+\hline
+Perception False Negative Rate (PFNR) & White & Perception \\
+\hline
+Anomaly Perception Behavior (ADB) & White & Perception \\
+\hline
+Multiple Object Perception Error Rate (MODER) & White & Perception \\
+\hline
+Localization Error (LE) & White & Perception \\
+\hline
+Multiple Object Tracking Precision (MOTP) & White & Perception \\
+\hline
+Data Conflict Perception Rate (DCDR) & White & Perception \\
+\hline
+Intersection over Union (IoU) & White & Perception \\
+\hline
+Actuation Error (AE) & White & Control \\
+\hline
+Software Execution Error (SEE) & White & Component \\
+\hline
+Object Avoidance Plan Error (OAPE) & White & Planning \\
+\hline
+\end{longtable}
+}
+
+Table A.12: Current SAE J3237 Information Report operational safety
+metrics.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Metric & Definition & Features \\
+\hline
+MaxS* & max v & A simple but effective measure of the severity of a
+collision. \\
+\hline
+Δv* & Δv & An effective indicator of the severity of a collision. \\
+\hline
+TTC & TTC = xL - xF / (vF - vL) & Provides more information than PET;
+assumes that involved vehicles are at a constant speed; cannot reflect
+the severity. \\
+\hline
+PET & PET = t2 - t1 & Can be easily captured and computed; suitable for
+assessing intersecting conflicts; only suitable for the cases of
+transversal trajectories; cannot reflect the severity. \\
+\hline
+Initial DR & DRt=0 & A basic indicator; cannot consider the following
+vehicle\textquotesingle s acceleration/deceleration. \\
+\hline
+DRAC & TTC = (vF - vL)2 / (xL - xF) & No need to directly observe the
+deceleration rate; does not work for lateral movement \\
+\hline
+CPI* & CPIi = ∑i=1nP(DRACi) ≥ MADRΔt·b/Ti & Considers more factors such
+as traffic and road conditions compared to DRAC; \\
+\hline
+PSD* & PSD = RD / MSD; PSD = 2MADR & Works for a conflict with a single
+vehicle involved; rarely used for specific safety problems. \\
+\hline
+UD & UD = ∑s=1n∑i=1nunsafetyvs.d / TL & Delivers more accurate
+information than typical micro-simulation outputs; allows comparison
+between simulation scenarios or links; some parameters are difficult to
+capture automatically; only applicable to identical trajectories. \\
+\hline
+MSE & Indicate the subject vehicle violate safety boundary of another.
+Safety boundary: dlat, safe range of dlat, dlong are violated & Provides
+how to calculate the quantified risky distances; a basis of many
+assessment methods. \\
+\hline
+PR & An action to recover when dlat, dmin and the safe range of dlat,
+dlong are violated & Adds more information beyond MSDV. \\
+\hline
+MSDF & MSDFlat = dlat/dminMSDFlong = dlong/dmin & Can indicate the
+degree of defensive driving style; a higher MSDF may not mean higher
+safety. \\
+\hline
+MSDCE & MSDCE = √(dlat/gmin - dlat/gmin) + \textbar dlat/gmin -
+dlat/gmin\textbar{} / dlat/gmin & Indicate the ADS ability to determine
+the safety distances. \\
+\hline
+CI & Indicate the subject vehicle is involved in a collision. Active
+when dlat and dlong are equal to 0. & Capture instances of collisions as
+a metric; the severity of the collision can be defined by KABCO
+scale{[}103{]}: K(Fatal Injury), A(Incapacitating Injury), B
+(Non-Incapacitating Injury), C(Possible Injury), O(No Injury). \\
+\hline
+TLV & Indicate the subject vehicle that violates a traffic law &
+Emphasizes that an ADS vehicle must follow existing laws; exceptions are
+made, for example, when road closures require temporary violations of
+driving exclusively inside a traffic lane. \\
+\hline
+ABC & Indicate the subject vehicle can execute a specific behavior
+correctly. & Indicate the safety of ADS; included in the preliminary
+list of metrics. \\
+\hline
+ADSA & Indicate the ADS is active when executing behaviors. & Indicate
+the safety of ADS; included in the preliminary list of metrics; has some
+dispute in California{[}104{]}. \\
+\hline
+HTCDER & HTCDER = GTI-CDI/CDI & One of HTC measurements; manually
+instructions by officers should still be considered. \\
+\hline
+HTCVR & HTCVR = CDI-CCI/CDI & One of HTC measurements; manually
+instructions by officers should still be considered. \\
+\hline
+AD & Indicate the maneuvers (longitudinal/lateral accelerations) of a
+subject vehicle exceeds specified thresholds. & The thresholds vary by
+jurisdiction and culture; AD is only involved the subject vehicle;
+implies the inherent and potential risks of natural driving behaviors;
+should be included when evaluating ADS. \\
+\hline
+\end{longtable}
+}
+
+Table A.13: Summary of operational safety metrics along with their key
+properties. Noting that '*' denotes the metrics that are not selected by
+IAM but are basic metrics employed in other papers.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/87d25224dc7b185ceb6bbf68503dcf6e455ae7506df1e996c0d54413dbe9ded7.jpg}}
+
+Figure A.15: The space-speed pair diagram of a rear-end collision.
+\(t _ { 1 }\) is the time epoch the leading vehicle begins to decelerate
+(encroachment begin). \(t _ { 2 }\) is the epoch the following vehicle
+begins to decelerate. \(t _ { 1 } { - } t _ { 2 }\) is the reaction time
+of the driver of the following vehicle. \(t _ { 3 }\) is the projected
+arrival moment of the following vehicle (under no deceleration).
+\(t _ { 4 }\) is the actual collision moment.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/751d8e1c9d30ef50c14d9c5b5092c457f750485ec0cdf8eabb2f289009dd1ff6.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/f8da759350c9490ffa09e6c71b4929ecb37f82fcfd6bdc0d7aea1e068b02cd06.jpg}}
+
+Figure A.16: The schematic diagram of PET.
+
+have \(\nu _ { L } \ge 0\) assuming that the cars move in the same
+direction. \(\nu _ { L } \leq 0\) represents a vehicle approaching from
+the front. The severity of an encounter can be determined by the minimum
+TTC (TTCmin). Although very useful in investigating crashes, this metric
+has some limitations. First, TTC assumes that involved vehicles are
+moving at constant speeds, which ignores the potential dangers caused by
+acceleration or deceleration. Secondly, it assumes that the cars drive
+in the same direction and not appropriate for side crashes.
+
+Post-Encroachment Time (PET) is defined as the time span between the
+encroached vehicle leaving and the other vehicle with the right-of-way
+arriving at the conflict point. The system needs to observe the relative
+time of the involved vehicles and estimate the conflict point. PET in
+Fig.A.16 is computed as:
+
+\[
+P E T = t _ {b} - t _ {a}, \tag {A.2}
+\]
+
+where \(t _ { a }\) and \(t _ { b }\) represent the arrival time of the
+two involved vehicles. PET can be easily captured and computed by the
+system. However, it is suitable for intersection conflicts with
+transversal trajectories, but it does not fully reflect the severity of
+the crash.
+
+Initial Deceleration Rate (Initial DR) quantifies the avoidance behavior
+taken by a vehicle to avoid a collision. More specifically, Initial DR
+(the second derivative of Curve B at time point \(t _ { 2 }\) in
+Fig.A.15) is defined as the deceleration rate \(a _ { 0 }\) at the
+beginning of the decelerating state. Deceleration rate is an appreciated
+variable to assess the potential severity of a conflict. Other variants
+of this metric family include Deceleration Rate to Avoid a Crash (DRAC),
+Crash Potential Index (CPI), and Criticality Index Function (CIF).
+
+Deceleration Rate to Avoid a Crash (DRAC) is defined as the minimum
+deceleration rate of the following vehicle to avoid a crash to the
+leading vehicle. To characterize this metric, the observer system should
+keep track of the relative positions and the relative velocities of the
+two vehicles. Note that DRAC fails to evaluate lateral movements and is
+applicable only to scenarios where both cars are on the same lane.
+Mathematically, DRAC is defined as
+
+\[
+D R A C = \frac {\left(v _ {F} - v _ {L}\right) ^ {2}}{X _ {L} - X _ {F}}. \tag {A.3}
+\]
+
+Crash Potential Index (CPI) is defined as the probability of DRAC
+exceeding the Maximum Available Deceleration Rate (MADR) at any moment.
+MADR depends on the type of the vehicle as well as the environmental
+conditions. The system needs to calculate MADR of the target vehicles
+and instantaneous track time-variant deceleration to obtain the crash
+likelihood. CPI is defined as
+
+\[
+C P I _ {i} = \frac {\sum_ {t = t _ {i}} ^ {t f _ {i}} P \left(D R A C _ {i , t}\right) \geq M A D R \Delta t \cdot b}{T _ {i}}, \tag {A.4}
+\]
+
+where \(t _ { i }\) and \(t f _ { i }\) are the initial and final time
+intervals of vehicle \(i\) , respectively, \(T _ { i }\) denotes the
+total travel time of vehicle i, ∆t is the observation time step, and
+\(^ b\) is a binary state variable with \(b = 1\) for active state and
+\(b = 0\) for inactive state. Compared with DRAC, CPI considers more
+factors such as the traffic and road conditions, but it is not yet
+suitable for assessing lateral movements.
+
+Proportion of Stopping Distance (PSD) is defined as the ratio of the
+Remaining Distance (RD) from the current position to the potential
+collision point to the acceptable Minimum Stopping Distance (MSD). It
+can be stated as
+
+\[
+P S D = \frac {R D}{M S D}. \tag {A.5}
+\]
+
+If MSD is considered under maximum deceleration, then PSD becomes:
+
+\[
+P S D = \frac {v ^ {2}}{2 M A D R}. \tag {A.6}
+\]
+
+PSD is an easily observable indicator and is one of the few metrics that
+can be used for a conflict involving a single vehicle (e.g., crashing
+into a stationary obstacle like a tree). PSD is defined for evasive
+actions and usable only for specific safety problems. If PSD is large,
+one can say the situation is safe, but a small PSD doesn't necessarily
+indicate a high crash risk {[}105{]}.
+
+Unsafe Density (UD) is defined as the severity of the potential crash
+when the leading vehicle is within the achievable maximum DR. This
+metric is introduced in {[}106{]}. When multiple cars involved, this
+metric considers all cars in a link, while the similar metric of
+UnSafety (UNS) considers only two of the cars from the link to calculate
+the UNS of car \(\nu\) at time step \(s\) , denoted by
+\(U N S _ { \nu , s }\) .
+
+,According to {[}106{]}, the severity of a read-end crash is
+proportional to \(\Delta \nu\) , and \(\nu _ { F }\) . More
+specifically, UNS is defined as:
+
+\[
+U N S = \Delta v \cdot v _ {F} \cdot R _ {d}, \tag {A.7}
+\]
+
+where \(R _ { d }\) denotes the ratio between the deceleration of the
+leading vehicle and its maximum deceleration capacity, namely
+
+\[
+R _ {d} = \left\{ \begin{array}{l l} b / b _ {\max } & b <   0 \\ 0 & \text {e l s e} \end{array} . \right. \tag {A.8}
+\]
+
+Then, UD can be written as:
+
+\[
+U D = \frac {\sum_ {S = 1} ^ {S _ {t}} \sum_ {V = 1} ^ {V _ {t}} U N S _ {V , S} \cdot d}{T L}, \tag {A.9}
+\]
+
+where \(S _ { t }\) denotes the number of simulation steps within the
+aggregation period, \(V _ { t }\) denotes the number of vehicles in the
+link, \(d\) denotes the time span between the two simulation steps,
+\(T\) denotes the aggregation period, and \(L\) denotes the section
+length for which the metrics are evaluated.
+
+UD provides more accurate information than typical microsimulation
+outputs and allows comparison between the simulation scenarios or links.
+In a transportation network, each intersection is considered as a node,
+and the traffic flow between the nodes is represented by a link. The two
+limitations of the UD parameter include (i) the difficulty of
+quantifying its constituent parameters and (ii) its applicability only
+to identical trajectories, namely when two cars move in the same
+direction, and the type of the potential crash is rear-end collision.
+
+\section{Appendix A.2. Operational safety metric for ADS proposed by the
+IAM}\label{appendix-a.2.-operational-safety-metric-for-ads-proposed-by-the-iam}
+
+Here, we review part of the recently proposed metrics by the IAM
+{[}24{]}. These metrics are developed by a team whose leader is a
+co-author of this paper.
+
+Minimum Safe Envelope (MSE) is defined to indicate the minimum
+longitudinal and lateral distances that the subject vehicle should
+maintain from other safety-relevant entity (often is another vehicle)
+for safety purposes. When the subject vehicle (subscript 1) is following
+behind another entity (subscript 2) and both of them are moving in the
+same direction. The longitudinal boundary can be defined as:
+
+\[
+\begin{array}{l} d _ {\text {m i n}} ^ {\text {l o n g , s a m e}} = v _ {1} ^ {\text {l o n g}} \rho_ {1} + \frac {1}{2} a _ {1, \max , \text {a c c}} ^ {\text {l o n g}} \rho_ {1} ^ {2} \tag {A.10} \\ + \frac {\left(v _ {1} ^ {l o n g} + a _ {1 , m a x , a c c} ^ {l o n g} \rho_ {1}\right) ^ {2}}{2 a _ {2 , m i n , d e c} ^ {l o n g}} \\ - \frac {(\nu_ {2} ^ {l o n g}) ^ {2}}{2 a _ {2 , m a x , d e c} ^ {l o n g}}, \\ \end{array}
+\]
+
+where \(\nu _ { i } ^ { l o n g / l a t }\) denotes the current
+longitudinal/lateral velocity of vehicle i, along/lati max min acc dec
+\(i\)
+\(a _ { i , m a x / m i n , a c c / d e c } ^ { l o n g / l a t }\)
+denotes the longitudinal/lateral , / , /maximum/minimum
+acceleration/deceleration of vehicle i, and \(\rho _ { i }\) denotes the
+response time of vehicle i. When two involved ρvehicles are moving in
+opposite directions towards each other, the longitudinal boundary can be
+defined as:
+
+\[
+\begin{array}{l} d _ {\text {m i n}} ^ {\text {l o n g , o p p}} = v _ {1} ^ {\text {l o n g}} \rho_ {1} + \frac {1}{2} a _ {1, \max , \text {a c c}} ^ {\text {l o n g}} \rho_ {1} ^ {2} \tag {A.11} \\ + \frac {\left(v _ {1} ^ {l o n g} + a _ {1 , m a x , a c c} ^ {l o n g} \rho_ {1}\right) ^ {2}}{2 a _ {1 , m i n , d e c} ^ {l o n g}} \\ + | \nu_ {2} ^ {l o n g} | \rho_ {2} + \frac {1}{2} a _ {2, m a x, a c c} ^ {l o n g} \rho_ {2} ^ {2} \\ + \frac {(| v _ {2} ^ {l o n g} | + a _ {2 , m a x , a c c} ^ {l o n g} \rho_ {2}) ^ {2}}{2 a _ {2 , m i n , d e c} ^ {l o n g}} \\ \end{array}
+\]
+
+The lateral boundary can be defined as:
+
+\[
+\begin{array}{l} d _ {\text {m i n}} ^ {\text {l a t}} = \mu + v _ {1} ^ {\text {l a t}} \rho_ {1} + \frac {1}{2} a _ {1, \max , \text {a c c}} ^ {\text {l a t}} \rho_ {1} ^ {2} \tag {A.12} \\ + \frac {\left(v _ {1} ^ {l a t} + a _ {1 , m a x , a c c} ^ {l a t} \rho_ {1}\right) ^ {2}}{2 a _ {1 , m i n , d e c} ^ {l a t}} \\ - [ \nu_ {2} ^ {l a t} \rho_ {2} - \frac {1}{2} a _ {2, m a x, a c c} ^ {l a t} \rho_ {2} ^ {2} \\ - \frac {(\nu_ {2} ^ {l a t} - \rho_ {2} a _ {2 , m a x , a c c} ^ {l a t}) ^ {2}}{2 a _ {2 , m i n , d e c} ^ {l a t}} ], \\ \end{array}
+\]
+
+where \(\mu\) is the lateral fluctuation margin. Noting that if the
+µcalculated result of dlong,same
+\(d _ { m i n } ^ { l o n g , s a m e }\) or
+\(d _ { m i n } ^ { l a t }\) is negative, it should be rounded up to 0.
+While the two boundaries are violated by the subject vehicle, MSDV is
+active \(( M S D V = 1 )\) ), meaning that an avoidable accident may
+occur. This metric characterizes the quantified risky distances as the
+basis of many assessment methods.
+
+Proper Response (PR) is defined to indicate a proper action taken by the
+subject vehicle to recover itself when the MSE's safety boundaries
+\(( d _ { m i n } ^ { l o n g } , d _ { m i n } ^ { l a t }\) and the
+safe range of \(a ^ { l a t } , a ^ { l o n g } )\) are ,violated. It
+adds more information beyond MSE to evaluate the behavior of the subject
+vehicle.
+
+Minimum Safe Distance Factor (MSDF) is defined as the ratio between the
+current distance{[}s{]} to the calculated safe boundaries from the
+surrounding entity. It can be found as:
+
+\[
+M S D F ^ {l a t} \quad = \frac {d ^ {l a t}}{d _ {\text {m i n}} ^ {l a t}}, M S D F ^ {l o n g} \quad = \frac {d ^ {l o n g}}{d _ {\text {m i n}} ^ {l o n g}}, \tag {A.13}
+\]
+
+where \(d ^ { l a t }\) and \(d ^ { l o n g }\) denote the measured
+distances. \(M S D F \geq\) 1 indicates the degree of defensive driving
+style. Note that a higher \(M S D F\) may not mean a higher safety,
+necessarily.
+
+Minimum Safe Distance Calculation Error (MSDCE) is defined as the
+difference between the calculated results by ADS from the ground truth.
+It can be formulated as:
+
+\[
+M S D C E = \sqrt {\frac {\left| d _ {g t , m i n} ^ {l o n g} - d _ {m i n} ^ {l o n g} \right|}{d _ {g t , m i n} ^ {l o n g}} + \frac {\left| d _ {g t , m i n} ^ {l a t} - d _ {m i n} ^ {l a t} \right|}{d _ {g t , m i n} ^ {l a t}}} \tag {A.14}
+\]
+
+This metric is derived from the MSDV, which indicates the ADS ability to
+determine the safety distances.
+
+Collision Incident (CI) is defined to indicate the subject vehicle is
+involved in a collision determined by the reasonably related data. CI is
+active when \(d ^ { l a t }\) and \(d ^ { l o n g }\) are equal to 0.
+Also, the severity of the collision can be defined by KABCO
+scale{[}103{]} with K(Fatal Injury), A(Incapacitating Injury), B
+(Non-Incapacitating Injury), C(Possible Injury), O(No Injury).
+
+Traffic Law Violation (TLV) is defined to indicate the subject vehicle
+that violates a traffic law which would result in an infraction or
+citation. Violating these laws sets TLV active. This metric emphasizes
+that an ADS-vehicle must follow existing laws, and an active TLV may
+lead to severe safety issues. It should be noted that exceptions to a
+TLV are made, for example, when road closures require temporary
+violations of driving exclusively inside a traffic lane.
+
+Achieved Behavioral Competency (ABC) is defined to indicate the subject
+vehicle can execute a specific behavior correctly. This metric indicates
+the safety of ADS and is included in the preliminary list of ADS
+vehicles' metrics.
+
+ADS Active (ADSA) is defined to indicate that the ADS is active when
+executing behaviors. This metric represents the safety of ADS and is
+included in the preliminary list of ADS vehicles' metrics. The metric
+has some dispute in California{[}104{]}.
+
+Human Traffic Control Detection Error Rate (HTCDER) is defined as the
+capability to detect instructions from a Human Traffic Control (HTC)
+actor correctly. It is calculated as:
+
+\[
+H T C D E R = \frac {G T I - C D I}{C D I}, \tag {A.15}
+\]
+
+where GT I is the number of ground truth instructions, and CDI is the
+number of correctly detected instructions. This metric is one of the HTC
+measurements to evaluate the safety of the subject vehicle. Note that
+the manual instructions by officers should still be considered in this
+metric.
+
+Human Traffic Control Violation Rate (HTCVR) is defined as the
+capability of a subject vehicle to follow the received instructions
+successfully. It is formulated as:
+
+\[
+H T C V R = \frac {C D I - C C I}{C D I}, \tag {A.16}
+\]
+
+where CCI is the number of correctly compiled instructions.
+
+Aggressive Driving (AD) is defined to indicate the maneuvers
+(longitudinal/lateral accelerations) of a subject vehicle exceeding
+specified thresholds. When exceeding \(( a \ge a _ { T } )\) ), the
+metric is set active. The thresholds vary by jurisdiction and culture.
+This metric involves only the subject vehicle and implies the inherent
+and potential risks of natural driving behaviors. When evaluating the
+safety of ADS, this metric should be included.
+
+\end{document}

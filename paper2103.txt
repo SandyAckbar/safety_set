@@ -1,0 +1,1255 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Rule-Based Safety-Critical Control Design using Control Barrier
+Functions with Application to Autonomous Lane
+Change}\label{rule-based-safety-critical-control-design-using-control-barrier-functions-with-application-to-autonomous-lane-change}
+
+Suiyi He, Jun Zeng, Bike Zhang and Koushil Sreenath
+
+Abstract--- This paper develops a new control design for guaranteeing a
+vehicle's safety during lane change maneuvers in a complex traffic
+environment. The proposed method uses a finite state machine (FSM),
+where a quadratic program based optimization problem using control
+Lyapunov functions and control barrier functions (CLF-CBF-QP) is used to
+calculate the system's optimal inputs via rule-based control strategies.
+The FSM can make switches between different states automatically
+according to the command of driver and traffic environment, which makes
+the ego vehicle find a safe opportunity to do a collision-free lane
+change maneuver. By using a convex quadratic program, the controller can
+guarantee the system's safety at a high update frequency. A set of
+pre-designed typical lane change scenarios as well as randomly generated
+driving scenarios are simulated to show the performance of our
+controller.
+
+\section{I. INTRODUCTION}\label{i.-introduction}
+
+\section{A. Motivation}\label{a.-motivation}
+
+Safety is critical in the automobile industry, and significant progress
+in this area has been made via (semi-)autonomous driving in the past few
+decades. While systems like adaptive cruise control or lane departure
+warning systems have proven to improve vehicle's safety in simple
+scenarios, it is desirable in the future that autonomous driving could
+handle safetycritical tasks in more complex driving scenarios, for
+example, autonomous lane change maneuvers. Lane change is challenging
+for both drivers and autonomous driving controllers since multiple
+surrounding vehicles should be considered and their future movements
+should be predicted. The more challenging fact is that drivers or
+controllers have little time to respond to avoid a crash if a threat
+occurs. According to statistics provided by US National Highway Traffic
+Safety Administration (NHTSA) in {[}1{]}, about \(9 \%\) of all vehicle
+crashes involved lane change maneuvers.
+
+\section{B. Related Work}\label{b.-related-work}
+
+Several recent work focuses on this topic. In {[}2{]}, {[}3{]}, new
+methods are proposed to predict the intent of other surrounding
+vehicles. Research in {[}4{]}, {[}5{]} focuses on the generation of
+optimal trajectories for lane change maneuvers. Various low-level
+controllers have been developed to track the optimal path generated by
+planners. Model predictive control (MPC) is a commonly used method. In
+{[}6{]}--{[}8{]}, MPC
+
+All authors are with the University of California, Berkeley, CA, 94720,
+USA, \{suiyi he, zengjunsjtu, bikezhang, koushils\}@berkeley.edu
+
+This work was partially supported through National Science Foundation
+Grant CMMI-1931853.
+
+Code is available at https://github.com/HybridRobotics/ Lane-Change-CBF.
+
+Simulation videos are at https://youtu.be/icmy9u2a4z4.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/74b099044178cf40f34136d3cfadcffbe99239522e7a1d3bbaae24a9cf8baf68.jpg}}
+
+Fig. 1: In our proposed lane change strategy, the mid-level path planner
+and low-level controller in the traditional strategy are unified into
+one optimization problem. This improves the computational efficiency,
+which allows the strategy to guarantee the system's safety in fast
+changing environments through a low-level safety-critical
+planner-controller.
+
+based controllers are implemented. Additionally, simple linear {[}9{]}
+or nonlinear {[}10{]} feedback control method has also been proven to be
+suitable for this task.
+
+Based on previous work like {[}7{]}, {[}8{]}, we can summarize the
+traditional autonomous lane change strategy as shown in the left side of
+Fig. 1. A high-level behavior planner makes the decision whether the ego
+vehicle should stay in the current lane or change to the left (right)
+adjacent lane. This can be done by human drivers (e.g.~activating the
+turn signal) or by algorithms {[}11{]}. Once a specific lane change
+maneuver is triggered, a mid-level path planner generates a
+collision-free optimal trajectory for the ego vehicle, which will be
+tracked by a low-level controller. However, the midlevel path planner
+usually can not be updated at a high frequency and may not respond to a
+sudden threat immediately, which means its planned trajectory may not
+always meet safety-critical requirements in a fast changing environment.
+Furthermore, there are always notable tracking errors in the low-level
+controller, which means tracking a collisionfree trajectory could still
+be potentially unsafe. Therefore, in a safety-critical autonomous lane
+change strategy, safety relevant constraints should be considered in the
+low-level controller directly and the controller must work at a high
+
+update frequency.
+
+In order to guarantee the system's safety in the low-level controller,
+control barrier functions (CBFs) have recently been introduced to ensure
+set invariance by considering the system dynamics and several
+researchers have used CBFs to ensure the system's safety for the vehicle
+control design problems. In {[}12{]}--{[}15{]}, CBFs are used to
+implement obstacle avoidance. A CBF-based controller to supervise the
+safety of a learning based lane keeping controller is proposed in
+{[}16{]}. In {[}17{]}, CBFs are unified with control Lyapunov functions
+(CLFs) via a quadratic program, and it illustrates this CLF-CBF-QP
+formulation in the context of adaptive cruise control. Due to its low
+computational complexity, this quadratic program allows the low-level
+controller to work at a high update frequency, which motivates us to
+investigate the safety-critical lane change control design through the
+CLF-CBF-QP formulation.
+
+Rule-based strategies are also widely used in control design. One
+example is the finite state machine (FSM), which can make decisions
+according to input signals and transition conditions {[}18{]}. Since its
+computational complexity is lower than that of a traditional path
+planner, the FSM can be used in a low-level controller and work at a
+high update frequency, which inspires us to use a well-designed FSM to
+replace the mid-level path planner in traditional lane change
+strategies.
+
+Based on the above analysis, we propose a rule-based safety-critical
+lane change control design. A FSM works as the basic structure, where a
+quadratic program based optimization problem using CLF and CBF
+constraints (CLF-CBF-QP) is formulated to achieve control objectives and
+guarantee the system's safety. The FSM can unify the midlevel path
+planner and low-level controller in traditional lane change strategy as
+one: a low-level safety-critical controller, see Fig. 1. The FSM is used
+to make the decision if the ego vehicle can do a collision-free lane
+change maneuver or not. If the current traffic environment isn't
+suitable for a lane change maneuver, the ego vehicle will keep the
+current lane until a safe situation occurs. Additionally, if a threat
+arises during a lane change maneuver, the FSM will enter another state
+to drive the ego vehicle back to its current lane. Since the safety
+relevant constraints are considered in the lowlevel controller directly
+and a quadratic program allows the controller to run with high update
+frequency, our proposed strategy can guarantee the ego vehicle's safety
+in complex environments.
+
+\section{C. Contribution}\label{c.-contribution}
+
+The contribution of this paper is as follows:
+
+• We present a rule-based safety-critical design by using CLF-CBF-QP
+formulation, which can achieve the control objective and guarantee the
+vehicle's safety via lowlevel control in lane change maneuvers. The
+quadratic program allows the controller to work at a high update
+frequency.
+
+• A finite state machine is used to unify mid-level planner and
+low-level controller into one optimization problem, a low-level
+safety-critical controller. The FSM helps the
+
+proposed strategy do switches between multiple CBF constraints in a
+complicated environment.
+
+• We verify the performance of our controller using both typical and
+randomly generated driving scenarios. The result shows that our approach
+is generally applicable in both highway and city driving scenarios.
+
+\section{D. Paper Structure}\label{d.-paper-structure}
+
+This paper is organized as follows: in Sec. II, we present the
+background of vehicle model and optimal control with control barrier
+functions and control Lyapunov functions. In Sec. III, the
+safety-critical controller for lane change maneuver is illustrated. To
+validate the performance of our control design, pre-designed typical
+scenarios and randomly generated cases are used to test the controller
+in Sec. IV. Sec. V analyzes the controller and shows the potential
+future work. Sec. VI presents concluding remarks.
+
+\section{II. BACKGROUND}\label{ii.-background}
+
+\section{A. Vehicle Model}\label{a.-vehicle-model}
+
+In this paper, we use a kinematic bicycle model (1) in {[}19{]} for our
+numerical validation and its dynamics is described as follows,
+
+\[
+\dot {x} = v \cos (\psi + \beta) \tag {1a}
+\]
+
+\[
+\dot {y} = v \sin (\psi + \beta) \tag {1b}
+\]
+
+\[
+\dot {\psi} = \frac {v}{l _ {r}} \sin \beta \tag {1c}
+\]
+
+\[
+\dot {v} = a \tag {1d}
+\]
+
+\[
+\beta = \tan^ {- 1} \left(\frac {l _ {r}}{l _ {f} + l _ {r}} \tan (\delta_ {f})\right) \tag {1e}
+\]
+
+where acceleration at vehicle's center of gravity (c.g.). \(a\) and
+front steering angle \(\delta _ { f }\) are the inputs of the system.
+\(x\) and \(y\) denote the coordinates of the vehicle's c.g. in an
+inertial frame (X,Y). \(\psi\) represents the orientation of the
+vehicle. \(l _ { f }\) and \(l _ { r }\) describe the distance from
+vehicle's c.g. to the front and real axles, respectively. \(\beta\)
+represents the slip angle of the vehicle.
+
+Remark 1: Both kinematic and dynamic bicycle models are commonly used
+vehicle models in the field of autonomous driving research. From
+{[}20{]}, authors show that the kinematic bicycle model works under
+small lateral acceleration and also recommend \(0 . 5 \mu g\) as a
+limitation for the validity of the kinematic bicycle model
+\(\mathbf { \nabla } _ { \mu }\) is friction coefficient and \(g\) is
+gravitational acceleration). In this work, we assume our controller will
+result in small longitudinal acceleration and this criteria will be
+considered as a constraint in our optimal control problem in Sec. III
+
+Notice that the kinematic model in (1) represents a nonlinear nonaffine
+system. For our later usage, we assume that the slip angle \(\beta\) is
+constrained with a small angle assumption in our control design
+together, where we approximate \(\cos \beta = 1\) and
+\(\sin \beta = \beta\) . Hence, (1) could be simplified as a nonlinear
+affine form as follows,
+
+\[
+\left[ \begin{array}{c} \dot {x} \\ \dot {y} \\ \dot {\psi} \\ \dot {v} \end{array} \right] = \left[ \begin{array}{c} v \cos \psi \\ v \sin \psi \\ 0 \\ 0 \end{array} \right] + \left[ \begin{array}{c c} 0 & - v \sin \psi \\ 0 & v \cos \psi \\ 0 & v / l _ {r} \\ 1 & 0 \end{array} \right] \left[ \begin{array}{c} a \\ \beta \end{array} \right] \tag {2}
+\]
+
+This nonlinear affine model in (2) with inputs \(a\) and \(\beta\) will
+be used for our safety-critical control design. Input \(\delta _ { f }\)
+in (1) can be calculated through (1e)
+
+\section{B. Safety-Critical Control}\label{b.-safety-critical-control}
+
+Consider a nonlinear affine control system
+
+\[
+\dot {\mathbf {x}} = f (\mathbf {x}) + g (\mathbf {x}) \mathbf {u}, \tag {3}
+\]
+
+where \(\mathbf { x } \in D \subset \mathbb { R } ^ { n }\) ,
+\(\mathbf { u } \in \mathcal { U } \subset \mathbb { R } ^ { m }\)
+represent the system's state and input, and \(\mathcal { U }\) is the
+admissible input set of the system, \(f\) and \(g\) are locally
+Lipschitz.
+
+For this nonlinear affine system, we are interested in the system's
+safety. For the same control system (3), we define a superlevel set
+\({ \mathcal { C } } \subset D \subset \mathbb { R } ^ { n }\) of a
+differentiable function \(h\) :
+\(D \times \mathbb { R } \to \mathbb { R }\) ,
+
+\[
+\mathcal {C} = \left\{\mathbf {x} \in \mathbb {R} ^ {n}: h (\mathbf {x}, t) \geq 0 \right\}, \tag {4}
+\]
+
+and we refer to \(\mathcal { C }\) as a safe set. The function \(h\)
+becomes a control barrier function (CBF) if it can satisfy the following
+condition {[}21{]}:
+
+\[
+\sup  _ {\mathbf {u} \in \mathcal {U}} \left[ \frac {\partial h}{\partial t} + L _ {f} h (\mathbf {x}, t) + L _ {g} h (\mathbf {x}, t) \mathbf {u} \right] \geq - \gamma h (\mathbf {x}, t). \tag {5}
+\]
+
+When \(h ( \mathbf { x } , t )\) is time-invariant, denoted as
+\(h ( \mathbf { x } )\) , then the condition above could be simplified
+{[}22{]} as follows,
+
+\[
+\sup  _ {\mathbf {u} \in \mathcal {U}} \left[ L _ {f} h (\mathbf {x}) + L _ {g} h (\mathbf {x}) \mathbf {u} \right] \geq - \gamma h (\mathbf {x}). \tag {6}
+\]
+
+The control barrier function guarantees the set invariance of
+\(\mathcal { C }\) for the system's safety. Besides the system's safety,
+we have a control Lyapunov function for the system's stability, where a
+function \(V : D \in \mathbb { R } ^ { n } \to \mathbb { R } _ { + }\)
+is a control Lyapunov function (CLF) if (i) V is positive definite and
+(ii) it can satisfy the following condition:
+
+\[
+\inf  _ {\mathbf {u} \in \mathcal {U}} \left[ L _ {f} V (\mathbf {x}) + L _ {g} V (\mathbf {x}) \mathbf {u} \leq - \alpha V (\mathbf {x}) \right]. \tag {7}
+\]
+
+Notice that \(\gamma\) and \(\alpha\) in (5) and (7) could be
+generalized into extended class \(\kappa _ { \infty }\) and \(\kappa\)
+functions, respectively; and we only treat them as linear functions with
+constant coefficients in this paper.
+
+To guarantee the system's safety and achieve its control objective
+simultaneously, the control Lyapunov function and control barrier
+function can be unified as a quadratic program (CLF-CBF-QP) {[}17{]} and
+written as follows:
+
+\[
+\mathbf {u} (\mathbf {x}) = \underset {(\mathbf {u}, \delta) \in \mathbb {R} ^ {m + 1}} {\operatorname {a r g m i n}} \frac {1}{2} \mathbf {u} ^ {T} H (\mathbf {x}) \mathbf {u} + p \delta^ {2} \tag {8a}
+\]
+
+\[
+\text {s . t .} L _ {f} V (\mathbf {x}) + L _ {g} V (\mathbf {x}) \mathbf {u} \leq - \alpha V (\mathbf {x}) + \delta \tag {8b}
+\]
+
+\[
+\frac {\partial h}{\partial t} + L _ {f} h (\mathbf {x}, t) + L _ {g} h (\mathbf {x}, t) \mathbf {u} \geq - \gamma h (\mathbf {x}, t) \tag {8c}
+\]
+
+where \(H ( \mathbf { x } )\) is a positive definite matrix, and
+\(\delta\) is a relaxation variable to make the CLF constraint become a
+soft constraint to mediate stability for safety, and \(p\) is the
+penalty for this relaxation variable. This formulation will be used for
+our control design, which will be introduced in Sec. III.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/7deefc63675cd492070463b169d2f579d57417e9dec83711a384b0931da84cf3.jpg}}
+
+Fig. 2: Finite state machine of lane change controller. The command from
+behaviour planner (c), current traffic environment (e) and the ego
+vehicle's positional information \(( p )\) work as the input signals to
+this finite state machine and its output is the controller's state.
+
+\section{III. CONTROL DESIGN}\label{iii.-control-design}
+
+After introducing the vehicle model and CLF-CBF-QP formulation, a
+safety-critical lane change controller will be presented in this
+section. The proposed controller is a finite state machine (FSM), where
+rule-based CLF-CBF-QP formulations are used to calculate the system's
+optimal input. This FSM will be introduced in Sec. III-A. Then we will
+present the safety-based conditions for switches of constraints in Sec.
+III-B. Finally, details about the CLF-CBF-QP formulations will be shown
+in Sec. III-C.
+
+\section{A. Finite State Machine}\label{a.-finite-state-machine}
+
+Fig. 2 shows the proposed FSM. The FSM's output is a state representing
+one of the following:
+
+Adaptive Cruise Control State - ACC: The ego vehicle maintains a desired
+speed and follows a leading vehicle in its current lane at a safe
+distance.
+
+Left or Right Lane Change State - L or R: The ego vehicle is expected to
+do a collision-free lane change maneuver to the left or right adjacent
+lane, respectively.
+
+Back to Current Lane From Left or Right State - BL or BR: The ego
+vehicle drives back to its current lane to avoid a potential crash if a
+threat arises during a lane change maneuver.
+
+Having presenting the FSM's state definitions, we next introduce the
+FSM's input signals \(( c , p , e )\) and reveal how they make the FSM
+switch between the above states.
+
+Command from High-Level Behaviour Planner (c) : This indicates the
+high-level planner's expected maneuver for the ego vehicle. Value 0 will
+set the controller in ACC state; value 1 or -1 will make the controller
+work in L or R state, respectively.
+
+Positional Information - \(( p )\) : This represents the ego vehicle's
+relative lateral position. Value 0 means the ego vehicle is in its
+current lane; if it moves across the edge between current and target
+lanes, \(p\) will change to 0.5; finally, when the ego vehicle is
+totally in its target lane for more than some duration of time,
+e.g.~1.5s, \(p\) will become 1, which represents the success of a lane
+change maneuver and will bring the controller back to ACC state.
+
+Traffic Environment Information - (e) : This shows whether the ego
+vehicle can do a lane change maneuver under safetycritical constraints.
+When the CLF-CBF-QP formulation is
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3d14efe7ddc44e2568d09a3d4e31b2145fa3efcf0c59f0aac9d09a8ef511bdac.jpg}}
+
+Fig. 3: Safe sets' invariance for switches of CBF constraints. The green
+region and blue region represent two safe sets, respectively. The brown
+region shows the unsafe set. When the controller does a switch between
+two safe sets, the system's state \(\mathbf { x }\) must be in the
+intersection of two safe sets.
+
+in the \(\mathbf { L }\) or R state and is numerically unsolvable due to
+a potential future collision, e will change from 1 to 0. When \(c\) is
+not 0 but \(e\) is 0, then if the FSM is in ACC state, it will continue
+working in this state; otherwise, as shown in Fig. 2, the FSM will go
+back to ACC state via BL or BR state.
+
+When \(c\) 's value is -1 or 1 but the ego vehicle is in ACC state, a
+predictive calculation as in (10) will be made to determine if the ego
+vehicle can get enough space for a lane change maneuver after
+accelerating to the speed limit. When the result shows this is possible,
+the speed limit will be the desired speed for ACC state and the ego
+vehicle will re-enter L or R state once the lane change CLF-CBF-QP is
+solvable.
+
+These switches between different states implement the function of a
+planner in our proposed strategy. According to the input signals, the
+FSM will decide when is the best opportunity to do the lane change
+maneuver. Additionally, if this maneuver is interrupted, the FSM will
+drive the ego vehicle to change to its target lane again once it is
+safe.
+
+\section{B. Safety-Based Conditions for Switches of
+CBFs}\label{b.-safety-based-conditions-for-switches-of-cbfs}
+
+In this section, we will show the continuity of the system's safety
+under different CBF constraints. In our controller, the switches between
+different CBF constraints could happen when the FSM changes state or a
+CBF constraint is removed from the CLF-CBF-QP formulation (see Sec.
+III-C). This asks the controller to guarantee the continuity of system's
+safety. As shown in Fig. 3, system's CBF constraints before and after a
+switch can be described as safe sets \(\mathcal { C } _ { 1 }\) and
+\(\mathcal { C } _ { 2 }\) , respectively. When
+\(h _ { 2 } ( \mathbf { x } , t )\) replaces
+\(h _ { 1 } ( \mathbf { x } , t )\) as the new CBF constraint, if the
+system's state \(\mathbf { x }\) is in the intersection of
+\(\mathcal { C } _ { 1 }\) and \(\mathcal { C } _ { 2 }\) , the new
+barrier function \(h _ { 2 } ( \mathbf { x } , t )\) will make the new
+safe set \(\mathcal { C } _ { 2 }\) invariant after the switch, which
+will guarantee the system's safety. This condition is used to design
+switches between different CBF constraints in this paper.
+
+\section{C. Rule-Based CLF-CBF-QP
+Formulation}\label{c.-rule-based-clf-cbf-qp-formulation}
+
+We now present the CLF-CBF-QP formulations in different FSM states.
+Firstly, we consider a typical lane change scenario as shown in Fig. 4,
+where the red vehicle is our ego vehicle. In the controller, up to three
+vehicles will be selected as vehicles of interest (vehicles with letters
+in Fig. 4): vehicle f c represents the vehicle immediately in front of
+the ego vehicle in its current lane (blue vehicle in Fig. 4);
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ef02e988081aecb6452d0e04d76f2d3870bf3d90597c15e4c020df1ff7fe3b88.jpg}}
+
+Fig. 4: A typical lane change scenario. Red indicates the ego vehicle;
+vehicles with letters are safety-critical relevant vehicles. Green
+vehicles will not be considered in control design. The frame is the
+inertial frame \(E\) that is used in further discussion.
+
+TABLE I: Notations and Symbols for control design.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Notation & Description \\
+\hline
+\multicolumn{2}{@{}l@{}}{%
+Vehicle\textquotesingle s Dimension Data} \\
+\hline
+lfc & length of vehicle\textquotesingle s body that is in front of the
+c.g. \\
+\hline
+lrc & length of vehicle\textquotesingle s body that is behind the
+c.g. \\
+\hline
+wlc & width of vehicle\textquotesingle s body that is on the left of
+c.g. \\
+\hline
+wrc & width of vehicle\textquotesingle s body that is on the right of
+c.g. \\
+\hline
+\multicolumn{2}{@{}l@{}}{%
+Ego Vehicle\textquotesingle s Data} \\
+\hline
+(x,y) & coordinates of c.g. in frame E \\
+\hline
+v & ego vehicle\textquotesingle s speed \\
+\hline
+ψ & ego vehicle\textquotesingle s yaw angle \\
+\hline
+vd & ego vehicle\textquotesingle s desired speed \\
+\hline
+vl & ego vehicle\textquotesingle s speed limit of current scenario \\
+\hline
+al & ego vehicle\textquotesingle s acceleration limit \\
+\hline
+ε & a safety factor between 0.1-1 (1 is safest) \\
+\hline
+\multicolumn{2}{@{}l@{}}{%
+Other Vehicles\textquotesingle{} Data} \\
+\hline
+(xk, yk) & coordinates of vehicle k\textquotesingle s c.g. in frame E \\
+\hline
+vk & vehicle k\textquotesingle s speed \\
+\hline
+ak & vehicle k\textquotesingle s acceleration \\
+\hline
+Δxk & time varying longitudinal distance between vehicle k and the ego
+vehicle, equal to \textbar x - xk\textbar{} - lfc - lrc. \\
+\hline
+Δyk & time varying lateral distance between vehicle k and the ego
+vehicle, equal to \textbar y - yk\textbar{} - wrc - wlc. \\
+\hline
+\end{longtable}
+}
+
+vehicle bt represents the vehicle immediately behind the ego vehicle in
+the target lane (purple vehicle in Fig. 4); vehicle \(f t\) denotes the
+vehicle immediately in front of the ego vehicle in the target lane
+(yellow vehicle in Fig. 4). Other surrounding vehicles like green ones
+in the Fig. 4 will not be considered in the controller. The frame in
+Fig. 4 is the inertial frame used in further discussion, which is called
+\(E\) .
+
+Remark 2: In this work, we are interested in the safetycritical control
+of the autonomous lane change maneuver. To explore this problem, we
+assume the controller has access to accurate data of all surrounding
+vehicles. This could be done through Lidar, vision, radar, and
+ultrasonic sensors.
+
+TABLE I shows notations that will be used for further discussion and the
+subscript \(k\) can represent f c, bt or \(f t\) , which indicates the
+corresponding vehicle with respect to the ego vehicle.
+
+Remark 3: The vehicle's position, velocity or yaw angle information is a
+function of time. In order to simplify the notations for discussion, in
+this paper, we omit time information in the notations. For example,
+\(v\) represents the speed of the ego vehicle at the current time.
+
+We next present constraints used in the optimization problem, divided
+into two groups:
+
+Hard Constraints: These represent the safety-critical relevant
+constraints. In our controller, these constraints are used to keep the
+ego vehicle at a safe distance from the surround-
+
+ing vehicles, which is defined by us as \(1 { + } \epsilon\) times
+following vehicle's speed. For example, if the ego vehicle changes its
+lane, the distance between it and the vehicle bt should be greater than
+\(( 1 + \epsilon ) v _ { b t }\) . Hard constraints should never be
+violated under any conditions and will be guaranteed through CBF
+constraints.
+
+Soft Constraints: These introduce the control objectives related
+constraints. The control goals will only be achieved through CLFs when
+the hard constraints are satisfied, for example the speed or position of
+the ego vehicle. Through CLF constraints, it is possible to track a
+desired position without a reference trajectory.
+
+Next we present details of the CLF-CBF-QP formulations in each FSM
+state.
+
+For all FSM states, the following CLFs will be used to regulate the ego
+vehicle to track the desired speed \(v _ { d }\) and reach its lateral
+dynamics' control objective:
+
+\[
+V _ {v} (\mathbf {x}) = (v - v _ {d}) ^ {2}, \tag {9a}
+\]
+
+\[
+V _ {y} (\mathbf {x}) = (y - y _ {l}) ^ {2}, \tag {9b}
+\]
+
+\[
+V _ {\psi} (\mathbf {x}) = \psi^ {2}, \tag {9c}
+\]
+
+where \(y _ { l }\) is the y coordinate of current lane's center line
+for states ACC, BL and BR or y coordinate of target lane's center line
+for states \(\mathbf { L }\) and R in frame \(E\) .
+
+As mentioned in Sec. III-A, if input \(c\) is 1 or -1 but the FSM is in
+ACC state, a simple predictive calculation will be done to determine the
+ego vehicle's desired speed by first computing the distances between the
+ego vehicle and the three vehicles of interest:
+
+\[
+\Delta x _ {f c} ^ {\prime} = \Delta x _ {f c} + v _ {f c} \frac {v _ {l} - v}{a _ {l}} - \frac {v _ {l} ^ {2} - v ^ {2}}{2 a _ {l}} - (1 + \epsilon) v, \tag {10a}
+\]
+
+\[
+\Delta x _ {f t} ^ {\prime} = \Delta x _ {f t} + v _ {f t} \frac {v _ {l} - v}{a _ {l}} - \frac {v _ {l} ^ {2} - v ^ {2}}{2 a _ {l}} - (1 + \epsilon) v, \tag {10b}
+\]
+
+\[
+\Delta x _ {b t} ^ {\prime} = \Delta x _ {b t} - v _ {b t} \frac {v _ {l} - v}{a _ {l}} + \frac {v _ {l} ^ {2} - v ^ {2}}{2 a _ {l}} - (1 + \epsilon) v _ {b t}. \tag {10c}
+\]
+
+If all equations above are greater than 0, which means the ego vehicle
+will have enough space to change the lane through accelerating to the
+current scenario's speed limit \(v _ { l }\) , \(v _ { l }\) will become
+the new desired speed \(v _ { d }\) in ACC state; otherwise, the
+original desired speed \(v _ { d }\) will be used in ACC state.
+
+CBF in ACC state: In this state, safety-critical control should keep the
+distance between the ego vehicle and vehicle \(f c\) greater than a
+pre-defined value. We refer to the distance constraints and force based
+constraints in {[}17{]} and construct the following CBF:
+
+\[
+h _ {f c} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {f c} - (1 + \epsilon) v - \frac {\left(v _ {f c} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} v \geq v _ {f c} \\ \Delta x _ {f c} - (1 + \epsilon) v & \text {e l s e} \end{array} \right. \tag {11}
+\]
+
+If the ego vehicle is faster than its leading vehicle \(f c\) , the
+traveling distance during deceleration process will be considered in the
+\(h _ { f c } ( \mathbf { x } , t )\) . Otherwise,
+\(h _ { f c } ( \mathbf { x } , t ) \geq 0\) indicates the ego vehicle
+meets the safety-critical requirement directly. Converting this CBF into
+its corresponding constraint in the CLF-CBF-QP formulation will
+guarantee \(h _ { f c } ( \mathbf { x } , t )\) always
+
+greater than 0. This condition will also be used for similar expressions
+later.
+
+CBFs in L or R state: In this state, all three vehicles of interest
+should be considered in the safety-critical control design. Following
+CBFs will be constructed:
+
+\[
+h _ {f c} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {f c} - (1 + \epsilon) v - \frac {\left(v _ {f c} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} v \geq v _ {f c} \\ \Delta x _ {f c} - (1 + \epsilon) v & \text {e l s e} \end{array} \right. \tag {12a}
+\]
+
+\[
+h _ {f t} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {f t} - (1 + \epsilon) v - \frac {\left(v _ {f t} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} v \geq v _ {f t} \\ \Delta x _ {f t} - (1 + \epsilon) v & \text {e l s e} \end{array} \right. \tag {12b}
+\]
+
+\[
+h _ {b t} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {b t} - (1 + \epsilon) v _ {b t} - \frac {\left(v _ {b t} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} v _ {b t} \geq v \\ \Delta x _ {b t} - (1 + \epsilon) v _ {b t} & \text {e l s e} \end{array} \right. \tag {12c}
+\]
+
+Similarly to the (11), (12c) can be used to keep a safe distance between
+the ego vehicle and vehicle bt (or after the ego vehicle accelerates to
+the same speed as vehicle \(b t\) ). Additionally, during a lane change
+maneuver, after the ego vehicle changes to its target lane, vehicle
+\(f c\) and bt will no longer be the vehicles of interest. Therefore,
+\(h _ { f c } ( \mathbf { x } , t )\) and
+\(h _ { b t } ( { \bf x } , t )\) will not be used if the ego vehicle is
+totally in its target lane.
+
+CBFs in BL or BR state: In this state, since the ego vehicle will go
+back to its current lane, it should keep a safe distance from vehicle
+\(f c\) by using the CBF as in (13a). More importantly, hard constraints
+should be used to prevent a potential crash with interrupted vehicles,
+which can be either vehicle \(f t\) or bt. Equations (13b) and (13c) are
+used to prevent a crash in both longitudinal and lateral directions (if
+the vehicle \(f t\) or bt is overlapping with the ego vehicle
+longitudinally). Following CBFs are used in this case:
+
+\[
+h _ {f c} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {f c} - (1 + \epsilon) v - \frac {\left(v _ {f c} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} v \geq v _ {f c} \\ \Delta x _ {f c} - (1 + \epsilon) v & \text {e l s e} \end{array} \right. \tag {13a}
+\]
+
+\[
+h _ {f t} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {f t} - \frac {\left(v _ {f t} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} \Delta x _ {f t} \geq 0, v \geq v _ {f t} \\ \Delta x _ {f t} & \text {i f} \Delta x _ {f t} \geq 0, v <   v _ {f t} \\ \Delta y _ {f t} - 0. 1 \epsilon & \text {e l s e} \end{array} \right. \tag {13b}
+\]
+
+\[
+h _ {b t} (\mathbf {x}, t) = \left\{ \begin{array}{l l} \Delta x _ {b t} - \frac {\left(v _ {b t} - v\right) ^ {2}}{2 a _ {l}} & \text {i f} \Delta x _ {b t} \geq 0, v _ {b t} \geq v \\ \Delta x _ {b t} & \text {i f} \Delta x _ {b t} \geq 0, v _ {b t} <   v \\ \Delta y _ {b t} - \epsilon & \text {e l s e} \end{array} \right. \tag {13c}
+\]
+
+Remark 4: For the switches between different FSM states, we take the
+change from L to ACC state as an example to show the continuity of the
+system's safety under different CBF constraints. We assume that the ego
+vehicle does a left lane change maneuver and only vehicle f c, f t
+exist. The corresponding safe sets of CBF (12a) and (12b) are called
+\(\mathcal { C } _ { f c }\) and \(\mathscr { C } _ { f t }\) ,
+respectively. In L state, the ego vehicle's state \(\mathbf { x }\) is
+in the intersections of these two sets. When the FSM enters ACC state,
+CBF (11) will be the only hard constraint in the controller, which will
+build the same safe set as \(\mathcal { C } _ { f t }\) since vehicle
+\(f t\) becomes the new leading vehicle. In this case, the intersection
+of sets \(\mathcal { C } _ { f t }\) and \(\mathcal { C } _ { f c }\) is
+the subset of \(\mathcal { C } _ { f t }\) , which meets the proposed
+safety-based conditions for switches of CBF constraints in Sec. III-B.
+
+TABLE II: Parameters for simulation.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+\multicolumn{2}{@{}l}{%
+Vehicle Parameter} & \multicolumn{4}{l@{}}{%
+Hyperparameter} \\
+\hline
+Parameter & Value & Parameter & Value & Parameter & Value \\
+\hline
+lf & 1.11m & & {[}0.01 0{]} & αv & 1.7 \\
+\hline
+lr & 1.74m & H & {[}0 0{]} & αp & 0.8 \\
+\hline
+lfc & 2.15m & ε & 0.5 & αs & 12 \\
+\hline
+lrc & 2.77m & pv & 0.1 & γfc & 1 \\
+\hline
+wlc & 0.93m & pp & 15 & γft & 1 \\
+\hline
+wrc & 0.93m & ps & 400 & γrt & 1 \\
+\hline
+\end{longtable}
+}
+
+TABLE III: Values for input constraints
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+& β & β & a & ay \\
+\hline
+minimum & 15° & 15°/s & 0.3g & 0.3g \\
+\hline
+maximum & -15° & -15°/s & -0.3g & -0.3g \\
+\hline
+\end{longtable}
+}
+
+Finally, the system's optimal input will be calculated through a
+quadratic program, where the CLFs and CBFs in different states will be
+used to construct the constraints,
+
+\[
+u = \underset {\left[ u \delta_ {v} \delta_ {y} \delta_ {\psi} \right] ^ {T} \in \mathbb {R} ^ {5}} {\operatorname {a r g m i n}} \frac {1}{2} u ^ {T} H u + p _ {v} \delta_ {v} ^ {2} + p _ {y} \delta_ {y} ^ {2} + p _ {\psi} \delta_ {\psi} ^ {2} \tag {14a}
+\]
+
+s.t.
+\(L _ { f } V _ { j } ( \mathbf { x } ) + L _ { g } V _ { j } ( \mathbf { x } ) u \leq - \alpha _ { j } V _ { j } ( \mathbf { x } ) + \delta _ { j }\)
+(14b)
+
+\[
+\frac {\partial h _ {k} (\mathbf {x} , t)}{\partial t} + L _ {f} h _ {k} (\mathbf {x}, t) + L _ {g} h _ {k} (\mathbf {x}, t) u \geq - \gamma_ {k} h _ {k} (\mathbf {x}, t) \tag {14c}
+\]
+
+where \(j\) can represent subscript v, y or \(\psi\) and \(k\) can
+denote subscript f c, f t or bt. \(f\) and \(g\) are corresponding items
+in nonlinear affine kinematic bicycle model (2). According to the FSM's
+current state, different combinations of CBFs and CLFs will be used for
+the optimization problem (14). This quadratic program carries a low
+computational cost, which makes the controller work at a high update
+frequency.
+
+Remark 5: Notice that the barrier functions used in this paper are
+time-varying functions. When we construct the CBFs constraints in (14),
+we must use surrounding vehicle's time-varying speed and acceleration
+information to calculate corresponding partial derivatives.
+
+\section{IV. RESULTS}\label{iv.-results}
+
+Having introduced the ruled-based safety-critical lane change
+controller, we will validate our algorithm through numerical simulations
+in this section. Simulations are also illustrated in a supplement
+video1. The controller is simulated to work at an update rate of
+\(1 0 0 \mathrm { H z }\) and parameters in TABLE II will be used.
+
+As discussed in Remark 1, we apply constraints on the system's input to
+satisfy the requirement of the kinematic bicycle model and physical
+limitations of the ego vehicle, which are shown in TABLE III.
+
+\section{A. Simulation with Pre-designed Typical
+Scenarios}\label{a.-simulation-with-pre-designed-typical-scenarios}
+
+To evaluate our controller's performance, we test the algorithm on the
+ego vehicle in the following pre-designed typical scenarios, which can
+be used to mimic most driving scenes. For these scenarios, our ego
+vehicle is simulated to
+
+TABLE IV: Initial positions and speeds of the surrounding vehicle for
+the three typical scenarios numerical simulations.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Simulation & Initial Position (x1(0), y1(0)) & Constant Speed v1(t) \\
+\hline
+1 & (55 m, 1.75 m) & 22 m/s \\
+\hline
+2 & (-15 m, 5.25 m) & 19 m/s \\
+\hline
+3 & (3 m, 8.75 m) & 33 m/s \\
+\hline
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/1c8695e4e55d30baa6d43c58def27dcb92e24a404e28721e1f10a8ea453a7d01.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Simulation 1: ego vehicle overtakes a slow leading one.
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/63afc4bf0556bc596aeefbc501987a36393d0d08c7c4b4cb3b2b72e1197b6370.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Simulation 2: a target lane's surrounding vehicle approaches ego one.
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/c548217baa250eef16b793b31dde37b3f12223f72d49ead2bda00eae667c5e4e.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  Simulation 3: ego vehicle avoids another surrounding vehicle.
+\end{enumerate}
+
+Fig. 5: Snapshots of the ego vehicle and one surrounding vehicle. Red
+represents the ego vehicle. Blue, purple and yellow show the vehicle
+\(f c , b t\) and \(f t\) , respectively.
+
+start from initial position
+\(( x ( 0 ) , y ( 0 ) ) = ( 0 \mathrm { m } , 1 . 7 5 \mathrm { m } )\)
+with an initial speed \(v ( 0 ) \ = 2 7 . 5 \mathrm { m / s }\) and the
+target lane is the adjacent one on the left. The width of each lane is
+\(3 . 5 \mathrm { m }\) , the ego vehicle's speed limit is
+\(v _ { l } = 3 3 . 3 3 ~ \mathrm { m / s }\) and its desired speed is
+set as \(v _ { d } = 2 7 . 5 ~ \mathrm { m / s }\) . Another surrounding
+vehicle is also simulated and it is initialized with a different
+position and constant speed in each simulation, shown in TABLE IV. This
+surrounding vehicle is set to stay on its original lane for first two
+simulations and it is required to change to the same target lane as the
+ego vehicle in the third one.
+
+The numerical simulations of these scenarios are shown in Fig. 5 by
+snapshots. The ego vehicle's speed, front steering angle and FSM's state
+are plotted in Fig. 6.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/b4d57b4e49adc2f6347eb43fb36e82e001b1ae30ed28328d7a6ef616f9f151e4.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/fef03c23f288b842737f3c2b3b6b72332863407deb983bfb4bae042287eb4b00.jpg}}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/91b896a9b0befbf32946433d794b85027e0d37f72225f12907da49180b86c2d1.jpg}}
+
+Fig. 6: The ego vehicle's speed \(v ( t )\) , front steering angle
+\(\delta _ { f } ( t )\) and FSM's state during simulations.
+
+TABLE V: Random test relevant values.
+
+Overtaking a slow leading vehicle occurs frequently and the first
+simulation is a simple example of this overtaking maneuver. The ego
+vehicle decelerates to keep away from the slow leading vehicle and
+changes the lane. Additionally, during the lane change maneuver, the ego
+vehicle should pay attention to the approaching vehicle in its target
+lane. Our controller is shown to guarantee the safety of both ego
+vehicle and this coming vehicle in our second simulation. The ego
+vehicle accelerates to gain enough space to change the lane. Finally, a
+dangerous scenario that may happen during a lane change maneuver is that
+two vehicles try to change to the same lane at the same time due to lack
+of observation before changing the lane. In the third simulation, the
+ego vehicle avoids the other vehicle by driving back to its current lane
+and then changes to its target lane once it is safe. Our ego vehicle is
+able to achieve the lane change maneuver and ensure its safety along the
+trajectory.
+
+\section{B. Simulations with Randomly Generated
+Tests}\label{b.-simulations-with-randomly-generated-tests}
+
+To show statistically the robustness of our control design in different
+environments, we also deploy tests with numerous driving scenarios with
+randomly generated surrounding vehicles. We will mimic highway and urban
+road environments where two groups of random scenarios will be
+generated. Notice that we adopt the suggested values of speed ranges and
+lane widths provided by US Federal Highway Administration (FHWA)
+{[}23{]} to generate two groups of random tests.
+
+We can summarize the simulations' basic settings of two groups as
+follows: only ego vehicle is equipped with our controller and will start
+from initial position \(x ( 0 ) ~ = ~ 0 \mathrm { m }\) and \(y ( 0 )\)
+is equal to the y coordinate of the initial lane's center line in frame
+\(E\) with initial speed \(v ( 0 )\) , whose value is determined by the
+driving scenario. The target lane of the ego vehicle is the adjacent one
+on the left. There will be six vehicles generated randomly around the
+ego vehicle. One vehicle (denoted as 1st vehicle) is in the initial lane
+and another four vehicles (denoted as 2nd to 5th vehicle, respectively)
+are in the ego vehicle's target lane. These five vehicles will move with
+random initial speed and random acceleration. Finally, one vehicle
+(denoted as 6th vehicle) is simulated to be in the left adjacent lane of
+target lane. It will change to the same target lane with a constant
+speed and begin at a random position. All of above six surrounding
+vehicles have a vehicle speed lower bound and upper bound, which are
+determined by the corresponding scenario. Examples of randomly generated
+scenarios are shown in Fig. 7, where red is the ego vehicle. Random
+tests' relevant data are summarized in TABLE V. We do 5000 simulations
+with a length of 60s for every scenario and a statistical analysis of
+our controller's performance in urban roads and highway are shown in
+TABLE VI.
+
+From the results, we find that more than \(55 \%\) of the simulations
+finish the lane change maneuver under 60 seconds. Less than \(0 . 5 \%\)
+of simulations fail to find a solution for the CLF-CBF-QP formulation.
+In other cases, the ego vehicle does not change to the target lane but
+meets all safety-critical requirements during the simulations. In order
+to explore the
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Notations & Values & Values \\
+\hline
+& Urban Road & Highway \\
+\hline
+Driving Lane\textquotesingle s Width & 3m & 3.6m \\
+\hline
+Ego Vehicle\textquotesingle s v(0) & 13m/s & 29m/s \\
+\hline
+Ego Vehicle\textquotesingle s vd & 13m/s & 29m/s \\
+\hline
+Ego Vehicle\textquotesingle s vl & 16.67m/s & 33.33m/s \\
+\hline
+1st vehicle\textquotesingle s x1(0) in E & {[}25m,40m{]} &
+{[}50m,65m{]} \\
+\hline
+2nd-5th vehicle\textquotesingle s xk(0) in E & {[}-50m,50m{]} &
+{[}-85m,85m{]} \\
+\hline
+6th vehicle\textquotesingle s x6(0) in E & {[}-50m,50m{]} &
+{[}-85m,85m{]} \\
+\hline
+1st-6th vehicle\textquotesingle s vk(0) & {[}11m/s,15m/s{]} &
+{[}26m/s,32m/s{]} \\
+\hline
+1st-5th vehicle\textquotesingle s ak & {[}-2m/s2,2m/s2{]} &
+{[}-3m/s2,3m/s2{]} \\
+\hline
+Speed lower and upper bound & {[}10m/s,16.67m/s{]} &
+{[}23m/s,33.33m/s{]} \\
+\hline
+\end{longtable}
+}
+
+TABLE VI: Results of 5000 groups of simulations.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Result & In City & On Highway \\
+\hline
+Change the lane successfully & 62.46\% & 55.58\% \\
+\hline
+Still in the current lane after 60s & 37.06\% & 44.22\% \\
+\hline
+CLF-CBF-QP formulation is not solvable & 0.48\% & 0.20\% \\
+\hline
+\end{longtable}
+}
+
+reasons of later two kinds of results, we look back on details of
+simulations. The randomly generated vehicles may move at a similar speed
+with the ego vehicle. Some of them in ego vehicle's target lane have
+small longitudinal distance with the ego vehicle, which makes it
+impossible to change the lane (see Fig. 7b). Our controller fails when a
+travelled vehicle, like vehicle \(f t\) , passes ``through'' a slow
+moving vehicle since we don't constraint the distance between normal
+vehicles in our simulator (see Fig. 7c). When this happens, the slow
+vehicle becomes vehicle \(f t\) and the CBF (13b) consequently becomes
+negative, which will make the quadratic program infeasible. Note that
+vehicles passing ``through'' other vehicles will not occur in real life.
+Additionally, in the real world, drivers will respond to surrounding
+vehicle's lane change maneuver to ensure the safety and avoid potential
+threats, for example, decelerate to keep away from cut-in vehicles. This
+kind of response is not considered in our random test, which makes it
+more challenging for controller.
+
+\section{V. DISCUSSION}\label{v.-discussion}
+
+In our proposed algorithm, we use a kinematic bicycle model with small
+angle assumption on the slip angle for control design. However, since
+the kinematic bicycle model is based on the zero slip angle assumption,
+it asks us to limit the ego vehicle's lateral acceleration, which limits
+the controller's performance. The small angle assumption also causes a
+mismatch between the real dynamics model and our approximated nonlinear
+affine dynamics model. Therefore, it is desirable to explore the use of
+a nonlinear nonaffine dynamic bicycle model in the future work. Besides,
+in this work, we assume the perception system is able to sense
+surrounding environment accurately and the controller can receive the
+sensors' measurements without time delay. To enhance the performance of
+our safety-critical controller, we need to incorporate a state estimator
+and introduce a safety margin for the noisy data from distance
+estimation between the ego vehicle and surrounding ones. The
+communication time cost between sensors and controller should also be
+considered in the future work.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/4e3ca38a62ed8cd54cd0f04552484ed3a3723b9878d90a688d3c758162493cdf.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  The ego vehicle changes to its target lane in a randomly generated
+  driving scenario successfully.
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/abb1cba97961c7fcdbb959bb919afead4a0b3478e23d0bf784fe70610de0ecd1.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  The ego vehicle is still in its current lane after 60s since
+  surrounding vehicles move with similar speed and the distance between
+  them is small.
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/945b1041a7977cb5620c46cb188e71adafcb43c6918437855f6f8254e1036263.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  The ego vehicle fails to do a lane change maneuver. A fast vehicle
+  (yellow one) drives ``through'' a slow vehicle (one of the green
+  ones). The change of vehicle \(f t\) in the controller makes the
+  barrier function \(h _ { f t } ( \mathbf { x } , t )\) 's value change
+  suddenly. This scenario will not happen in real world.
+\end{enumerate}
+
+Fig. 7: Examples of randomly generated scenarios, where red represents
+ego vehicle; blue, purple and yellow represent vehicle \(f c , b t\) and
+\(f t\) , respectively. Other surrounding vehicles are shown in green.
+
+\section{VI. CONCLUSION}\label{vi.-conclusion}
+
+In this paper, we presented a safety-critical lane change control design
+using rule-based CLF-CBF-QP formulation. Utilizing a FSM, we divide a
+lane change maneuver into different states, which allows the proposed
+strategy to function as both a planner and a controller. A quadratic
+program based safety-critical control is applied to achieve optimal lane
+change motion while guaranteeing safety. We tested the proposed control
+design using three pre-designed typical driving scenarios and 5000
+randomly generated tests in different scenarios to show the
+effectiveness and robustness. Experimental results are envisaged for the
+future.
+
+\section{REFERENCES}\label{references}
+
+{[}1{]} B. Sen, J. D. Smith, W. G. Najm et al., ``Analysis of lane
+change crashes,'' United States. National Highway Traffic Safety
+Administration, Tech. Rep., 2003.
+
+{[}2{]} C. Wissing, T. Nattermann, K.-H. Glander, and T. Bertram,
+``Probabilistic time-to-lane-change prediction on highways,'' in IEEE
+Intelligent Vehicles Symposium, 2017, pp.~1452--1457.
+
+{[}3{]} Y. Hu, W. Zhan, and M. Tomizuka, ``Probabilistic prediction of
+vehicle semantic intention and motion,'' in IEEE Intelligent Vehicles
+Symposium, 2018, pp.~307--313.
+
+{[}4{]} M. Werling, J. Ziegler, S. Kammel, and S. Thrun, ``Optimal
+trajectory generation for dynamic street scenarios in a frenet frame,''
+in IEEE International Conference on Robotics and Automation, 2010,
+pp.~987-- 993.
+
+{[}5{]} M. Schmidt, C. Manna, J. H. Braun, C. Wissing, M. Mohamed, and
+T. Bertram, ``An interaction-aware lane change behavior planner for
+automated vehicles on highways based on polygon clipping,'' Robotics and
+Automation Letters, vol.~4, no. 2, pp.~1876--1883, 2019.
+
+{[}6{]} S. Bae, D. Saxena, A. Nakhaei, C. Choi, K. Fujimura, and S.
+Moura, ``Cooperation-aware lane change maneuver in dense traffic based
+on model predictive control with recurrent neural network,'' in American
+Control Conference, 2020, pp.~1209--1216.
+
+{[}7{]} H. Zheng, Z. Huang, C. Wu, and R. Negenborn, ``Model predictive
+control for intelligent vehicle lane change,'' in ICTIS: Improving
+Multimodal Transportation Systems-Information, Safety, and Integration,
+2013, pp.~265--276.
+
+{[}8{]} X. Chen and W. Zhang, ``Lane change control for self-driving
+vehicle based on model predictive control considering the instability of
+sensor detection,'' in International Conference on Mechanical, Control
+and Computer Engineering, 2019, pp.~346--3465.
+
+{[}9{]} A. A. Joshi, D. L. Peters, and J. M. Bastiaan, ``Autonomous lane
+change control using proportional-integral-derivative controller and
+bicycle model,'' SAE Technical Paper, Tech. Rep., 2020.
+
+{[}10{]} Y. Chen, C. Hu, and J. Wang, ``Impaired driver assistance
+control with gain-scheduling composite nonlinear feedback for vehicle
+trajectory tracking,'' Journal of Dynamic Systems, Measurement, and
+Control, vol.~142, no. 7, 2020.
+
+{[}11{]} C. Vallon, Z. Ercan, A. Carvalho, and F. Borrelli, ``A machine
+learning approach for personalized autonomous lane change initiation and
+control,'' in IEEE Intelligent Vehicles Symposium, 2017, pp.~1590--
+1595.
+
+{[}12{]} Y. Chen, H. Peng, and J. Grizzle, ``Obstacle avoidance for
+low-speed autonomous vehicles with barrier function,'' IEEE Transactions
+on Control Systems Technology, vol.~26, no. 1, pp.~194--206, 2017.
+
+{[}13{]} T. D. Son and Q. Nguyen, ``Safety-critical control for
+non-affine nonlinear systems with application on autonomous vehicle,''
+in 2019 IEEE 58th Conference on Decision and Control (CDC). IEEE, 2019,
+pp.~7623--7628.
+
+{[}14{]} J. Zeng, B. Zhang, and K. Sreenath, ``Safety-critical model
+predictive control with discrete-time control barrier function,'' arXiv
+preprint arXiv:2007.11718, 2020.
+
+{[}15{]} U. Rosolia and A. D. Ames, ``Multi-rate control design
+leveraging control barrier functions and model predictive control
+policies,'' IEEE Control Systems Letters, vol.~5, no. 3, pp.~1007--1012,
+2020.
+
+{[}16{]} Y. Chen, A. Hereid, H. Peng, and J. Grizzle, ``Enhancing the
+performance of a safe controller via supervised learning for truck
+lateral control,'' Journal of Dynamic Systems, Measurement, and Control,
+vol.~141, no. 10, 2019.
+
+{[}17{]} A. D. Ames, J. W. Grizzle, and P. Tabuada, ``Control barrier
+function based quadratic programs with application to adaptive cruise
+control,'' in IEEE Conference on Decision and Control, 2014,
+pp.~6271--6278.
+
+{[}18{]} M. Montemerlo, J. Becker, S. Bhat, H. Dahlkamp, D. Dolgov, S.
+Ettinger, D. Haehnel, T. Hilden, G. Hoffmann, B. Huhnke et al.,
+``Junior: The stanford entry in the urban challenge,'' Journal of field
+Robotics, vol.~25, no. 9, pp.~569--597, 2008.
+
+{[}19{]} J. Kong, M. Pfeiffer, G. Schildbach, and F. Borrelli,
+``Kinematic and dynamic vehicle models for autonomous driving control
+design,'' in IEEE Intelligent Vehicles Symposium, 2015, pp.~1094--1099.
+
+{[}20{]} P. Polack, F. Altche, B. d'Andr ´ ea Novel, and A. de La
+Fortelle, ``The ´ kinematic bicycle model: A consistent model for
+planning feasible trajectories for autonomous vehicles?'' in IEEE
+Intelligent Vehicles Symposium, 2017, pp.~812--818.
+
+{[}21{]} G. Wu and K. Sreenath, ``Safety-critical control of a 3d
+quadrotor with range-limited sensing,'' in Dynamic Systems and Control
+Conference, vol.~50695. American Society of Mechanical Engineers, 2016,
+p.~V001T05A006.
+
+{[}22{]} A. D. Ames, S. Coogan, M. Egerstedt, G. Notomista, K. Sreenath,
+and P. Tabuada, ``Control barrier functions: Theory and applications,''
+in European Control Conference, 2019, pp.~3420--3431.
+
+{[}23{]} W. J. Stein and T. R. Neuman, ``Mitigation strategies for
+design exceptions,'' United States. Federal Highway Administration.
+Office of Safety, Tech. Rep., 2007.
+
+\end{document}

@@ -1,0 +1,1406 @@
+% This LaTeX document needs to be compiled with XeLaTeX.
+\documentclass[
+  10
+]{article}
+\usepackage[margin=2cm,includehead=true,includefoot=true,centering,]{geometry}
+\usepackage{xcolor}
+\usepackage{ucharclasses}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{amsfonts}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{polyglossia}
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\usepackage{setspace}
+\setstretch{1.2}
+
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\usepackage{colortbl}
+\definecolor{table-row-color}{HTML}{999999}
+\definecolor{table-rule-color}{HTML}{999999}
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+
+
+\setotherlanguages{english}
+\IfFontExistsTF{Source Han Serif CN}
+{\newfontfamily\chinesefont{Source Han Serif CN}}
+{\IfFontExistsTF{Noto Serif CJK SC}
+  {\newfontfamily\chinesefont{Noto Serif CJK SC}}
+  {\IfFontExistsTF{SimSun}
+    {\newfontfamily\chinesefont{SimSun}}
+    {\IfFontExistsTF{FangSong}
+      {\newfontfamily\chinesefont{FangSong}}
+      {\newfontfamily\chinesefont{Arial Unicode MS}}
+}}}
+\IfFontExistsTF{Times New Roman}
+{\newfontfamily\englishfont{Times New Roman}}
+{\IfFontExistsTF{Liberation Serif}
+  {\newfontfamily\englishfont{Liberation Serif}}
+  {\IfFontExistsTF{DejaVu Serif}
+    {\newfontfamily\englishfont{DejaVu Serif}}
+    {\newfontfamily\englishfont{Arial}}
+}}
+
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+\section{Deriving a representative variant for the functional safety
+development according to ISO
+26262}\label{deriving-a-representative-variant-for-the-functional-safety-development-according-to-iso-26262}
+
+Felix S. Schranner∗
+
+Technical University of Munich, 80333 Munich, Germany
+
+Alireza Abassi Misheni, Jork Warnecke
+
+techcos GmbH, 80807 Munich, Germany
+
+\section{Abstract}\label{abstract}
+
+The emerging mass individualization {[}1{]} in series produced road
+vehicles, superseding mass customization, entails an increase in
+variants. The question ``How may the functional safety development
+effort, corresponding to the variant numbers, be tackled while complying
+to the standard ISO 26262:2018? {[}2{]}'' motives this work.
+
+The lever on containing the effort is most effective when applied in the
+development life-cycle as early as possible. The initiating functional
+safety artifact is the item definition. Strategic clustering of variants
+into a few or even a single item-definition(s) is feasible by exploiting
+platform development. Yet, the functional safety development effort for
+each defined item may only be limited when basing all subsequent phases
+on one single representative variant. In this work we particularly
+elaborate on answering the question ``Under what conditions can a
+representative variant be defined?'', accompanied by the notion of ``How
+is it defined?''. Therefore, we assess the ISO 26262:2018 {[}2{]} for
+deriving prerequisites on a representative variant. Furthermore, we
+propose a structured and efficient method to determine representative
+variants given vehicle parameters and a framing context. The method is
+exemplified for two easily comprehensible use-case situations in
+drivetrain development. The characteristic equations may be used for
+future drivetrain functional safety development.
+
+Keywords: functional safety, ISO 26262, drivetrain, representative
+variant, worst-case, hazard analysis and risk assessment
+
+\section{1. Introduction}\label{introduction}
+
+As stated in the introduction of ISO 26262:2018 {[}2{]}, the increasing
+technological complexity, software content and mechatronics
+implementation in road vehicles entails an increase in risks due to
+systematic and random hardware failures. Yet, safety, described as the
+absence of unreasonable risks, has become one of the key factors for a
+consumer purchase decision {[}3, 4{]}. Thus, the automotive industry is
+urged to ensure safety. The ISO 26262:2018 {[}2{]} gives guidance for
+establishing functional safety in road vehicles. Therefore,
+
+it assumes a V-model {[}5{]} development process and standardizes
+thereupon the safety lifecycle process of automotive manufacturers
+{[}6{]}. The second edition of the ISO 26262, {[}2{]} generalizes the
+management and engineering activities, principles and techniques for
+passenger vehicles formulated in ISO 26262 first edition {[}7{]} to road
+vehicles with a maximum gross weight of 3500 kg. See {[}8{]} for an
+overview of major changes between ISO 26262:2011, i.e.~first edition,
+{[}7{]} and ISO 26262:2018, i.e.~second edition, {[}2{]}, or
+e.g.~{[}9{]} for a review of ISO 26262:2011 {[}7{]}.
+
+Let alone the increasing complexity of software-intensive
+safety-critical embedded systems {[}6{]}, the increase in complexity
+attributes significantly to the growth of variants of vehicle derivates
+{[}10{]}. In modular development of series produced road vehicles
+multiple variants derive from the same platforms to fulfill specific
+customer needs. For a review of product design paradigm refer to
+{[}1{]}. Mass customization in series produced vehicles considers
+variable hardware, e.g.~lights, drivetrain components, the wheelbase,
+the ground clearance, behavior, e.g.~parameterisations or different
+operational modes, or even entire functions.
+
+Assuring safety, i.e.~compliance to {[}2{]}, for road vehicles with
+nowadays large variance and complex embedded systems is costly and
+time-consuming {[}11{]}. The business and program management, however,
+are interested in achieving a high compliance coverage while keeping
+costs low {[}6{]}. Multiple variants may be clustered in a single item
+definition on the basis of common requirements, see {[}2{]} Part 3
+Section 5. To limit development effort, the subsequent phases of
+functional safety development according to ISO 26262:2018 {[}2{]} have
+to be pursued with only a few representative variants of the cluster.
+Yet, how and on what basis is a representative variant defined?
+
+Yoe {[}12{]}, for example, discusses representative scenarios commonly
+employed in risk analysis. Among the failure-scenarios are the
+best-case, most likely and worst-case scenario. Thereby, the worst-case
+scenario is the one best-known {[}12{]}. Design of experiment (DoE)
+targets towards minimizing the number of test candidates while
+concurrently acquiring most information by appropriately combining input
+factors {[}13, 14{]}. In the context of validation testing, a worst-case
+parameter combination permits to draw the conclusion if or if not a
+device is usable, see e.g.~IEC 62366:2007 {[}15{]} Annex D or {[}16{]},
+a process at the limit of acceptable operating conditions yields a
+product as specified, see e.g.~{[}17{]}, or a system performs within the
+specified bounds, see {[}18{]}.
+
+This publication elaborates in the first part on the considerations to
+be made to determine a representative variant that is in accordance to
+{[}2{]}, see Section 2.1. Based thereupon, an efficient method is
+formulated that agrees with {[}2{]} in Section 2.2. In the second part
+of this work, basic models for selecting the representative variant for
+functional safety development for the drivetrain are derived, see
+Section 3. For an application example, a set of variants are clustered
+as one item. Their use-case dependent representative variants are
+determined in Section 3.3. Concluding remarks are stated in Section 4.
+
+\section{2. A representative variant according to ISO
+26262}\label{a-representative-variant-according-to-iso-26262}
+
+\section{2.1. Basic considerations to derive a representative
+variant}\label{basic-considerations-to-derive-a-representative-variant}
+
+According to hazard theory, see e.g.~{[}19{]}, a hazardous event
+consists of the three necessary elements: a hazard source, an
+(initiating) mechanism and a target. In the context of {[}2{]}, the
+hazard source is the item described in the item definition at vehicle
+level according to ISO 26262:2018 {[}2{]}-3 Sec. 5. The initiating
+mechanism is the malfunction of the item in the context of a certain
+operational mode or situation, stating a use-case. The target is the
+potentially harmed human(s).
+
+To define a hazardous event, the item without internal safety mechanisms
+is evaluated with the hazard analysis and risk assessment (HARA),
+described in ISO 26262:2018 {[}2{]} Part 3 Sec. 6. According to {[}2{]}
+Part 3 Sec. 6.4.3, hazards are classified conservatively with respect to
+severity (S), probability of exposure (E) and controllability (C),
+``i.e.~whenever there is a reasonable doubt, a higher S, E or C
+classification is to be chosen.'' {[}2{]}. Thereby, {[}2{]} circumvents
+the shortfall of not providing a truly objective rating methodology,
+yet, instead leaving the ASIL classification to the skills and the
+mental model of domain technical experts {[}20{]}. Moreover, the`` level
+of rigor required for higher ASIL values is considerably high as
+compared to a lower ASIL value. Therefore, the automotive industry is
+always driven towards lower ASIL values in order to keep their
+development costs down. This inherent bias can also sometimes lead to an
+inconsistency in the ASIL ratings.''{[}20{]}.
+
+Nevertheless, to determine S, the potential harm caused to each person
+at risk is evaluated, see {[}2{]} Part 3 Sec. 6.4.3.2. If applicable,
+the potential injuries shall be clustered to derive the highest
+S-classification. A structured aid to determine S is the Abbreviated
+Injury Scale (AIS) {[}21{]} provided e.g.~in Appendix B of {[}2{]} Part
+3. Alternative ratings may be found e.g.~in {[}22{]} Table E.1. Also, to
+classify S {[}23{]} tabulates data of vehicle velocities and collision
+types to severity. Yet, the parameters are not sufficiently exhaustive
+{[}20{]} to objectively determine S. According to {[}2{]} Part 3 Sec
+6.4.2.1 ``The operational situations and operating modes in which an
+item's malfunctioning behavior will result in a hazardous event shall be
+described; \ldots''. Determining E thus requires analysis of
+e.g.~driving scenarios and conditions. The German Verband Der
+Automobilindustrie e.V. (VDA) has gathered statistical data and derived
+the Situationskatalog E-Parameter nach ISO 26262-3 {[}24{]} for
+representative use-case scenarios in conjunction with E-classifications.
+
+The controllability (C) is classified based on the probability that a
+representative driver is able to retain or regain control of the vehicle
+if a hazardous event occurs, or other road users in the vicinity are
+able to influence the situation such to avoid the mishap, see {[}2{]}
+Part 3 Sec 6.4.3.8 and Annex B.4. The road user or driver ability to act
+is the key determining factor, i.e.~human factors given technical means,
+see e.g.~{[}25, 26, 27{]}. In practice the controllability may be
+evaluated by expert judgment of well-experienced testers accompanied
+with statistical data. However, even on basis of well-tabulated data,
+classification is prone to inter-rateability and intra-rateability
+variations {[}28{]}, see {[}20{]}, further justifying a pessimistic
+classification.
+
+The situations and modes are identical for the unity of the variants of
+one item given the same requirements. Thus, \(\mathrm { E }\) is
+independent from technical realizations. Yet, the severity S and the
+controllability C both
+
+depend on the technical realization of the item, see e.g.~{[}20, 29, 30,
+25, 27{]}. I.e. the hazardous situation needs to be classified for the
+ASIL with each of the variants of the item definition.
+
+However, {[}2{]} Part 3 Sec. 6.4.4.1 states that ``A safety goal shall
+be determined for each hazardous event with an ASIL evaluated in the
+hazard analysis and risk assessment. If similar safety goals are
+determined, these may be combined into one safety goal.'' The amendment
+``The ASIL determined for the hazardous event shall be assigned to the
+corresponding safety goal. If similar safety goals are combined into a
+single one, in accordance with 6.4.4.1, the highest ASIL shall be
+assigned to the combined safety goal.'', {[}2{]} Part 3 Sec. 6.4.4.2,
+explicitly encourages clustering. Consequently, the clustering of
+similar hazardous events is compliant to {[}2{]}. Thereby, the
+worst-case hazardous event, i.e.~the one with the highest
+ASIL-classification, is representative for the cluster.
+
+Again, two of the three hazard elements (hazard source, initiating
+mechanism, and target) are vehicleindependent: the use-case and target.
+Given these two hazard elements, the variant with the biggest hazardous
+potential completes the worst-case event. On basis of these three
+elements, a representative ASIL-classification is assessed.
+
+\section{2.2. Efficiently constructing a representative
+variant}\label{efficiently-constructing-a-representative-variant}
+
+How can the worst-case variant be determined efficiently? This implies
+that performing a HARA for each variant needs to be unnecessary;
+instead, one HARA on basis of the worst-case variant shall suffice.
+
+Constructing a worst-case scenario relies on conservatism to credit for
+uncertainty in input parameters and the analysts judgment to choose that
+set of input values that yields the worst possible outcome from a model,
+see {[}12{]}. According to Gardner et al.~{[}17{]} ``The worst-case
+approach {[}\ldots{]} allows examination of all of the critical
+{[}\ldots{]} variables together, thus ensuring that additive effects and
+interactions are tested for.'' Loring {[}16{]} analyzes the definitions
+of worst-case scenario in the context of usability testing for medical
+devices based on IEC 62366:2007 {[}15{]} Annex D and the Guidance
+Document Applying Human Factors and Usability Engineering to Medical
+Devices {[}31{]}. She summarizes that for both, risk assessment and
+validation, parameters with the highest potential for harm, in this
+work's context highest ASIL, and those of actual use ought to be
+simulated or chosen.
+
+Actual use-case situations are described in the agreed-upon situation
+catalogue Situationskatalog \(E\) - Parameter nach ISO 26262-3 {[}24{]}.
+Applying {[}24{]} leads to worst-case environmental parameters.
+According to ISO 26262:2018 {[}2{]} Part 3 Sec. 6.4.3.8 NOTE 3 cases of
+reasonably foreseeable misuse are also to be considered. Thereby, cases
+of reasonably foreseeable misuse need to be derived from actual use-case
+situations such that the parameters result from a boundary value
+analysis. The example of ``not keeping the required distance to the
+vehicle in front as a common behavior'' is provided in {[}2{]} Part 3
+Sec. 6.4.3.8 NOTE 3. It derives from the actual use-case of two vehicles
+following another. Moreover, this case is an observed common behavior.
+Note that these parameters are variant-independent, yet, important for
+constructing the worst-case scenarios.
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/360200cbe4320d7658e3477ca38f3e294caf12ea05b3d556c44780d92883df1d.jpg}}
+
+Figure 1: Process to determine representative worst-case variant in
+use-case situation from use-case, safety-critical characteristic and
+vehicle parameters.
+
+Figure 1 depicts the steps for determining the representative variant.
+As a first step, the framing usecase is defined, i.e.~the operational
+mode, driving scenario and conditions in which a fault occurs. Next, the
+characteristic that determines the biggest hazardous potential in a
+given use-case is formulated. Based on the analysts judgment {[}12{]}, a
+physical model is constituted. Therefore, contextual assumptions are
+drawn to filter key influential parameters. Next, the to be assessed
+characteristic is modeled mathematically.
+
+Assume the general case that multiple vehicle-parameters characterize
+the variants. Moreover, each parameter is independent and has a certain
+range of validity. Even with simplifying assumptions, the parameters may
+define a high-dimensional, nonlinear mathematical model. For efficient
+approaches to determine the global worst-case parameter combination
+refer to {[}32, 33, 34, 35, 36, 37{]}. With the worst-case parameter
+combination the worst-case representative variant is stated.
+
+Alternatively, the item definition may detail the parametric realization
+of specific variants. Consequently, the mathematical model can be
+evaluated directly for each variant. A direct comparison of the
+characteristic value for the variants leads to the one with the biggest
+hazardous potential.
+
+\section{2.3. Consequence for subsequent
+phases}\label{consequence-for-subsequent-phases}
+
+With the worst-case representative variant at hand, the hazardous
+situations are evaluated, their ASIL derived and the safety goals
+formulated, see {[}2{]}, Part 3, Sec. 6. According to {[}2{]}, Part 3,
+Sec. 7.2 the safety measures developed within the scope of the
+functional safety concept need to comply with the safety goals. Hence,
+the safety measures are developed according to the representative
+variant. Thereby, these are stated
+
+comprehensively. In accordance with the functional safety concept, the
+product development at system level is pursued on basis of the
+worst-case representative variant. The safety analysis as part of phase
+{[}2{]} Part 3 Sec. 6.4 may be used to detail variant-specifics.
+
+The integration and testing phase, see {[}2{]} Part 4 Sec. 7 is
+variant-independent. A worst-case approach does not guarantee
+completeness of verification.
+
+The safety validation is the final development phase at system level. It
+provides the evidence that the safety goals are achieved at the vehicle
+level by means of the integrated safety measures. Validation of safety
+goals is applied to the item integrated at the vehicle level and the
+validation plan includes test procedures for each safety goal with a
+pass/fail criterion. Thereby, the evidence of appropriateness of the
+functional safety concept is provided. {[}2{]} Part 4 Sec. 8 stresses
+that the representative context and representative variant suffice for
+validation, see particularly {[}2{]} Part 4 Sec. 8.4.1 and 8.4.2.
+
+\section{3. Representative variant for functional safety drivetrain
+development}\label{representative-variant-for-functional-safety-drivetrain-development}
+
+Within the following, models characterizing a vehicle's hazardous
+potential in the domain of drivetrain development are derived. We
+specifically study the use-cases ``drivetrain fault entailing an
+unintended acceleration with, without loss of traction'', respectively.
+In conjunction with vehicle parameters these usecases state sufficiently
+complex scenarios. On the basis of well-established assumptions, the
+characteristics are formulated with key vehicle parameters. These are in
+agreement with the findings of {[}29, 30, 25{]}.
+
+Note that the process for use-case situation assessment of a fault
+unintentionally decelerating a road vehicle is as described within the
+following. One merely needs to replace the accelerating with the
+decelerating torque and the applicable transmission ratios.
+
+\section{3.1. Use-Case ``Drivetrain fault entailing an unintended
+acceleration with loss of
+traction''}\label{use-case-drivetrain-fault-entailing-an-unintended-acceleration-with-loss-of-traction}
+
+\section{3.1.1. The framing use-case scenario
+assumptions}\label{the-framing-use-case-scenario-assumptions}
+
+The scenario of driving a \(9 0 ^ { \circ }\) -turn on an inner city
+road with low friction constitutes the underlying worst-case driving
+situation. The latter condition is listed as \(F S 0 2 0\) Driving on
+road with low friction. Loss of traction is facilitated due to a
+friction coefficient of \(\mu < 0 . 5 + / - 0 . 1\) . The situation is
+evaluated as \(^ Ḋ E 3 Ḍ\) , see {[}24{]}. For this analysis, a friction
+coefficient of \(\mu = 0 . 4\) is assumed. A \(9 0 ^ { \circ }\) -turn
+minimizes the curve radius to approximately \(R = 4\) \(m\) . The road
+bank angle is negligible for the considered inner-city road. In
+{[}38{]}, Chapter 8.5.2 the minimum curve radius is correlated to the
+driving velocity. One finds that a velocity of approximately
+\(V = 1 2 . 1 2\) kph correlates to a curve with a radius of \(R = 4\)
+\(m\) . The drivetrain faults to allow the maximum engine torque. The
+acceleration is large enough to overcome traction. Moreover, the mass of
+the variant is the curb weight.
+
+\section{3.1.2. Characteristic of hazardous
+potential}\label{characteristic-of-hazardous-potential}
+
+According to friction circle theory, see e.g.~{[}39, 40{]}, the
+exchangeable forces between a tire and the road in the contact patch are
+bound by the friction force \(F _ { \mu }\) :
+
+\[
+F _ {\perp} ^ {2} + F _ {\parallel} ^ {2} \leq F _ {\mu} ^ {2}. \tag {1}
+\]
+
+\(F _ { \parallel }\) and \(F _ { \bot }\) are the accelerating
+(longitudinal) forces and the cornering (transversal) forces,
+respectively.
+
+Traction is overcome if
+\(\frac { F _ { \perp } ^ { 2 } + F _ { \parallel } ^ { 2 } } { F _ { \mu } ^ { 2 } } > 1\)
+. When at least one wheel pair of a vehicle loses traction, i.e.~the
+front or rear wheels, it diverges from its original driving path.
+Consequently it releases its hazardous potential to road users. We
+propose
+
+\[
+P _ {\mu} = \frac {F _ {\perp} ^ {2} + F _ {\parallel} ^ {2}}{F _ {\mu} ^ {2}}, \tag {2}
+\]
+
+to characterize the hazardous potential of each variant.
+
+Note, the vehicle parameters that best describe the hazardous potential
+of a vehicle are the kinetic energy, the maximum acceleration and the
+friction, see {[}29, 30, 25{]}. The kinetic energy of the vehicle-system
+consists of the kinetic energy of the drivetrain and the vehicle in
+motion. Only due to the tire forces, the vehicle can translate the
+drivetrain energy, i.e.~acceleration, into controllable kinetic energy
+of the vehicle in motion. Also, the kinetic energy of the vehicle in
+motion can only be controlled by means of the tires. Hence, the
+controllability depends on the ability to exchange forces between the
+road and the vehicle to maintain an intended driving path. If the
+left-hand side of Eq. 1 exceeds its right-hand side, excess hazardous
+kinetic energy is in the system, which is, moreover, uncontrollable.
+Thus, a high value of \(P _ { \mu }\) correlates to a big hazardous
+potential and a higher classification of S and C.
+
+\section{3.1.3. Physical Model}\label{physical-model}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/ddd61a657833ff264f8e26b7cfb3c2425a30e55781c7806a107e45fdff4738a9.jpg}}
+
+The vehicle is modeled physically with the nonlinear kinematic single
+track model {[}41{]}. See e.g.~{[}39, 42, 40{]} for further discussions
+of the model. Stationary steering is assumed. Key assumptions for this
+work are that the front and rear wheel pairs are modeled as a single
+wheel at each axle, see figure 2. The mass of the vehicle
+\(m _ { v e h }\) is concentrated at the center of gravity (CG).
+Moreover, roll dynamics and pitching are neglected. Aerodynamic forces
+are neither considered. While accelerating in a curve, the curve radius
+\(R\) , the steering angle \(\delta\) and the side slip angle \(\beta\)
+are time-invariant. This implies that the yaw rate \(\dot { \alpha }\)
+varies.
+
+Figure 2: Kinematic single track model
+
+\section{3.1.4. Mathematical Model}\label{mathematical-model}
+
+Based on the single track model, the equations of motion are constituted
+in Appendix A. From these, i.e.~Eqs. (A.13) and (A.14), expressions for
+\(F _ { \parallel }\) , \(F _ { \bot }\) and \(F _ { \mu }\) are derived
+for the front and the rear axle, indicated
+
+with the subscripts \(F A\) and \(R A\) , respectively. With Eq. (2) the
+hazardous potential is stated for the front and the rear axle:
+
+\[
+P _ {\mu , F A} = \frac {F _ {\perp , F A} ^ {2} + F _ {\parallel , F A} ^ {2}}{F _ {\mu , F A} ^ {2}}, \tag {3a}
+\]
+
+\[
+P _ {\mu , R A} = \frac {F _ {\perp , R A} ^ {2} + F _ {\parallel , R A} ^ {2}}{F _ {\mu , R A} ^ {2}}, \tag {3b}
+\]
+
+Expression for \(F _ { \parallel }\) , \(F _ { \bot }\) and
+\(F _ { \mu }\) may be found in Appendix A.
+
+Note that if a vehicle is a front-wheel drive or rear-wheel drive,
+\(F _ { \parallel , R A } = 0\) , or \(F _ { \parallel , F A } = 0\) ,
+respectively.
+
+\section{3.1.5. Selecting the worst-case
+variant}\label{selecting-the-worst-case-variant}
+
+Given (3a), (3b) a worst-case analysis of the vehicle parameters is
+performed. Thereby, in case of undetermined variants, a worst-case
+parameter set is determined from which a worst case variant is
+constructed. Alternatively, given a set of variants with fixed
+parameters, the worst-case variant is selected. The worstcase parameter
+configuration or variant is the one for which \(P _ { \mu , F A }\) or
+\(P _ { \mu , R A }\) is biggest. Note that a separate worst-case
+analysis is conducted for both cases: loss of traction of the front and
+rear axle, respectively.
+
+\section{3.2. Use-Case ``Drivetrain fault entailing an unintended
+acceleration without loss of
+traction''}\label{use-case-drivetrain-fault-entailing-an-unintended-acceleration-without-loss-of-traction}
+
+\section{3.2.1. Use-case scenario
+assumptions}\label{use-case-scenario-assumptions}
+
+Maintaining traction implies that \(P _ { \mu , F A } < 1\) and
+\(P _ { \mu , R A } < 1\) , compare (3a), (3b), respectively. The
+worst-case driving scenario is driving straight ahead on a road with a
+normal friction coefficient, i.e.~\(\mu = 1\) According to {[}24{]} this
+situation evaluates as \(E 4\) . A drivetrain faults to allow the
+maximum engine torque. This fault entails an unintended acceleration.
+Note that, the mass of the vehicle is the curb weight.
+
+\section{3.2.2. Characteristic of hazardous
+potential}\label{characteristic-of-hazardous-potential-1}
+
+Given the scenario assumptions and description, the normalized
+accelerating potential of a vehicle
+
+\[
+P _ {a c c} = P _ {a c c, F A} + P _ {a c c, R A} \tag {4}
+\]
+
+characterizes the hazardous potential of a variant.
+
+Similar to Section 3.1, \(P _ { a c c }\) directly correlates to the the
+acceleration, and the friction; it indirectly correlates to the kinetic
+energy: The bigger \(P _ { a c c }\) , the more kinetic energy is built
+up in a short period of time. A vehicle with a higher acceleration
+overcomes distances to targets more swiftly. The time that remains for a
+driver, passenger or other road users to control the situation is
+shorter for a vehicle with a higher \(P _ { a c c }\) . Moreover, the
+kinetic energy in the moment of a mishap is generally bigger for bigger
+\(P _ { a c c }\) Thus, \(P _ { a c c }\) suits for characterizing the
+effects of the key vehicle parameters identified in e.g.~{[}29, 30,
+25{]} to determine the hazardous potential, and correlating to the
+classification of S and C.
+
+\section{3.2.3. Physical Model}\label{physical-model-1}
+
+We employ the physical model described in Section 3.1.3. The steering
+angle \(\delta\) , the yaw rate \(\dot { \alpha }\) and the side slip
+angle \(\beta\) diminish.
+
+\section{3.2.4. Mathematical Model}\label{mathematical-model-1}
+
+The normalized accelerating potential of the front, and rear axle are
+
+\[
+P _ {a c c, F A} = \frac {F _ {\parallel , F A}}{F _ {\mu , F A}} = \frac {T _ {F A} l}{r _ {d y n} \mu g m _ {v e h} l _ {R A}}, \tag {5a}
+\]
+
+\[
+P _ {a c c, R A} = \frac {F _ {\parallel , R A}}{F _ {\mu , R A}} = \frac {T _ {R A} l}{r _ {d y n} \mu g m _ {v e h} l _ {F A}}, \tag {5b}
+\]
+
+respectively. \(F _ { \parallel }\) and \(F _ { \mu }\) are derived for
+the front and the rear axle in Appendix A. Hence, the accelerating
+potential of a variant with dedicated engines for each axle is
+
+\[
+P _ {a c c} = \frac {l}{r _ {d y n} \mu g m _ {v e h}} \frac {T _ {m o t , F A} i _ {F A} l _ {F A} + T _ {m o t , R A} i _ {R A} l _ {R A}}{\left(l _ {F A} l _ {R A}\right)}. \tag {6}
+\]
+
+In case a single engine is employed, the accelerating potential is
+
+\[
+P _ {a c c} = \frac {l T _ {m o t}}{r _ {d y n} \mu g m _ {v e h}} \frac {i _ {t o t , F A} l _ {F A} + i _ {t o t , R A} l _ {R A}}{\left(l _ {F A} l _ {R A}\right)}. \tag {7}
+\]
+
+\section{3.2.5. Selecting the worst-case
+variant}\label{selecting-the-worst-case-variant-1}
+
+In case that variants are undetermined, the vehicle parameters are
+chosen to obtain the biggest \(P _ { a c c }\) . Thereby, the conditions
+\(P _ { \mu , F A } < 1\) and \(P _ { \mu , R A } < 1\) need to be
+fulfilled. Note that \(F _ { \bot } = 0\) . From these parameters the
+worst-case variant is constructed.
+
+In case the variants have been predetermined, for each variant the
+vehicle-parameters are set to maximize \(P _ { \mu , F A }\) and
+\(P _ { \mu , R A }\) . Yet, the conditions \(P _ { \mu , F A } < 1\)
+and \(P _ { \mu , R A } < 1\) need to be fulfilled. Note that
+\(F _ { \bot } = 0\) . Proceeding, \(P _ { a c c , F A }\) ,
+\(P _ { a c c , R A }\) are evaluated according to Eqs. (5a) and (5b),
+respectively, for each variant. The worst-case variant is the one for
+which \(P _ { a c c }\) is biggest.
+
+\section{3.3. Application example}\label{application-example}
+
+As an application example, the variants listed in tables 1 and 2 are
+studied for their potential to constitute representative variants for
+use-cases of a drivetrain fault entailing an unintended acceleration
+with loss of traction at front, rear axle, respectively, and drivetrain
+fault entailing an unintended acceleration with loss of traction at rear
+axle. Note that for the AWD variants, the torque distribution to the
+front and rear axle are fixed and at a ratio of 3 to 2, resulting in
+\(i _ { D i f f , F A }\) , \(i _ { D i f f , R A }\) .
+
+\section{3.3.1. Use-Case ``Drivetrain fault entailing an unintended
+acceleration with loss of traction at front
+axle''}\label{use-case-drivetrain-fault-entailing-an-unintended-acceleration-with-loss-of-traction-at-front-axle}
+
+Given the set of variants and their parameters, and the use-case
+scenario as detailed in Section 3.1.1, Eq. (3a) is evaluated for each
+variant. The procedure described in Section 3.1.5 holds. The results are
+tabulated in Table 3. Thereby, for all variants, the first gear is
+selected to maximize \(i _ { t o t }\) .
+
+One finds that the vehicle A-Class Hatchback 2017, FWD, see table 1
+represents the worst-case variant for the case of a drivetrain fault
+entailing an unintended acceleration with loss of traction of the front
+axle.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Variants: & B-Class Sportcar 2017 RWD & D-Class SUV v9 2017 AWD &
+F-Class Sedan AWD & A-Class Hatchback 2017 FWD & Large European Van RWD
+& B-Class Hatchback 2017 FWD & European Van FWD & E-Class Sedan 2017
+AWD \\
+\hline
+Tmot{[}Nm{]} & 258 & 310 & 619 & 155 & 900 & 258 & 155 & 514 \\
+\hline
+rdyn{[}m{]} & 0.308 & 0.3575 & 0.3635 & 0.2915 & 0.4015 & 0.3105 &
+0.3105 & 0.3815 \\
+\hline
+i1st & 3.358 & 3.358 & 4.596 & 3.78 & 3.1 & 3.358 & 3.78 & 4.38 \\
+\hline
+i2nd & 2.06 & 2.06 & 2.724 & 2.12 & 1.81 & 2.06 & 2.12 & 2.86 \\
+\hline
+i3rd & 1.404 & 1.404 & 1.864 & 1.36 & 1.41 & 1.404 & 1.36 & 1.92 \\
+\hline
+i4th & 1 & 1 & 1.464 & 1.03 & 1 & 1 & 1.03 & 1.37 \\
+\hline
+i5th & 0.713 & 0.713 & 1.231 & 0.84 & 0.71 & 0.713 & 0.84 & 1 \\
+\hline
+i6th & 0.582 & 0.582 & 1 & 0 & 0.61 & 0.528 & 0 & 0.82 \\
+\hline
+i7th & 0 & 0 & 0.824 & 0 & 0 & 0 & 0 & 0.7 \\
+\hline
+iDiff,FA & 0 & 1.64 & 1.06 & 4.1 & 0 & 4.1 & 4.1 & 1.06 \\
+\hline
+iDiff,RA & 4.1 & 2.46 & 1.59 & 0 & 4.1 & 0 & 0 & 1.59 \\
+\hline
+lFA{[}m{]} & 1.186 & 1.05 & 1.265 & 1.1 & 1.35 & 1.04 & 1.35 & 1.4 \\
+\hline
+lRA{[}m{]} & 1.144 & 1.61 & 1.895 & 1.25 & 1.75 & 1.56 & 1.23 & 1.65 \\
+\hline
+mveh{[}kg{]} & 1140 & 1610 & 2220 & 833 & 2400 & 1230 & 1300 & 1830 \\
+\hline
+\end{longtable}
+}
+
+: Example variants, adopted fr
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Variants: & E-ClassSUV 2017AWD & C-ClassHatchback 2017FWD & D-ClassSedan
+2017FWD & D-ClassMinivan 2017FWD & SUVfull sizeAWD \\
+\hline
+Tmot{[}Nm{]} & 413 & 258 & 310 & 310 & 514 \\
+\hline
+rdyn{[}m{]} & 0.402 & 0.334 & 0.334 & 0.3685 & 0.407 \\
+\hline
+i1st & 3.358 & 3.358 & 3.358 & 3.358 & 4.38 \\
+\hline
+i2nd & 2.06 & 2.06 & 2.06 & 2.06 & 2.86 \\
+\hline
+i3rd & 1.404 & 1.404 & 1.404 & 1.404 & 1.92 \\
+\hline
+i4th & 1 & 1 & 1 & 1 & 1.37 \\
+\hline
+i5th & 0.713 & 0.713 & 0.713 & 0.713 & 1 \\
+\hline
+i6th & 0.582 & 0.582 & 0.582 & 0.582 & 0.82 \\
+\hline
+i7th & 0 & 0 & 0 & 0 & 0.7 \\
+\hline
+iDiff,FA & 1.64 & 4.1 & 4.1 & 4.1 & 1.06 \\
+\hline
+iDiff,RA & 2.46 & 0 & 0 & 0 & 1.59 \\
+\hline
+lFA{[}m{]} & 1.18 & 1.015 & 1.11 & 1.35 & 1.33 \\
+\hline
+lRA{[}m{]} & 1.77 & 1.895 & 1.67 & 1.65 & 1.81 \\
+\hline
+mveh{[}kg{]} & 1860 & 1412 & 1530 & 2000 & 2532 \\
+\hline
+\end{longtable}
+}
+
+Example variants, adopted from {[}43{]},
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Variants: & B-Class Sportcar 2017 RWD & D-Class SUV v9 2017 AWD &
+F-Class Sedan AWD & A-Class Hatchback 2017 FWD & Large European Van
+RWD \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,FA\}\textbackslash) & 0.714 &
+1.560 & 2.729 & 26.801 & 0.909 \\
+\hline
+Variants: & B-Class Hatchback 2017 FWD & European Van FWD & E-Class
+Sedan 2017 AWD & E-Class SUV 2017 AWD & C-Class Hatchback 2017 FWD \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,FA\}\textbackslash) & 19.233 &
+11.768 & 2.758 & 1.685 & 10.933 \\
+\hline
+Variants: & D-Class Sedan 2017 FWD & D-Class Minivan 2017 FWD & SUV full
+size AWD & & \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,FA\}\textbackslash) & 15.797 &
+8.823 & 1.052 & & \\
+\hline
+\end{longtable}
+}
+
+Table 3: \(P _ { \mu , F A }\) for example variants, use-case
+``Drivetrain fault entailing an unintended acceleration with loss of
+traction at front axle''.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Variants: & B-Class Sportcar 2017 RWD & D-Class SUV v9 2017 AWD &
+F-Class Sedan AWD & A-Class Hatchback 2017 FWD & Large European Van
+RWD \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,RA\}\textbackslash) & 26.175 &
+8.772 & 13.255 & 0.521 & 48.781 \\
+\hline
+Variants: & B-Class Hatchback 2017 FWD & European Van FWD & E-Class
+Sedan 2017 AWD & E-Class SUV 2017 AWD & C-Class Hatchback 2017 FWD \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,RA\}\textbackslash) & 0.521 &
+0.521 & 8.625 & 8.972 & 0.521 \\
+\hline
+Variants: & D-Class Sedan 2017 FWD & D-Class Minivan 2017 FWD & SUV full
+size AWD & & \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,RA\}\textbackslash) & 0.521 &
+0.521 & 4.889 & & \\
+\hline
+\end{longtable}
+}
+
+Table 4: \(P _ { \mu , R A }\) for example variants, use-case
+``Drivetrain fault entailing an unintended acceleration with loss of
+traction at rear axle''.
+
+\section{3.3.2. Use-Case ``Drivetrain fault entailing an unintended
+acceleration with loss of traction at rear
+axle''}\label{use-case-drivetrain-fault-entailing-an-unintended-acceleration-with-loss-of-traction-at-rear-axle}
+
+Given the set of variants and their parameters, and the use-case
+scenario as detailed in Section 3.1.1, Eq. (3b) is evaluated for each
+variant. The procedure described in Section 3.1.5 holds. The results are
+listed in Table 3. Thereby, for all variants, the first gear is selected
+to maximize \(i _ { t o t }\) .
+
+One finds that the vehicle Large European Van, \(R W D\) , see table 1,
+represents the worst-case variant for the case of a drivetrain fault
+entailing an unintended acceleration with loss of traction of the rear
+axle.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}|l|l|l|l|l|l|@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\hline
+Variants: & B-Class Sportcar 2017 RWD & D-Class SUV v9 2017 AWD &
+F-Class Sedan AWD & A-Class Hatchback 2017 FWD & Large European Van
+RWD \\
+\hline
+gear & 3rd & 2nd & 2nd & 3rd & 4th \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,FA\}\textbackslash) & 0 & 0.094 &
+0.142 & 0.465 & 0 \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,RA\}\textbackslash) & 0.718 &
+0.497 & 0.716 & 0 & 0.803 \\
+\hline
+\textbackslash(P\_\{acc\}\textbackslash) & 0.847 & 1.011 & 1.222 & 0.682
+& 0.896 \\
+\hline
+Variants: & B-Class Hatchback 2017 FWD & European Van FWD & E-Class
+Sedan 2017 AWD & E-Class SUV 2017 AWD & C-Class Hatchback 2017 FWD \\
+\hline
+gear & 2nd & 2nd & 2nd & 2nd & 2nd \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,FA\}\textbackslash) & 0.940 &
+0.509 & 0.177 & 0.101 & 0.523 \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,RA\}\textbackslash) & 0 & 0 &
+0.553 & 0.509 & 0 \\
+\hline
+\textbackslash(P\_\{acc\}\textbackslash) & 0.969 & 0.714 & 1.164 & 1.030
+& 0.723 \\
+\hline
+Variants: & D-Class Sedan 2017 FWD & D-Class Minivan 2017 FWD & SUV full
+size AWD & & \\
+\hline
+gear & 2nd & 2nd & 1st & & \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,FA\}\textbackslash) & 0.756 &
+0.434 & 0.168 & & \\
+\hline
+\textbackslash(P\_\{\textbackslash mu,RA\}\textbackslash) & 0 & 0 &
+0.699 & & \\
+\hline
+\textbackslash(P\_\{acc\}\textbackslash) & 0.869 & 0.658 & 1.245 & & \\
+\hline
+\end{longtable}
+}
+
+Table 5: Worst-case analysis for example variants, use-case ``Drivetrain
+fault entailing an unintended acceleration without loss of traction''.
+
+\section{3.3.3. Use-Case ``Drivetrain fault entailing an unintended
+acceleration without loss of
+traction''}\label{use-case-drivetrain-fault-entailing-an-unintended-acceleration-without-loss-of-traction-1}
+
+Given the set of variants and their parameters, and the use-case
+scenario as detailed in Section 3.2.1, the worst-case \(P _ { a c c }\)
+, see Eq. (4), is evaluated for each variant. Thereby, the procedure of
+Section 3.2.5 holds. The results are listed in Tables 5. Also, the gear,
+the corresponding total gear ratios for the front and rear axle,
+\(i _ { t o t , F A }\) and \(i _ { t o t , R A }\) ,
+\(P _ { \mu , F A }\) and \(P _ { \mu , R A }\) ,
+\(P _ { a c c , F A }\) , \(P _ { a c c , R A }\) are listed.
+
+One finds that the vehicle SUV full size, \(A W D\) , see table 2,
+represents the variant for the case of a drivetrain fault entailing an
+unintended acceleration without loss of traction.
+
+\section{4. Conclusion}\label{conclusion}
+
+In this work we have found that a well-defined item definition is the
+key to limit the effort for functional safety development. We have
+pointed out that in platform development common requirements allow
+clustering variants into a single item definition. A method to define
+cluster-representative variants for functional safety development
+according to {[}2{]} has been developed. As a prerequisite the variants
+listed in the item definition are to be put in a context, i.e.~a
+use-case situation. To comply with ISO 26262:2018 {[}2{]} both, a
+representative variant, defined by its configuration parameters, and the
+scenario conditions need to adhere to the worst-case assumption. A key
+step in efficiently deriving a use-case specific representative
+worst-case variant is to state a characteristic that relates parameters
+of the item to the hazard-source potential of the item. Assuming the
+use-case scenario, a physical model shall be stated such to focus the
+item parameters to the most relevant ones. Subsequent mathematical
+modeling specifies the characteristic in terms of item parameters. An
+extreme value analysis leads to the sought worst-case, representative
+variant. It is to be used for all the subsequent steps of functional
+safety development.
+
+The method has been applied to assess two use-case situations in
+drivetrain functional safety development: ``Drivetrain fault entailing
+an unintended acceleration with loss of traction'' and ``Drivetrain
+fault entailing an unintended acceleration without loss of traction''.
+For the two use-case situations characteristics have been proposed that
+may be used for functional safety development.
+
+\section{Acknowledgments}\label{acknowledgments}
+
+The authors acknowledge their colleagues of techcos and the Technische
+University of Munich for invigorating discussions. Elisa Schranner is
+acknowledged for constructive criticism of the manuscript. The Dean of
+Mechanical Engineering at the Technische University of Munich, Nikolaus
+Adams, is acknowledged for supporting the first author to pursue this
+work.
+
+\section{Appendix A. Derivation of mathematical model for considered
+drivetrain
+use-cases}\label{appendix-a.-derivation-of-mathematical-model-for-considered-drivetrain-use-cases}
+
+\section{Appendix A.1. Configuration}\label{appendix-a.1.-configuration}
+
+An accelerating vehicle, modeled with the nonlinear kinematic single
+track model {[}41{]}, driving a curve of radius \(R\) at a momentary
+velocity \(V\) , see Section 3, is considered. The vehicle is depicted
+in the x-y-plane
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/63e0617698be6b27ada935caaa625361889afea9b216a1b7dcbb010c048416b1.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  x-y plane
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/3b46a197496059f559536cb9ce8de84a028a172e932c9f0d82adbb81a0a28a75.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  x-z plane
+\end{enumerate}
+
+Figure A.3: kinematic single track model with forces acting on vehicle.
+
+and x-z-plane in Fig. A.3a and Fig. A.3b, respectively. The forces
+acting on the wheels/axle are shown. \(F _ { \parallel }\) and
+\(F _ { \bot }\) are the longitudinal (accelerating) and transversal
+forces acting on the wheels. \({ \mathit { T } } _ { F A }\) ,
+\(T _ { R A }\) denote the front- and rear-wheel/axle torque,
+\(r _ { d y n }\) is the dynamic wheel radius, which, due to assuming
+stationarity and neglecting pitching, is identical for the front and
+rear wheels and time invariant. \(F _ { N }\) , \(F _ { N , F A }\) and
+\(F _ { N , R A }\) are the normal forces. The normal force
+\(F _ { N } = m _ { v e h } g\) , with
+\(\textstyle g = 9 , 8 1 { \frac { m } { s ^ { 2 } } }\) ,
+\(m _ { v e h }\) denoting the gravitational constant and the vehicle
+mass. Also, \(l = l _ { F A } + l _ { R A }\) is the wheel base. The
+Ackermann turning angle and side slip angle are approximated as
+
+\[
+\tan \delta = \frac {l}{R ^ {\prime}} = \frac {l}{\sqrt {R ^ {2} - l _ {R A} ^ {2}}} , \tag {A.1}
+\]
+
+\[
+\tan \beta = \frac {l _ {R A}}{R ^ {\prime}} = \frac {l _ {R A}}{\sqrt {R ^ {2} - l _ {R A} ^ {2}}} \tag {A.2}
+\]
+
+The inertial (I), vehicle-body (B) and front axle (FA) coordinate
+systems are depicted in Fig. A.4.
+\(R ( { \dot { R } } , { \ddot { R } } )\) and
+\(\beta ( { \dot { \beta } } , { \ddot { \beta } } )\) , are the curve
+radius and angular rotation of the vehicle body coordinate system with
+respect to the inertial system, respectively, see Fig. A.4a. The
+FA-system is rotated about the B-system by \(\delta\) , see Fig. A.4b.
+
+\section{Appendix A.2. Transformation of coordinate
+systems}\label{appendix-a.2.-transformation-of-coordinate-systems}
+
+Following rotational coordinate transformations are relevant:
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/60dd73127e5db6fa384e2f9e3cd667dc1119ccc7435888b5306cb21468d40978.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Inertial (subscript I) and vehicle-body (subscript B) coordinate
+  systems
+\end{enumerate}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={image}]{images/0f654a9c3caea7bb474563450558168a3db07abec7b99c698c92ab25eb2130df.jpg}}
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Vehicle-body (subscript B) and front axle (subscript FA) coordinate
+  systems
+\end{enumerate}
+
+Figure A.4: Coordinate systems
+
+\[
+\underline {{r}} _ {F A} = \underline {{\underline {{A}}}} _ {F, B} \underline {{r}} _ {B} = \left( \begin{array}{c c c} c o s \delta & s i n \delta & 0 \\ - s i n \delta & c o s \delta & 0 \\ 0 & 0 & 1 \end{array} \right) \underline {{r}} _ {B}
+\]
+
+\[
+\begin{array}{r l} \underline {{r}} _ {B} = \underline {{A}} _ {B, I} \underline {{r}} _ {I} & = \left( \begin{array}{c c c} c o s \beta & - s i n \beta & 0 \\ s i n \beta & c o s \beta & 0 \\ 0 & 0 & 1 \end{array} \right) \underline {{r}} _ {I} \end{array}
+\]
+
+\(\underline { { r } } _ { I }\) : position vector in I-System
+
+\(\underline { { r } } _ { B }\) : position vector in B-System
+
+\(\underline { { r } } _ { F A }\) : position vector in FA-System
+
+Appendix A.3. Forces acting on the wheels / axles
+
+Position vector CG (center of gravity), FA, RA in I-, B-System
+
+The coordinate vectors for the CG, the front- and rear-axle are, see
+Fig. A.3a:
+
+\[
+\underline {{x}} _ {I, \overrightarrow {0 C G}} = \left( \begin{array}{c} 0 \\ R \\ 0 \end{array} \right) \quad \underline {{x}} _ {I, \overrightarrow {0 F A}} = \left( \begin{array}{c} - l _ {F A} c o s \beta \\ l _ {F A} s i n \beta \\ 0 \end{array} \right) \quad \underline {{x}} _ {I, \overrightarrow {0 R A}} = \left( \begin{array}{c} l _ {R A} c o s \beta \\ - l _ {R A} s i n \beta \\ 0 \end{array} \right)
+\]
+
+\[
+\underline {{x}} _ {B, \overrightarrow {0 C G}} = \left( \begin{array}{c} - R \sin \beta \\ R \cos \beta \\ 0 \end{array} \right) \quad \underline {{x}} _ {B, \overrightarrow {0 F A}} = \left( \begin{array}{c} - l _ {F A} \\ 0 \\ 0 \end{array} \right) \quad \underline {{x}} _ {B, \overrightarrow {0 R A}} = \left( \begin{array}{c} l _ {R A} \\ 0 \\ 0 \end{array} \right)
+\]
+
+Velocity \& acceleration of CG
+
+For the absolute velocity and acceleration of the CG one finds
+
+\[
+\underline {{\dot {x}}} _ {I, \overrightarrow {0 C G}} = \frac {d \underline {{\dot {x}}} _ {I , \overrightarrow {0 C G}}}{d t} + (\underline {{\dot {\alpha}}} + \underline {{\dot {\beta}}}) \times \underline {{x}} _ {B, \overrightarrow {0 C G}} = \left( \begin{array}{c} - R (\dot {\alpha} + \dot {\beta}) \\ \dot {R} \\ 0 \end{array} \right) \tag {A.3}
+\]
+
+\[
+\underline {{\dot {x}}} _ {B, \overrightarrow {0 C G}} = \underline {{\underline {{A}}}} _ {B, I} \underline {{\dot {x}}} _ {I, \overrightarrow {0 C G}} = \left( \begin{array}{c} - R (\dot {\alpha} + \dot {\beta}) \cos \beta - \dot {R} \sin \beta \\ \dot {R} \cos \beta - R (\dot {\alpha} + \dot {\beta}) \sin \beta \\ 0 \end{array} \right) \tag {A.4}
+\]
+
+\[
+\ddot {\underline {{x}}} _ {I, \overrightarrow {0 C G}} = \frac {d \dot {\underline {{x}}} _ {I , \overrightarrow {0 C G}}}{d t} + (\dot {\underline {{\alpha}}} + \dot {\underline {{\beta}}}) \times \dot {\underline {{x}}} _ {I, \overrightarrow {0 C G}} =
+\]
+
+\[
+\left( \begin{array}{c} - 2 \dot {R} (\dot {\alpha} + \dot {\beta}) - R (\ddot {\alpha} + \ddot {\beta}) \\ \ddot {R} - R (\dot {\alpha} + \dot {\beta}) ^ {2} \\ 0 \end{array} \right) \tag {A.5}
+\]
+
+\[
+\ddot {x} _ {B, \overrightarrow {0 C G}} = \underline {{A}} _ {B, I} \ddot {x} _ {I, \overrightarrow {0 C G}} =
+\]
+
+\[
+\left( \begin{array}{c} - \cos \beta \left[ 2 \dot {R} (\dot {\alpha} + \dot {\beta}) + R (\ddot {\alpha} + \ddot {\beta}) \right] - \sin \beta \left[ \ddot {R} - R (\dot {\alpha} + \dot {\beta}) ^ {2} \right] \\ - \sin \beta \left[ 2 \dot {R} (\dot {\alpha} + \dot {\beta}) + R (\ddot {\alpha} + \ddot {\beta}) \right] + \cos \beta \left[ \ddot {R} - R (\dot {\alpha} + \dot {\beta}) ^ {2} \right] \\ 0 \end{array} \right) \tag {A.6}
+\]
+
+As stated in Section 3.1.3, the accelerating vehicle follows a curve of
+constant \(R\) with velocity \(V ( t )\) ; thus,
+\(\ddot { \alpha } \neq 0\) . Moreover, stationary steering is assumed,
+i.e.~\(\dot { \beta } = 0\) . Thus
+
+\[
+R = \frac {V}{\dot {\beta} + \dot {\alpha}} = \frac {V}{\dot {\alpha}} \tag {A.7}
+\]
+
+Hence, Eq. (A.3) to (A.6) become
+
+\[
+\underline {{\dot {x}}} _ {I, \overrightarrow {0 C G}} = \left( \begin{array}{c} - R \dot {\alpha} \\ 0 \\ 0 \end{array} \right) = \left( \begin{array}{c} - V \\ 0 \\ 0 \end{array} \right) \tag {A.8}
+\]
+
+\[
+\underline {{\dot {x}}} _ {\overrightarrow {B , 0 C G}} = \left( \begin{array}{c} - R \dot {\alpha} \cos \beta \\ - R \dot {\alpha} \sin \beta \\ 0 \end{array} \right) = \left( \begin{array}{c} - V \cos \beta \\ - V \sin \beta \\ 0 \end{array} \right) \tag {A.9}
+\]
+
+\[
+\underline {{\ddot {x}}} _ {I, \overrightarrow {0 C G}} = \left( \begin{array}{c} - R \ddot {\alpha} \\ - R \dot {\alpha} ^ {2} \\ 0 \end{array} \right) \tag {A.10}
+\]
+
+\[
+\underline {{\ddot {x}}} _ {B, \overrightarrow {0 C G}} = \left( \begin{array}{c} - \cos \beta [ R \ddot {\alpha} ] + \sin \beta [ R \dot {\alpha} ^ {2} ] \\ - \sin \beta [ R \ddot {\alpha} ] - \cos \beta [ R \dot {\alpha} ^ {2} ] \\ 0 \end{array} \right) \tag {A.11}
+\]
+
+For this system the equations for conservation of momentum and angular
+momentum about the center of gravity are:
+
+\[
+m _ {v e h} \ddot {\bar {x}} _ {B, \overrightarrow {0 C G}} = \sum_ {i} F _ {i, B} \tag {A.12}
+\]
+
+\[
+\begin{array}{l} m _ {v e h} \left( \begin{array}{c} - c o s \beta \left[ R \ddot {\alpha} \right] + s i n \beta \left[ R \dot {\alpha} ^ {2} \right] \\ - s i n \beta \left[ R \ddot {\alpha} \right] - c o s \beta \left[ R \dot {\alpha} ^ {2} \right] \\ 0 \end{array} \right) = \left( \begin{array}{c} 0 \\ 0 \\ - F _ {N} \end{array} \right) + \left( \begin{array}{c} - F _ {\parallel , R A} \\ F _ {\perp , R A} \\ F _ {N, R A} \end{array} \right) + \left( \begin{array}{c c c} c o s \delta & - s i n \delta & 0 \\ s i n \delta & c o s \delta & 0 \\ 0 & 0 & 1 \end{array} \right) \left( \begin{array}{c} - F _ {\parallel , F A} \\ F _ {\perp , F A} \\ F _ {N, F A} \end{array} \right) = \\ = \left( \begin{array}{c} - F _ {\parallel , R A} - F _ {\parallel , F A} \cos \delta - F _ {\perp , F A} \sin \delta \\ F _ {\perp , R A} - F _ {\parallel , F A} \sin \delta + F _ {\perp , F A} \cos \delta \\ - F _ {N} + F _ {N, R A} + F _ {N, F A} \end{array} \right) \tag {A.13} \\ \end{array}
+\]
+
+\[
+\frac {d \underline {{L}} _ {C G , B}}{d t} = \underline {{l}} _ {F A, B} \times \underline {{F}} _ {F A, B} + \underline {{F}} _ {R A, B} \times \underline {{l}} _ {R A, B} =
+\]
+
+\[
+\left( \begin{array}{c} - F _ {\parallel , F A} \cos \delta - F _ {\perp , F A} \sin \delta \\ - F _ {\parallel , F A} \sin \delta + F _ {\perp , F A} \cos \delta \\ F _ {N, F A} \end{array} \right) \times \left( \begin{array}{c} - l _ {F A} \\ 0 \\ 0 \end{array} \right) + \left( \begin{array}{c} - F _ {\parallel , R A} \\ F _ {\perp , R A} \\ F _ {N, R A} \end{array} \right) \times \left( \begin{array}{c} l _ {R A} \\ 0 \\ 0 \end{array} \right) = \tag {A.14}
+\]
+
+\[
+\left(0; F _ {N, R A} l _ {R A} - F _ {N, F A} l _ {F A}; - F _ {\perp , R A} l _ {R A} + \left(- F _ {\parallel , F A} \sin \delta + F _ {\perp , F A} \cos \delta\right) l _ {F A}\right) ^ {T}
+\]
+
+With
+
+\[
+\frac {d L _ {C G}}{d t} = (0; 0; \ddot {\alpha} m _ {v e h} 0) ^ {T} = 0 \tag {A.15}
+\]
+
+From Eqs. (A.14), (A.13) one finds that
+
+\[
+F _ {\perp , F A} = \frac {F _ {\parallel , F A} R \left(l _ {F A} \sin \delta \cos \beta - l _ {R A} \sin (\beta - \delta)\right) - F _ {\parallel , R A} R l _ {R A} \sin \beta - V ^ {2} l _ {R A} m _ {v e h}}{R \left(l _ {F A} \cos \beta \cos \delta + l _ {R A} \cos (\beta - \delta)\right)}, \tag {A.16}
+\]
+
+\[
+F _ {\perp , R A} = \frac {- l _ {F A} \left(F _ {\parallel , F A} R \sin \beta + F _ {\parallel , R A} R \sin \beta \cos \delta + V ^ {2} m _ {v e h} \cos \delta\right)}{R \left(l _ {F A} \cos \beta \cos \delta + l _ {R A} \cos (\beta - \delta)\right)}. \tag {A.17}
+\]
+
+The second entry of Eq. (A.14) and the third entry of Eq. (A.13) yield
+that
+
+\[
+F _ {N, F A} = \frac {l _ {R A}}{l} F _ {N}, \tag {A.18a}
+\]
+
+\[
+F _ {N, R A} = \frac {l _ {F A}}{l} F _ {N}. \tag {A.18b}
+\]
+
+The friction force correlates to the normal force according to
+\(F _ { \mu } = \mu ~ F _ { N }\) .
+\(\mu = \mu ( \mu ^ { \star } , w _ { T } , h _ { T } )\) is the
+friction coefficient that depends on the road-tire friction coefficient
+\(\mu ^ { \star }\) , the tire width \(w _ { T }\) and the height of the
+tire wall \(h _ { T }\) . Within the scope of this work, we assume
+\(\mu = \mu ^ { \star }\) and neglect the influence of \(w _ { T }\) and
+\(h _ { T }\) . For each axle,
+\(T _ { X } = F _ { \parallel , X } \ r _ { d y n }\) with
+\(X \in \{ F A ; R A \}\) holds. If a vehicle has a single engine and a
+differential
+
+gear to distribute the torque \(T _ { m o t }\) to the front and rear
+axle, the total transmission ratios for the front and rear axle are:
+
+\[
+i _ {t o t, F A} = i _ {g e a r} \quad i _ {D i f f, F A} = \frac {n _ {m o t}}{n} i _ {D i f f, F A} = \frac {T _ {F A}}{T _ {m o t}}, \tag {A.19a}
+\]
+
+\[
+i _ {t o t, R A} = i _ {g e a r} i _ {D i f f, F A} = \frac {n _ {m o t}}{n} i _ {D i f f, R A} = \frac {T _ {R A}}{T _ {m o t}}, \tag {A.19b}
+\]
+
+respectively. Thus, the longitudinal forces are
+
+\[
+F _ {\parallel , F A} = \frac {T _ {m o t} i _ {t o t , F A}}{r _ {d y n}}, \tag {A.20a}
+\]
+
+\[
+F _ {\parallel , R A} = \frac {T _ {\text {m o t}} i _ {\text {t o t} , R A}}{r _ {\text {d y n}}}, \tag {A.20b}
+\]
+
+respectively. If dedicated engines for the front and rear axle are used
+instead,
+
+\[
+F _ {\parallel , F A} = \frac {T _ {\text {m o t} , F A} i _ {F A}}{r _ {\text {d y n}}}, \tag {A.21a}
+\]
+
+\[
+F _ {\parallel , R A} = \frac {T _ {\text {m o t} , R A} i _ {R A}}{r _ {\text {d y n}}}, \tag {A.21b}
+\]
+
+respectively.
+
+\section{References}\label{references}
+
+{[}1{]} Y. Koren, M. Shpitalni, P. Gu, S. Hu, Product design for
+mass-individualization, Procedia CIRP 36 (2015) 64 -- 71. URL:
+http://www.sciencedirect.com/science/article/pii/S2212827115002486.
+doi:https://doi.org/10.1016/j.procir.2015.03.050, cIRP 25th Design
+Conference Innovative Product Creation.
+
+{[}2{]} International Organization for Standardization, ISO 26262:2018
+Road vehicles -- Functional safety, 2018.
+
+{[}3{]} S. Koppel, J. Charlton, B. Fildes, M. Fitzharris, How important
+is vehicle safety in the new vehicle purchase process?, Accident
+Analysis \& Prevention 40 (2008) 994 -- 1004. URL: http://www.
+sciencedirect.com/science/article/pii/S0001457507002023.
+doi:https://doi.org/10.1016/j. aap.2007.11.006.
+
+{[}4{]} K. Shaaban, A. Maher, A. Singhapakdi, Effect of vehicle safety
+recalls on the perception towards other vehicles from the same country
+of origin, Journal of Traffic and Transportation Engineering (English
+Edition) 6 (2019) 493 -- 503. URL:
+http://www.sciencedirect.com/science/article/pii/ S2095756418300588.
+doi:https://doi.org/10.1016/j.jtte.2018.09.006.
+
+{[}5{]} K. Forsberg, H. Mooz, The relationship of system engineering to
+the project cycle, INCOSE International Symposium 1 (1991) 57--65. URL:
+https://onlinelibrary.wiley.com/doi/abs/10.1002/j.
+2334-5837.1991.tb01484.x. doi:10.1002/j.2334-5837.1991.tb01484.x.
+
+{[}6{]} Y. Luo, M. van den Brand, Metrics design for safety assessment,
+Information and Software Technology 73 (2016) 151 -- 163. URL:
+http://www.sciencedirect.com/science/article/pii/ S0950584915002219.
+doi:https://doi.org/10.1016/j.infsof.2015.12.012.
+
+{[}7{]} International Organization for Standardization, ISO 26262:2011
+Road vehicles -- Functional safety, 2011.
+
+{[}8{]} R. Debouk, Overview of the 2nd Edition of ISO 26262: Functional
+Safety-Road Vehicles, Technical Report, General Motors Research \&
+Development, 2018. doi:10.13140/RG.2.2.10077.26085.
+
+{[}9{]} P. Kafka, The automotive standard iso 26262, the innovative
+driver for enhanced safety assessment \& technology for motor cars,
+Procedia Engineering 45 (2012) 2 -- 10. URL: http://www.sciencedirect.
+com/science/article/pii/S1877705812031244.
+doi:10.1016/j.proeng.2012.08.112, 2012 International Symposium on Safety
+Science and Technology.
+
+{[}10{]} S. Graf, M. Glaß, J. Teich, D. Platte, A methodology for the
+optimized design of an E/E architecture component platform, in: M.
+Bargende, H.-C. Reuss, J. Wiedemann (Eds.), 15. Internationales
+Stuttgarter Symposium, Springer Fachmedien Wiesbaden, Wiesbaden, 2015,
+pp.~203--215.
+
+{[}11{]} S. Drabble, Safety process measurement - are we there yet?, in:
+C. Dale, T. Anderson (Eds.), Safety-Critical Systems: Problems, Process
+and Practice, Springer London, London, 2009, pp.~195--207.
+
+{[}12{]} C. E. Yoe, Principles of risk analysis: decision making under
+uncertainty, second edition ed., CRC Press, 2019.
+doi:10.1201/9780429021121.
+
+{[}13{]} L. Eriksson, E. Johansson, N. Kettaneh-Wold, C. Wikstr¨om, S.
+Wold, Design of experiments, principles and applications Umetrics AB,
+2001
+
+{[}14{]} W. C. F. Jeff, M. S. Hamada, Experiments: Planning, Analysis,
+and Optimization, 2nd edition ed., Wiley, 2009.
+
+{[}15{]} IEC 62366:2007 medical devices - application of usability
+engineering to medical devices, 2007. URL:
+https://www.iso.org/standard/38594.html.
+
+{[}16{]} B. Loring, Worst-case scenarios for usability testing, 2018.
+URL: https://www.loring-hf.com/
+single-post/2018/10/16/Worst-Case-Scenarios-for-Usability-Testing.
+
+{[}17{]} A. R. Gardner, T. M. Smith, R. G. Gerber, D. W. Zabriskie,
+Worst-Case Approach To Validation of Operating Ranges, 1998, pp.~69--79.
+URL: https://pubs.acs.org/doi/abs/10.1021/bk-1998-0698. ch006.
+doi:10.1021/bk-1998-0698.ch006.
+
+{[}18{]} D. Fitzpatrick, Chapter 11 - worst case analysis, in: D.
+Fitzpatrick (Ed.), Analog Design and Simulation Using OrCAD Capture and
+PSpice (Second Edition), second edition ed., Newnes, 2018, pp.~165 --
+175. URL:
+http://www.sciencedirect.com/science/article/pii/B9780081025055000112.
+doi:10. 1016/B978-0-08-102505-5.00011-2.
+
+{[}19{]} C. A. I. Ericson, Hazard Analysis Techniques for System Safety,
+second edition ed., John Wiley \& Sons, Inc., 2005. URL:
+https://onlinelibrary.wiley.com/doi/book/10.1002/0471739421.
+doi:10.1002/ 0471739421.
+
+{[}20{]} S. Khastgir, S. Birrell, G. Dhadyalla, H. Sivencrona, P.
+Jennings, Towards increased reliability by objectification of hazard
+analysis and risk assessment (hara) of automated automotive systems,
+Safety Science 99 (2017) 166 -- 177. URL:
+http://www.sciencedirect.com/science/article/pii/ S0925753517305763.
+doi:10.1016/j.ssci.2017.03.024.
+
+{[}21{]} S. P. Baker, B. O'Neill, W. J. Haddon, W. B. Long, The injury
+severity score: A method for describing patients with multiple injuries
+and evaluating emergency care, Journal of Trauma and Acute Care Surgery
+14 (1974) 187--196.
+
+{[}22{]} INTERNATIONAL ELECTROTECHNICAL COMMISSION, Functional safety of
+electrical/electronic/programmable electronic safety-related systems IEC
+61508 2nd edition, 2010.
+
+{[}23{]} F. S. C. of the SAE International, Considerations for ISO 26262
+ASIL hazard classification, 2018. URL:
+https://www.sae.org/standards/content/j2980\{\_\}201804/.
+doi:10.4271/J2980\{\_\}201804.
+
+{[}24{]} Situationskatalog E-Parameter nach ISO 26262-3, Technical
+Report VDA 702, VERBAND DER AU-TOMOBILINDUSTRIE E. V. (VDA), Behrenstr.
+35; 10117 Berlin; Germany, 2015.
+
+{[}25{]} E. Rosn, H. Stigson, U. Sander, Literature review of pedestrian
+fatality risk as a function of car impact speed, Accident Analysis \&
+Prevention 43 (2011) 25 -- 33. URL: http://www.sciencedirect.com/
+science/article/pii/S0001457510001077. doi:10.1016/j.aap.2010.04.003.
+
+{[}26{]} N. Schaap, B. van Arem, A. van der Horst, Drivers' behavioural
+reactions to unexpected events. influence of workload, environment and
+driver characteristics, in: H. van Zuylen, A. van Binsbergen (Eds.),
+TRAIL in Perspective, Selected Papers 10th International TRAIL Congres,
+TRAIL Research School (TUD), 2008, pp.~213--231.
+
+{[}27{]} M. S. Young, N. A. Stanton, Back to the future: Brake reaction
+times for manual and automated vehicles, Ergonomics 50 (2007) 46--58.
+doi:10.1080/
+00140130600980789.arXiv:https://doi.org/10.1080/00140130600980789.
+
+{[}28{]} A. Ergai, T. Cohen, J. Sharp, D. Wiegmann, A. Gramopadhye, S.
+Shappell, Assessment of the human factors analysis and classification
+system (hfacs): Intra-rater and inter-rater reliability, Safety Science
+82 (2016) 393 -- 398. URL:
+http://www.sciencedirect.com/science/article/pii/ S092575351500257X.
+doi:10.1016/j.ssci.2015.09.028.
+
+{[}29{]} R. Johansson, J. Nilsson, The need for an environment
+perception block to address all ASIL levels simultaneously, in: 2016
+IEEE Intelligent Vehicles Symposium (IV), 2016, pp.~1--4.
+doi:10.1109/IVS. 2016.7535354.
+
+{[}30{]} D. V. McGehee, E. N. Mazzae, G. S. Baldwin, Driver reaction
+time in crash avoidance research: Validation of a driving simulator
+study on a test track, Proceedings of the Human Factors and Ergonomics
+Society Annual Meeting 44 (2000) 3--320--3--323.
+doi:10.1177/154193120004402026.
+
+{[}31{]} C. for Devices, R. Health, Applying Human Factors and Usability
+Engineering to Medical Devices, U.S. Food and Drug Administration, 2016.
+URL:
+https://www.fda.gov/regulatory-information/search-fda-guidance-documents/
+applying-human-factors-and-usability-engineering-medical-devices.
+
+{[}32{]} A. Rinnooy Kan, G. Timmer, Stochastic global optimization
+methods part i: Clustering methods., Mathematical Programming 39 (1987).
+doi:10.1007/BF02592070.
+
+{[}33{]} C. Moles, P. Mendes, B. JR., Parameter estimation in
+biochemical pathways: a comparison of global optimization methods.,
+Genome Res. 13 (2003) 2467--74.
+
+{[}34{]} D. R. Jones, M. Schonlau, W. J. Welch, Efficient global
+optimization of expensive black-box functions, Journal of Global
+Optimization (1998) 455--492. doi:10.1023/A:1008306431147.
+
+{[}35{]} R. M. Neal, Monte Carlo implementation of Gaussian process
+models for Bayesian regression and classification, 1997.
+arXiv:physics/9701026.
+
+{[}36{]} Josef Winter, Felix Schranner, N. A. Adams, Iterative Bayesian
+optimization of an implicit LES method for under-resolved simulations of
+incompressible flows, in: 10th International Symposium on Turbulence and
+Shear Flow Phenomena, 2017. URL:
+http://www.tsfp-conference.org/proceedings/2017/2/ 207.pdf.
+
+{[}37{]} F. S. Schranner, V. Rozov, N. A. Adams, Optimization of an
+implicit large-eddy simulation method for underresolved incompressible
+flow simulations, AIAA Journal 54 (2016) 1567--1577. URL: 10.2514/1.
+J054741. doi:10.2514/1.J054741. arXiv:https://doi.org/10.2514/1.J054741.
+
+{[}38{]} T. Richter, Planung von Autobahnen und Landstraßen, Springer
+Vieweg, Wiesbaden, 2016. doi:10. 1007/978-3-658-13009-1.
+
+{[}39{]} D. Schramm, M. Hiller, R. Bardini, Vehicle Dynamics,
+Springer-Verlag Berlin Heidelberg, 2014. doi:10. 1007/978-3-540-36045-2.
+
+{[}40{]} R. Rajamani, Vehicle Dynamics and Control, Mechanical
+Engineering Ser.ies, second edition ed., Springer, 2012.
+
+{[}41{]} P. Riekert, T. E. Schunck, Zur Fahrmechanik des gummibereiften
+Kraftfahrzeugs, Ingenieur Archiv 11 (1940).
+
+{[}42{]} S. Breuer, A. Rohrbach-Kerl, Fahrzeugdynamik, Springer
+Fachmedien, Wiesbaden, 2015. doi:10.1007/ 978-3-658-09475-1.
+
+{[}43{]} CarSim 2018.0 Release Notes, Mechanical Simulation, 755 Phoenix
+Drive, Ann Arbor MI, 48108, USA, 2017. URL:
+https://www.carsim.com/users/pdf/release\_notes/carsim/CarSim2018\_New\_
+Features.pdf.
+
+\end{document}
